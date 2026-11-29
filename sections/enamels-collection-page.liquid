@@ -555,10 +555,29 @@
       <div class="enamels-cat-carousel enamels-cats-track" id="enamels-cat-carousel">
         {%- assign rendered_cat_pills = 0 -%}
 
+        {%- comment -%} Determine Active Page Department {%- endcomment -%}
+        {%- liquid
+          assign active_page_dept = 'all'
+          assign current_col_handle = target_col.handle | downcase
+          assign current_col_title = target_col.title | downcase
+
+          if current_gender == 'women' or current_col_handle contains 'female' or current_col_handle contains 'women' or current_col_title contains 'women'
+            assign active_page_dept = 'women'
+          elsif current_gender == 'men' or current_col_handle contains 'male' or current_col_handle contains 'men' or current_col_title contains 'men'
+            assign active_page_dept = 'men'
+          elsif current_col_handle contains 'lab' or current_col_title contains 'lab coat' or current_col_title contains 'white coat' or current_col_handle contains 'white'
+            assign active_page_dept = 'labcoats'
+          elsif current_col_handle contains 'cap' or current_col_title contains 'cap'
+            assign active_page_dept = 'caps'
+          elsif current_col_handle contains 'access' or current_col_handle contains 'clog' or current_col_handle contains 'sock' or current_col_handle contains 'sleeve' or current_col_title contains 'access'
+            assign active_page_dept = 'accessories'
+          endif
+        -%}
+
         {%- comment -%} Numerical Sorting of Blocks via display_order {%- endcomment -%}
         {%- assign cat_pill_sort_string = '' -%}
         {%- for block in section.blocks -%}
-          {%- if block.type == 'category_pill' or block.type == 'category_filter' -%}
+          {%- if block.type contains 'category_pill' or block.type == 'category_filter' -%}
             {%- if block.settings.show_pill != false -%}
               {%- assign b_order = block.settings.display_order | default: forloop.index -%}
               {%- if b_order < 10 -%}
@@ -608,61 +627,94 @@
                   assign pill_col_handle = pill_col.handle | downcase
                 endif
                 assign pill_name_down = pill_name | downcase
-                assign current_col_handle = target_col.handle | downcase
 
-                # Collection Scope Isolation
-                assign cur_scope = cur_block.settings.collection_scope | default: 'auto'
-                assign should_render_pill = true
-
-                if cur_block.settings.show_pill == false
-                  assign should_render_pill = false
-                elsif cur_scope == 'men_only'
-                  unless current_col_handle == 'male-scrubs' or current_gender == 'men' or current_col_handle contains 'men'
-                    assign should_render_pill = false
-                  endunless
-                elsif cur_scope == 'women_only'
-                  unless current_col_handle == 'female-scrubs' or current_gender == 'women' or current_col_handle contains 'women'
-                    assign should_render_pill = false
-                  endunless
-                elsif cur_scope == 'labcoats_only'
-                  unless current_col_handle == 'labcoat' or current_col_handle contains 'lab'
-                    assign should_render_pill = false
-                  endunless
-                elsif cur_scope == 'caps_only'
-                  unless current_col_handle == 'surgical-caps' or current_col_handle contains 'cap'
-                    assign should_render_pill = false
-                  endunless
-                elsif cur_scope == 'accessories_only'
-                  unless current_col_handle == 'accessories' or current_col_handle == 'accessories-1' or current_col_handle == 'clogs' or current_col_handle == 'socks' or current_col_handle == 'sleeves'
-                    assign should_render_pill = false
-                  endunless
-                elsif cur_scope == 'specific'
-                  assign spec_handle = cur_block.settings.specific_collection_handle | downcase | strip
-                  if spec_handle != blank and spec_handle != current_col_handle
-                    assign should_render_pill = false
+                # Determine Block Target Department
+                assign block_dept = 'all'
+                if cur_block.type == 'category_pill_men'
+                  assign block_dept = 'men'
+                elsif cur_block.type == 'category_pill_women'
+                  assign block_dept = 'women'
+                elsif cur_block.type == 'category_pill_labcoats'
+                  assign block_dept = 'labcoats'
+                elsif cur_block.type == 'category_pill_caps'
+                  assign block_dept = 'caps'
+                elsif cur_block.type == 'category_pill_accessories'
+                  assign block_dept = 'accessories'
+                else
+                  assign cur_target_dept = cur_block.settings.target_department | default: ''
+                  if cur_target_dept != blank and cur_target_dept != 'auto'
+                    assign block_dept = cur_target_dept
+                  else
+                    assign cur_scope = cur_block.settings.collection_scope | default: 'auto'
+                    if cur_scope == 'men_only'
+                      assign block_dept = 'men'
+                    elsif cur_scope == 'women_only'
+                      assign block_dept = 'women'
+                    elsif cur_scope == 'labcoats_only'
+                      assign block_dept = 'labcoats'
+                    elsif cur_scope == 'caps_only'
+                      assign block_dept = 'caps'
+                    elsif cur_scope == 'accessories_only'
+                      assign block_dept = 'accessories'
+                    elsif cur_scope == 'all'
+                      assign block_dept = 'all'
+                    elsif cur_scope == 'specific'
+                      assign spec_handle = cur_block.settings.specific_collection_handle | downcase | strip
+                      if spec_handle == current_col_handle
+                        assign block_dept = active_page_dept
+                      else
+                        assign block_dept = 'specific_mismatch'
+                      endif
+                    else
+                      # Auto-detect from pill collection and title
+                      if pill_col_handle contains 'female' or pill_col_handle contains 'women' or pill_name_down contains 'women' or pill_col_handle contains 'ladies' or pill_name_down contains 'ladies'
+                        assign block_dept = 'women'
+                      elsif pill_col_handle contains 'male' or pill_col_handle contains 'men' or pill_name_down contains 'men'
+                        assign block_dept = 'men'
+                      elsif pill_col_handle contains 'lab' or pill_name_down contains 'lab' or pill_name_down contains 'white coat'
+                        assign block_dept = 'labcoats'
+                      elsif pill_col_handle contains 'cap' or pill_name_down contains 'cap'
+                        assign block_dept = 'caps'
+                      elsif pill_col_handle contains 'access' or pill_col_handle contains 'clog' or pill_col_handle contains 'sock' or pill_name_down contains 'access'
+                        assign block_dept = 'accessories'
+                      else
+                        assign block_dept = 'all'
+                      endif
+                    endif
                   endif
-                elsif cur_scope == 'auto'
-                  # Smart Auto-Detection: Prevent cross-contamination
-                  if current_col_handle == 'male-scrubs' or current_gender == 'men'
-                    if pill_col_handle == 'female-scrubs' or pill_name_down contains 'women'
-                      assign should_render_pill = false
+                endif
+
+                # Strict Partitioning Decision:
+                # If current page is Men: ONLY render Men pills
+                # If current page is Women: ONLY render Women pills
+                # If current page is Lab Coats: ONLY render Lab Coats pills
+                # If current page is Caps: ONLY render Caps pills
+                # If current page is Accessories: ONLY render Accessories pills
+                # If current page is All: Render all pills (JS will filter dynamically)
+                assign should_render_pill = false
+                if cur_block.settings.show_pill != false
+                  if active_page_dept == 'men'
+                    if block_dept == 'men'
+                      assign should_render_pill = true
                     endif
-                  elsif current_col_handle == 'female-scrubs' or current_gender == 'women'
-                    if pill_col_handle == 'male-scrubs' or pill_name_down contains 'men'
-                      assign should_render_pill = false
+                  elsif active_page_dept == 'women'
+                    if block_dept == 'women'
+                      assign should_render_pill = true
                     endif
-                  elsif current_col_handle == 'labcoat' or current_col_handle contains 'lab'
-                    if pill_col_handle == 'male-scrubs' or pill_col_handle == 'female-scrubs' or pill_name_down contains 'scrub'
-                      assign should_render_pill = false
+                  elsif active_page_dept == 'labcoats'
+                    if block_dept == 'labcoats'
+                      assign should_render_pill = true
                     endif
-                  elsif current_col_handle == 'accessories' or current_col_handle == 'accessories-1' or current_col_handle == 'clogs' or current_col_handle == 'socks'
-                    if pill_col_handle == 'male-scrubs' or pill_col_handle == 'female-scrubs' or pill_col_handle == 'labcoat'
-                      assign should_render_pill = false
+                  elsif active_page_dept == 'caps'
+                    if block_dept == 'caps'
+                      assign should_render_pill = true
                     endif
-                  elsif current_col_handle == 'surgical-caps'
-                    if pill_col_handle == 'male-scrubs' or pill_col_handle == 'female-scrubs' or pill_col_handle == 'labcoat'
-                      assign should_render_pill = false
+                  elsif active_page_dept == 'accessories'
+                    if block_dept == 'accessories'
+                      assign should_render_pill = true
                     endif
+                  elsif active_page_dept == 'all'
+                    assign should_render_pill = true
                   endif
                 endif
               -%}
@@ -679,7 +731,7 @@
 
                   assign pill_sub = cur_block.settings.subtitle
                   
-                  # Independent Custom Thumbnail (Never overridden by first product image!)
+                  # Independent Custom Thumbnail
                   assign pill_img = cur_block.settings.image
                   if pill_img == blank and pill_col.featured_image != blank
                     assign pill_img = pill_col.featured_image
@@ -702,183 +754,132 @@
 
                   assign rendered_cat_pills = rendered_cat_pills | plus: 1
 
-                # Advance payment tag text
-                assign tag_text = cur_block.settings.advance_payment_tag_text | strip
-                assign show_tag = false
-                if cur_block.settings.show_advance_tag and tag_text != blank
-                  assign show_tag = true
-                elsif cur_block.settings.badge_text != blank
-                  assign tag_text = cur_block.settings.badge_text | strip
-                  assign show_tag = true
-                endif
+                  # Advance payment tag text
+                  assign tag_text = cur_block.settings.advance_payment_tag_text | strip
+                  assign show_tag = false
+                  if cur_block.settings.show_advance_tag and tag_text != blank
+                    assign show_tag = true
+                  elsif cur_block.settings.badge_text != blank
+                    assign tag_text = cur_block.settings.badge_text | strip
+                    assign show_tag = true
+                  endif
 
-                # Display mode: image_cover (full-fill thumbnail), image_with_overlay, or text_with_thumb
-                assign cur_mode = cur_block.settings.display_mode | default: 'default'
-                if cur_mode == 'default' or cur_mode == blank
-                  assign cur_mode = section.settings.pill_display_mode | default: 'image_cover'
-                endif
+                  # Display mode: image_cover (full-fill thumbnail), image_with_overlay, or text_with_thumb
+                  assign cur_mode = cur_block.settings.display_mode | default: 'default'
+                  if cur_mode == 'default' or cur_mode == blank
+                    assign cur_mode = section.settings.pill_display_mode | default: 'image_cover'
+                  endif
 
-                assign is_full_img_pill = false
-                if cur_mode != 'text_with_thumb' and pill_img != blank
-                  assign is_full_img_pill = true
-                endif
+                  assign is_full_img_pill = false
+                  if cur_mode != 'text_with_thumb' and pill_img != blank
+                    assign is_full_img_pill = true
+                  endif
 
-                assign cur_img_fit = cur_block.settings.image_fit | default: 'inherit'
-                if cur_img_fit == 'inherit' or cur_img_fit == blank
-                  assign cur_img_fit = section.settings.pill_image_fit | default: 'cover'
-                endif
+                  assign cur_img_fit = cur_block.settings.image_fit | default: 'inherit'
+                  if cur_img_fit == 'inherit' or cur_img_fit == blank
+                    assign cur_img_fit = section.settings.pill_image_fit | default: 'cover'
+                  endif
 
-                assign cur_img_pos = cur_block.settings.image_position | default: 'inherit'
-                if cur_img_pos == 'inherit' or cur_img_pos == blank
-                  assign cur_img_pos = section.settings.pill_image_position | default: 'center'
-                endif
-              -%}
+                  assign cur_img_pos = cur_block.settings.image_position | default: 'inherit'
+                  if cur_img_pos == 'inherit' or cur_img_pos == blank
+                    assign cur_img_pos = section.settings.pill_image_position | default: 'center'
+                  endif
+                -%}
 
-              {%- if is_full_img_pill -%}
-                <a
-                  href="{{ pill_dest_url }}"
-                  class="enamels-cat-card enamels-cat-card--carousel enamels-cat-card--full-image{% if is_active %} is-active{% endif %}"
-                  data-category-target="{{ pill_key }}"
-                  data-pill-scope="{{ cur_scope }}"
-                  data-base-href="{{ pill_dest_url }}"
-                  style="{% if cur_block.settings.card_bg != blank %}background-color: {{ cur_block.settings.card_bg }} !important;{% endif %}"
-                  title="{{ pill_name | escape }}"
-                  {{ cur_block.shopify_attributes }}
-                >
-                  {%- if show_tag -%}
-                    <span class="enamels-cat-advance-tag" aria-label="{{ tag_text | escape }}">
-                      {{ tag_text }}
-                    </span>
-                  {%- elsif cur_block.settings.badge_text != blank -%}
-                    <span class="enamels-cat-card__badge">{{ cur_block.settings.badge_text }}</span>
-                  {%- endif -%}
-
-                  <img
-                    src="{{ pill_img | image_url: width: 600 }}"
-                    alt="{{ pill_name | escape }}"
-                    class="enamels-cat-full-image"
-                    loading="lazy"
-                    width="240"
-                    height="120"
-                    style="object-fit: {{ cur_img_fit }} !important; object-position: {{ cur_img_pos }} !important;"
+                {%- if is_full_img_pill -%}
+                  <a
+                    href="{{ pill_dest_url }}"
+                    class="enamels-cat-card enamels-cat-card--carousel enamels-cat-card--full-image{% if is_active %} is-active{% endif %}"
+                    data-category-target="{{ pill_key }}"
+                    data-pill-dept="{{ block_dept }}"
+                    data-pill-scope="{{ cur_scope }}"
+                    data-base-href="{{ pill_dest_url }}"
+                    style="{% if cur_block.settings.card_bg != blank %}background-color: {{ cur_block.settings.card_bg }} !important;{% endif %}"
+                    title="{{ pill_name | escape }}"
+                    {{ cur_block.shopify_attributes }}
                   >
+                    {%- if show_tag -%}
+                      <span class="enamels-cat-advance-tag" aria-label="{{ tag_text | escape }}">
+                        {{ tag_text }}
+                      </span>
+                    {%- elsif cur_block.settings.badge_text != blank -%}
+                      <span class="enamels-cat-card__badge">{{ cur_block.settings.badge_text }}</span>
+                    {%- endif -%}
 
-                  {%- if cur_mode == 'image_with_overlay' -%}
-                    <div class="enamels-cat-card__overlay">
-                      <span class="enamels-cat-card__overlay-title">{{ pill_name }}</span>
+                    <img
+                      src="{{ pill_img | image_url: width: 600 }}"
+                      alt="{{ pill_name | escape }}"
+                      class="enamels-cat-full-image"
+                      loading="lazy"
+                      width="240"
+                      height="120"
+                      style="object-fit: {{ cur_img_fit }} !important; object-position: {{ cur_img_pos }} !important;"
+                    >
+
+                    {%- if cur_mode == 'image_with_overlay' -%}
+                      <div class="enamels-cat-card__overlay">
+                        <span class="enamels-cat-card__overlay-title">{{ pill_name }}</span>
+                        {%- if pill_sub != blank -%}
+                          <span class="enamels-cat-card__overlay-subtitle">{{ pill_sub }}</span>
+                        {%- endif -%}
+                      </div>
+                    {%- endif -%}
+                  </a>
+                {%- else -%}
+                  <a
+                    href="{{ pill_dest_url }}"
+                    class="enamels-cat-card enamels-cat-card--carousel{% if is_active %} is-active{% endif %}"
+                    data-category-target="{{ pill_key }}"
+                    data-pill-dept="{{ block_dept }}"
+                    data-pill-scope="{{ cur_scope }}"
+                    data-base-href="{{ pill_dest_url }}"
+                    style="{% if cur_block.settings.card_bg != blank %}background-color: {{ cur_block.settings.card_bg }} !important;{% endif %}"
+                    title="{{ pill_name | escape }}"
+                    {{ cur_block.shopify_attributes }}
+                  >
+                    {%- if show_tag -%}
+                      <span class="enamels-cat-advance-tag" aria-label="{{ tag_text | escape }}">
+                        {{ tag_text }}
+                      </span>
+                    {%- elsif cur_block.settings.badge_text != blank -%}
+                      <span class="enamels-cat-card__badge">{{ cur_block.settings.badge_text }}</span>
+                    {%- endif -%}
+
+                    <div class="enamels-cat-card__content">
+                      <span class="enamels-cat-card__title">{{ pill_name }}</span>
                       {%- if pill_sub != blank -%}
-                        <span class="enamels-cat-card__overlay-subtitle">{{ pill_sub }}</span>
+                        <span class="enamels-cat-card__subtitle">{{ pill_sub }}</span>
                       {%- endif -%}
                     </div>
-                  {%- endif -%}
-                </a>
-              {%- else -%}
-                <a
-                  href="{{ pill_dest_url }}"
-                  class="enamels-cat-card enamels-cat-card--carousel{% if is_active %} is-active{% endif %}"
-                  data-category-target="{{ pill_key }}"
-                  data-pill-scope="{{ cur_scope }}"
-                  data-base-href="{{ pill_dest_url }}"
-                  style="{% if cur_block.settings.card_bg != blank %}background-color: {{ cur_block.settings.card_bg }} !important;{% endif %}"
-                  title="{{ pill_name | escape }}"
-                  {{ cur_block.shopify_attributes }}
-                >
-                  {%- if show_tag -%}
-                    <span class="enamels-cat-advance-tag" aria-label="{{ tag_text | escape }}">
-                      {{ tag_text }}
-                    </span>
-                  {%- elsif cur_block.settings.badge_text != blank -%}
-                    <span class="enamels-cat-card__badge">{{ cur_block.settings.badge_text }}</span>
-                  {%- endif -%}
 
-                  <div class="enamels-cat-card__content">
-                    <span class="enamels-cat-card__title">{{ pill_name }}</span>
-                    {%- if pill_sub != blank -%}
-                      <span class="enamels-cat-card__subtitle">{{ pill_sub }}</span>
-                    {%- endif -%}
-                  </div>
-
-                  <div class="enamels-cat-card__media">
-                    {%- if pill_img != blank -%}
-                      <img
-                        src="{{ pill_img | image_url: width: 320 }}"
-                        alt="{{ pill_name | escape }}"
-                        width="120"
-                        height="70"
-                        loading="lazy"
-                        style="object-fit: {{ cur_img_fit }} !important; object-position: {{ cur_img_pos }} !important;"
-                      >
-                    {%- else -%}
-                      <span class="enamels-cat-pill-btn__placeholder">🩺</span>
-                    {%- endif -%}
-                  </div>
-                </a>
+                    <div class="enamels-cat-card__media">
+                      {%- if pill_img != blank -%}
+                        <img
+                          src="{{ pill_img | image_url: width: 320 }}"
+                          alt="{{ pill_name | escape }}"
+                          width="120"
+                          height="70"
+                          loading="lazy"
+                          style="object-fit: {{ cur_img_fit }} !important; object-position: {{ cur_img_pos }} !important;"
+                        >
+                      {%- else -%}
+                        <span class="enamels-cat-pill-btn__placeholder">🩺</span>
+                      {%- endif -%}
+                    </div>
+                  </a>
+                {%- endif -%}
               {%- endif -%}
-            {%- endif -%}
-            {%- endif -%}
-          {%- endfor -%}
-        {%- endif -%}
-
-        {%- comment -%} Fallback to Custom Category Collections List {%- endcomment -%}
-        {%- if rendered_cat_pills == 0 and section.settings.category_collections != blank -%}
-          {%- for col in section.settings.category_collections -%}
-            {%- assign cat_name = col.title -%}
-            {%- assign cat_key = col.handle -%}
-            {%- assign is_active = false -%}
-            {%- if target_col != blank and target_col.handle == col.handle -%}
-              {%- assign is_active = true -%}
-            {%- endif -%}
-            {%- assign rendered_cat_pills = rendered_cat_pills | plus: 1 -%}
-            {%- assign fb_is_full = false -%}
-            {%- if section.settings.pill_display_mode != 'text_with_thumb' and col.featured_image != blank -%}
-              {%- assign fb_is_full = true -%}
-            {%- endif -%}
-
-            {%- if fb_is_full -%}
-              <a
-                href="{{ col.url }}"
-                class="enamels-cat-card enamels-cat-card--carousel enamels-cat-card--full-image{% if is_active %} is-active{% endif %}"
-                data-category-target="{{ cat_key }}"
-                title="{{ cat_name | escape }}"
-              >
-                <img
-                  src="{{ col.featured_image | image_url: width: 600 }}"
-                  alt="{{ cat_name | escape }}"
-                  class="enamels-cat-full-image"
-                  width="240"
-                  height="120"
-                  loading="lazy"
-                  style="object-fit: {{ section.settings.pill_image_fit | default: 'cover' }} !important; object-position: {{ section.settings.pill_image_position | default: 'center' }} !important;"
-                >
-              </a>
-            {%- else -%}
-              <a
-                href="{{ col.url }}"
-                class="enamels-cat-card enamels-cat-card--carousel{% if is_active %} is-active{% endif %}"
-                data-category-target="{{ cat_key }}"
-              >
-                <div class="enamels-cat-card__content">
-                  <span class="enamels-cat-card__title">{{ cat_name }}</span>
-                  <span class="enamels-cat-card__subtitle">Collection</span>
-                </div>
-                <div class="enamels-cat-card__media">
-                  {%- if col.featured_image != blank -%}
-                    <img src="{{ col.featured_image | image_url: width: 320 }}" alt="{{ cat_name | escape }}" width="120" height="70" loading="lazy">
-                  {%- else -%}
-                    <span class="enamels-cat-pill-btn__placeholder">🩺</span>
-                  {%- endif -%}
-                </div>
-              </a>
             {%- endif -%}
           {%- endfor -%}
         {%- endif -%}
 
         {%- if section.settings.show_view_all_pill -%}
-          <!-- Universal "View All" Pill -->
+          <!-- Universal View All Pill -->
           <a
             href="/collections/all"
             class="enamels-cat-card enamels-cat-card--carousel{% if current_cat == 'all' and is_specific_col == false and request.path == '/collections/all' %} is-active{% endif %}"
             data-category-target="all"
+            data-pill-dept="all"
           >
             <div class="enamels-cat-card__content">
               <span class="enamels-cat-card__title">ALL APPAREL</span>
@@ -1225,19 +1226,27 @@
       try {
         var params = new URLSearchParams(window.location.search);
         var g = params.get('gender') || params.get('category');
-        var storedGender = null;
-        try {
-          storedGender = sessionStorage.getItem('enamels_gender') || localStorage.getItem('enamels_gender');
-        } catch(err) {}
+        var isSpecificCol = (container.getAttribute('data-is-specific-collection') === 'true');
+        var initialGender = container.getAttribute('data-initial-gender') || 'all';
 
         if (g && (g === 'men' || g === 'women' || g === 'all')) {
           state.gender = g;
+        } else if (isSpecificCol && initialGender !== 'all') {
+          state.gender = initialGender;
         } else if (window.location.pathname.indexOf('male-scrubs') !== -1 || (window.location.pathname.indexOf('men') !== -1 && window.location.pathname.indexOf('women') === -1)) {
           state.gender = 'men';
         } else if (window.location.pathname.indexOf('female-scrubs') !== -1 || window.location.pathname.indexOf('women') !== -1) {
           state.gender = 'women';
-        } else if (storedGender && (storedGender === 'men' || storedGender === 'women' || storedGender === 'all')) {
-          state.gender = storedGender;
+        } else {
+          var storedGender = null;
+          try {
+            storedGender = sessionStorage.getItem('enamels_gender') || localStorage.getItem('enamels_gender');
+          } catch(err) {}
+          if (storedGender && (storedGender === 'men' || storedGender === 'women' || storedGender === 'all')) {
+            state.gender = storedGender;
+          } else {
+            state.gender = initialGender;
+          }
         }
 
         var cat = params.get('cat');
@@ -1301,17 +1310,18 @@
     function filterCategoryPills() {
       var pills = container.querySelectorAll('.enamels-cat-card--carousel');
       pills.forEach(function(pill) {
-        var pillScope = pill.getAttribute('data-pill-scope') || 'all';
+        var pillDept = (pill.getAttribute('data-pill-dept') || 'all').toLowerCase();
+        var pillScope = (pill.getAttribute('data-pill-scope') || 'all').toLowerCase();
         var pillTarget = (pill.getAttribute('data-category-target') || '').toLowerCase();
         var pillTitle = (pill.getAttribute('title') || '').toLowerCase();
 
         var show = true;
         if (state.gender === 'men') {
-          if (pillScope === 'women_only' || pillTarget.indexOf('women') !== -1 || pillTarget.indexOf('female') !== -1 || pillTitle.indexOf('women') !== -1) {
+          if (pillDept === 'women' || pillScope === 'women_only' || pillTarget.indexOf('women') !== -1 || pillTarget.indexOf('female') !== -1 || pillTitle.indexOf('women') !== -1) {
             show = false;
           }
         } else if (state.gender === 'women') {
-          if (pillScope === 'men_only' || pillTarget.indexOf('male') !== -1 || pillTarget.indexOf('men') !== -1 || pillTitle.indexOf('men') !== -1) {
+          if (pillDept === 'men' || pillScope === 'men_only' || pillTarget.indexOf('male') !== -1 || pillTarget.indexOf('men') !== -1 || pillTitle.indexOf('men') !== -1) {
             show = false;
           }
         }
@@ -1355,6 +1365,7 @@
       }
 
       // 3. Filter Product Cards across all collections
+      var isSpecificCol = (container.getAttribute('data-is-specific-collection') === 'true');
       var cards = container.querySelectorAll('.enamels-col-card');
       var visibleCount = 0;
 
@@ -1364,12 +1375,14 @@
         var cardArticle = card.getAttribute('data-article') || 'other';
 
         var matchGender = true;
-        if (state.gender === 'men') {
-          matchGender = (cardGender === 'men' || cardGender === 'unisex');
-        } else if (state.gender === 'women') {
-          matchGender = (cardGender === 'women' || cardGender === 'unisex');
-        } else {
-          matchGender = true;
+        if (!isSpecificCol) {
+          if (state.gender === 'men') {
+            matchGender = (cardGender === 'men' || cardGender === 'unisex');
+          } else if (state.gender === 'women') {
+            matchGender = (cardGender === 'women' || cardGender === 'unisex');
+          } else {
+            matchGender = true;
+          }
         }
 
         var matchCat = true;
@@ -2245,6 +2258,7 @@
     grid-template-columns: repeat(var(--cat-grid-cols-desk, 6), minmax(0, 1fr));
     gap: var(--cat-grid-gap-desk, 12px);
     width: 100%;
+    min-height: 200px;
   }
 
   @media (max-width: 1024px) {
@@ -2514,7 +2528,7 @@
   "settings": [
     {
       "type": "header",
-      "content": "🖼️ Collection Banner"
+      "content": "\ud83d\uddbc\ufe0f Collection Banner"
     },
     {
       "type": "checkbox",
@@ -2543,8 +2557,14 @@
       "id": "banner_width",
       "label": "Banner Container Width",
       "options": [
-        { "value": "container", "label": "Boxed (Inside Page Container)" },
-        { "value": "full_width", "label": "Full Width (Edge to Edge)" }
+        {
+          "value": "container",
+          "label": "Boxed (Inside Page Container)"
+        },
+        {
+          "value": "full_width",
+          "label": "Full Width (Edge to Edge)"
+        }
       ],
       "default": "container"
     },
@@ -2553,8 +2573,14 @@
       "id": "banner_sizing_mode",
       "label": "Banner Sizing Mode",
       "options": [
-        { "value": "aspect_ratio", "label": "Aspect Ratio Mode (Recommended)" },
-        { "value": "fixed_height", "label": "Fixed Height Mode" }
+        {
+          "value": "aspect_ratio",
+          "label": "Aspect Ratio Mode (Recommended)"
+        },
+        {
+          "value": "fixed_height",
+          "label": "Fixed Height Mode"
+        }
       ],
       "default": "aspect_ratio"
     },
@@ -2563,11 +2589,26 @@
       "id": "banner_aspect_ratio",
       "label": "Banner Aspect Ratio Desktop",
       "options": [
-        { "value": "2000 / 767", "label": "2.61:1 (2000x767 Standard Hero)" },
-        { "value": "16 / 9", "label": "16:9 Landscape" },
-        { "value": "21 / 9", "label": "21:9 Ultra-Wide Cinematic" },
-        { "value": "3 / 1", "label": "3:1 Panoramic Banner" },
-        { "value": "auto", "label": "Auto / Adapt to Height" }
+        {
+          "value": "2000 / 767",
+          "label": "2.61:1 (2000x767 Standard Hero)"
+        },
+        {
+          "value": "16 / 9",
+          "label": "16:9 Landscape"
+        },
+        {
+          "value": "21 / 9",
+          "label": "21:9 Ultra-Wide Cinematic"
+        },
+        {
+          "value": "3 / 1",
+          "label": "3:1 Panoramic Banner"
+        },
+        {
+          "value": "auto",
+          "label": "Auto / Adapt to Height"
+        }
       ],
       "default": "2000 / 767"
     },
@@ -2576,11 +2617,26 @@
       "id": "banner_aspect_ratio_mobile",
       "label": "Banner Aspect Ratio Mobile",
       "options": [
-        { "value": "same", "label": "Same as Desktop" },
-        { "value": "4 / 3", "label": "4:3 Proportional Mobile" },
-        { "value": "16 / 9", "label": "16:9 Mobile Wide" },
-        { "value": "1 / 1", "label": "1:1 Square Mobile" },
-        { "value": "auto", "label": "Auto / Adapt to Height" }
+        {
+          "value": "same",
+          "label": "Same as Desktop"
+        },
+        {
+          "value": "4 / 3",
+          "label": "4:3 Proportional Mobile"
+        },
+        {
+          "value": "16 / 9",
+          "label": "16:9 Mobile Wide"
+        },
+        {
+          "value": "1 / 1",
+          "label": "1:1 Square Mobile"
+        },
+        {
+          "value": "auto",
+          "label": "Auto / Adapt to Height"
+        }
       ],
       "default": "same"
     },
@@ -2644,8 +2700,14 @@
       "id": "banner_img_fit",
       "label": "Banner Image Fit",
       "options": [
-        { "value": "contain", "label": "Contain (Preserves Image)" },
-        { "value": "cover", "label": "Cover (Fills Container)" }
+        {
+          "value": "contain",
+          "label": "Contain (Preserves Image)"
+        },
+        {
+          "value": "cover",
+          "label": "Cover (Fills Container)"
+        }
       ],
       "default": "contain"
     },
@@ -2654,17 +2716,32 @@
       "id": "banner_img_pos",
       "label": "Banner Image Position",
       "options": [
-        { "value": "center", "label": "Center" },
-        { "value": "top", "label": "Top" },
-        { "value": "bottom", "label": "Bottom" },
-        { "value": "left center", "label": "Left" },
-        { "value": "right center", "label": "Right" }
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "top",
+          "label": "Top"
+        },
+        {
+          "value": "bottom",
+          "label": "Bottom"
+        },
+        {
+          "value": "left center",
+          "label": "Left"
+        },
+        {
+          "value": "right center",
+          "label": "Right"
+        }
       ],
       "default": "center"
     },
     {
       "type": "header",
-      "content": "🎨 Banner Overlay & Text Content"
+      "content": "\ud83c\udfa8 Banner Overlay & Text Content"
     },
     {
       "type": "color",
@@ -2760,10 +2837,22 @@
       "id": "banner_heading_weight",
       "label": "Heading Font Weight",
       "options": [
-        { "value": "600", "label": "Semi Bold (600)" },
-        { "value": "700", "label": "Bold (700)" },
-        { "value": "800", "label": "Extra Bold (800)" },
-        { "value": "900", "label": "Black (900)" }
+        {
+          "value": "600",
+          "label": "Semi Bold (600)"
+        },
+        {
+          "value": "700",
+          "label": "Bold (700)"
+        },
+        {
+          "value": "800",
+          "label": "Extra Bold (800)"
+        },
+        {
+          "value": "900",
+          "label": "Black (900)"
+        }
       ],
       "default": "800"
     },
@@ -2788,9 +2877,18 @@
       "id": "banner_text_align",
       "label": "Text Horizontal Alignment",
       "options": [
-        { "value": "left", "label": "Left Aligned" },
-        { "value": "center", "label": "Center Aligned" },
-        { "value": "right", "label": "Right Aligned" }
+        {
+          "value": "left",
+          "label": "Left Aligned"
+        },
+        {
+          "value": "center",
+          "label": "Center Aligned"
+        },
+        {
+          "value": "right",
+          "label": "Right Aligned"
+        }
       ],
       "default": "center"
     },
@@ -2799,9 +2897,18 @@
       "id": "banner_text_valign",
       "label": "Text Vertical Alignment",
       "options": [
-        { "value": "center", "label": "Middle" },
-        { "value": "flex-start", "label": "Top" },
-        { "value": "flex-end", "label": "Bottom" }
+        {
+          "value": "center",
+          "label": "Middle"
+        },
+        {
+          "value": "flex-start",
+          "label": "Top"
+        },
+        {
+          "value": "flex-end",
+          "label": "Bottom"
+        }
       ],
       "default": "center"
     },
@@ -2839,7 +2946,7 @@
     },
     {
       "type": "header",
-      "content": "🧭 Category Navigation (Pills Carousel)"
+      "content": "\ud83e\udded Category Navigation (Pills Carousel)"
     },
     {
       "type": "checkbox",
@@ -2869,9 +2976,18 @@
       "id": "carousel_head_align",
       "label": "Navigation Heading Alignment",
       "options": [
-        { "value": "left", "label": "Left Aligned" },
-        { "value": "center", "label": "Center Aligned" },
-        { "value": "right", "label": "Right Aligned" }
+        {
+          "value": "left",
+          "label": "Left Aligned"
+        },
+        {
+          "value": "center",
+          "label": "Center Aligned"
+        },
+        {
+          "value": "right",
+          "label": "Right Aligned"
+        }
       ],
       "default": "left"
     },
@@ -2906,9 +3022,18 @@
       "id": "carousel_title_weight",
       "label": "Heading Font Weight",
       "options": [
-        { "value": "600", "label": "Semi Bold (600)" },
-        { "value": "700", "label": "Bold (700)" },
-        { "value": "800", "label": "Extra Bold (800)" }
+        {
+          "value": "600",
+          "label": "Semi Bold (600)"
+        },
+        {
+          "value": "700",
+          "label": "Bold (700)"
+        },
+        {
+          "value": "800",
+          "label": "Extra Bold (800)"
+        }
       ],
       "default": "700"
     },
@@ -2917,9 +3042,18 @@
       "id": "pill_display_mode",
       "label": "Category Pill Display Style",
       "options": [
-        { "value": "image_cover", "label": "Full-Fill Thumbnail (Box Cover - Recommended)" },
-        { "value": "image_with_overlay", "label": "Full-Fill Thumbnail with Text Overlay" },
-        { "value": "text_with_thumb", "label": "Text with Side Thumbnail" }
+        {
+          "value": "image_cover",
+          "label": "Full-Fill Thumbnail (Box Cover - Recommended)"
+        },
+        {
+          "value": "image_with_overlay",
+          "label": "Full-Fill Thumbnail with Text Overlay"
+        },
+        {
+          "value": "text_with_thumb",
+          "label": "Text with Side Thumbnail"
+        }
       ],
       "default": "image_cover"
     },
@@ -3002,8 +3136,14 @@
       "id": "pill_image_fit",
       "label": "Thumbnail Image Fit",
       "options": [
-        { "value": "cover", "label": "Cover (Fill entire box)" },
-        { "value": "contain", "label": "Contain (Preserve full image)" }
+        {
+          "value": "cover",
+          "label": "Cover (Fill entire box)"
+        },
+        {
+          "value": "contain",
+          "label": "Contain (Preserve full image)"
+        }
       ],
       "default": "cover"
     },
@@ -3012,9 +3152,18 @@
       "id": "pill_image_position",
       "label": "Thumbnail Image Position",
       "options": [
-        { "value": "center", "label": "Center" },
-        { "value": "top", "label": "Top" },
-        { "value": "bottom", "label": "Bottom" }
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "top",
+          "label": "Top"
+        },
+        {
+          "value": "bottom",
+          "label": "Bottom"
+        }
       ],
       "default": "center"
     },
@@ -3032,7 +3181,7 @@
     },
     {
       "type": "header",
-      "content": "🏷️ Article & Series Filter Bar"
+      "content": "\ud83c\udff7\ufe0f Article & Series Filter Bar"
     },
     {
       "type": "checkbox",
@@ -3066,14 +3215,20 @@
       "id": "article_filter_style",
       "label": "Container Box Style",
       "options": [
-        { "value": "boxed", "label": "Boxed (Background & Border)" },
-        { "value": "clean", "label": "Clean (Pills Only, No Box)" }
+        {
+          "value": "boxed",
+          "label": "Boxed (Background & Border)"
+        },
+        {
+          "value": "clean",
+          "label": "Clean (Pills Only, No Box)"
+        }
       ],
       "default": "boxed"
     },
     {
       "type": "header",
-      "content": "📖 Collection Description (Bottom of Page)"
+      "content": "\ud83d\udcd6 Collection Description (Bottom of Page)"
     },
     {
       "type": "checkbox",
@@ -3105,8 +3260,14 @@
       "id": "desc_source",
       "label": "Description Content Source",
       "options": [
-        { "value": "collection_description", "label": "Use Collection's Description" },
-        { "value": "custom", "label": "Use Custom Description Below" }
+        {
+          "value": "collection_description",
+          "label": "Use Collection's Description"
+        },
+        {
+          "value": "custom",
+          "label": "Use Custom Description Below"
+        }
       ],
       "default": "collection_description"
     },
@@ -3120,9 +3281,18 @@
       "id": "desc_alignment",
       "label": "Text Alignment",
       "options": [
-        { "value": "left", "label": "Left" },
-        { "value": "center", "label": "Center" },
-        { "value": "right", "label": "Right" }
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
       ],
       "default": "left"
     },
@@ -3164,7 +3334,7 @@
     },
     {
       "type": "header",
-      "content": "🛍️ Product Counter & Grid Toolbar"
+      "content": "\ud83d\udecd\ufe0f Product Counter & Grid Toolbar"
     },
     {
       "type": "checkbox",
@@ -3174,7 +3344,7 @@
     },
     {
       "type": "header",
-      "content": "🛍️ Product Grid Columns & Pagination"
+      "content": "\ud83d\udecd\ufe0f Product Grid Columns & Pagination"
     },
     {
       "type": "range",
@@ -3234,19 +3404,37 @@
     },
     {
       "type": "header",
-      "content": "🏷️ Product Card Design & Elements"
+      "content": "\ud83c\udff7\ufe0f Product Card Design & Elements"
     },
     {
       "type": "select",
       "id": "card_aspect_ratio",
       "label": "Image Aspect Ratio",
       "options": [
-        { "value": "inherit", "label": "Use theme default" },
-        { "value": "2 / 3", "label": "2:3 (1200x1800 Standard Portrait - Recommended)" },
-        { "value": "3 / 4", "label": "3:4 (Standard Portrait)" },
-        { "value": "4 / 5", "label": "4:5 (Classic Fashion)" },
-        { "value": "1 / 1", "label": "1:1 (Square)" },
-        { "value": "natural", "label": "Natural Dimensions" }
+        {
+          "value": "inherit",
+          "label": "Use theme default"
+        },
+        {
+          "value": "2 / 3",
+          "label": "2:3 (1200x1800 Standard Portrait - Recommended)"
+        },
+        {
+          "value": "3 / 4",
+          "label": "3:4 (Standard Portrait)"
+        },
+        {
+          "value": "4 / 5",
+          "label": "4:5 (Classic Fashion)"
+        },
+        {
+          "value": "1 / 1",
+          "label": "1:1 (Square)"
+        },
+        {
+          "value": "natural",
+          "label": "Natural Dimensions"
+        }
       ],
       "default": "inherit"
     },
@@ -3255,9 +3443,18 @@
       "id": "card_image_fit",
       "label": "Image Fit",
       "options": [
-        { "value": "inherit", "label": "Use theme default" },
-        { "value": "contain", "label": "Contain - Full Garment Visible (Recommended)" },
-        { "value": "cover", "label": "Cover - Crop to Fill Box" }
+        {
+          "value": "inherit",
+          "label": "Use theme default"
+        },
+        {
+          "value": "contain",
+          "label": "Contain - Full Garment Visible (Recommended)"
+        },
+        {
+          "value": "cover",
+          "label": "Cover - Crop to Fill Box"
+        }
       ],
       "default": "inherit"
     },
@@ -3266,10 +3463,22 @@
       "id": "card_image_position",
       "label": "Image Position",
       "options": [
-        { "value": "inherit", "label": "Use theme default" },
-        { "value": "center", "label": "Center" },
-        { "value": "top", "label": "Top (Focus Collar / Neckline)" },
-        { "value": "bottom", "label": "Bottom" }
+        {
+          "value": "inherit",
+          "label": "Use theme default"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "top",
+          "label": "Top (Focus Collar / Neckline)"
+        },
+        {
+          "value": "bottom",
+          "label": "Bottom"
+        }
       ],
       "default": "inherit"
     },
@@ -3361,7 +3570,7 @@
     },
     {
       "type": "header",
-      "content": "📐 Page Spacing & Container Width"
+      "content": "\ud83d\udcd0 Page Spacing & Container Width"
     },
     {
       "type": "range",
@@ -3418,10 +3627,22 @@
       "id": "gender_filter",
       "label": "Default Gender Context",
       "options": [
-        { "value": "auto", "label": "Auto-Detect from URL / Template" },
-        { "value": "men", "label": "Men's Medical Apparel" },
-        { "value": "women", "label": "Women's Medical Apparel" },
-        { "value": "all", "label": "All Apparel" }
+        {
+          "value": "auto",
+          "label": "Auto-Detect from URL / Template"
+        },
+        {
+          "value": "men",
+          "label": "Men's Medical Apparel"
+        },
+        {
+          "value": "women",
+          "label": "Women's Medical Apparel"
+        },
+        {
+          "value": "all",
+          "label": "All Apparel"
+        }
       ],
       "default": "auto"
     },
@@ -3434,37 +3655,14 @@
   ],
   "blocks": [
     {
-      "type": "category_pill",
-      "name": "Category Pill",
+      "type": "category_pill_men",
+      "name": "Category Pill (Men)",
       "settings": [
         {
           "type": "checkbox",
           "id": "show_pill",
           "label": "Show this category pill",
           "default": true
-        },
-        {
-          "type": "select",
-          "id": "collection_scope",
-          "label": "Show on Collections",
-          "options": [
-            { "value": "auto", "label": "Auto-Detect (Matches target collection/gender)" },
-            { "value": "all", "label": "All Collections" },
-            { "value": "men_only", "label": "Men's Collections Only (male-scrubs)" },
-            { "value": "women_only", "label": "Women's Collections Only (female-scrubs)" },
-            { "value": "labcoats_only", "label": "Lab Coats Only (labcoat)" },
-            { "value": "caps_only", "label": "Surgical Caps Only (surgical-caps)" },
-            { "value": "accessories_only", "label": "Accessories Only (accessories)" },
-            { "value": "specific", "label": "Specific Collection Handle..." }
-          ],
-          "default": "auto",
-          "info": "Prevents mixing unrelated categories across collections."
-        },
-        {
-          "type": "text",
-          "id": "specific_collection_handle",
-          "label": "Specific Collection Handle",
-          "info": "Enter collection handle (e.g. male-scrubs, labcoat) if 'Specific Collection' is chosen above."
         },
         {
           "type": "collection",
@@ -3476,17 +3674,29 @@
           "type": "image_picker",
           "id": "image",
           "label": "Custom Thumbnail Image",
-          "info": "Upload any custom thumbnail for this pill. Completely independent of collection image."
+          "info": "Upload any custom thumbnail for this pill."
         },
         {
           "type": "select",
           "id": "display_mode",
           "label": "Pill Display Style",
           "options": [
-            { "value": "default", "label": "Default (Use Section Setting)" },
-            { "value": "image_cover", "label": "Full-Fill Thumbnail (Image fills entire box)" },
-            { "value": "image_with_overlay", "label": "Full-Fill Thumbnail with Text Overlay" },
-            { "value": "text_with_thumb", "label": "Text with Side Thumbnail" }
+            {
+              "value": "default",
+              "label": "Default (Use Section Setting)"
+            },
+            {
+              "value": "image_cover",
+              "label": "Full-Fill Thumbnail (Image fills entire box)"
+            },
+            {
+              "value": "image_with_overlay",
+              "label": "Full-Fill Thumbnail with Text Overlay"
+            },
+            {
+              "value": "text_with_thumb",
+              "label": "Text with Side Thumbnail"
+            }
           ],
           "default": "default"
         },
@@ -3513,7 +3723,7 @@
           "id": "display_order",
           "label": "Display Order (Sorting)",
           "default": 1,
-          "info": "Numeric display position (e.g. 1, 2, 3...). Lower numbers appear first."
+          "info": "Numeric display position. Lower numbers appear first."
         },
         {
           "type": "text",
@@ -3538,9 +3748,18 @@
           "id": "image_fit",
           "label": "Thumbnail Image Fit",
           "options": [
-            { "value": "inherit", "label": "Use Section Default" },
-            { "value": "cover", "label": "Cover" },
-            { "value": "contain", "label": "Contain" }
+            {
+              "value": "inherit",
+              "label": "Use Section Default"
+            },
+            {
+              "value": "cover",
+              "label": "Cover"
+            },
+            {
+              "value": "contain",
+              "label": "Contain"
+            }
           ],
           "default": "inherit"
         },
@@ -3549,10 +3768,809 @@
           "id": "image_position",
           "label": "Thumbnail Image Position",
           "options": [
-            { "value": "inherit", "label": "Use Section Default" },
-            { "value": "center", "label": "Center" },
-            { "value": "top", "label": "Top" },
-            { "value": "bottom", "label": "Bottom" }
+            {
+              "value": "inherit",
+              "label": "Use Section Default"
+            },
+            {
+              "value": "center",
+              "label": "Center"
+            },
+            {
+              "value": "top",
+              "label": "Top"
+            },
+            {
+              "value": "bottom",
+              "label": "Bottom"
+            }
+          ],
+          "default": "inherit"
+        },
+        {
+          "type": "color",
+          "id": "card_bg",
+          "label": "Pill Background Override"
+        }
+      ]
+    },
+    {
+      "type": "category_pill_women",
+      "name": "Category Pill (Women)",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_pill",
+          "label": "Show this category pill",
+          "default": true
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Shopify Collection",
+          "info": "Products will be pulled from this genuine collection"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Custom Thumbnail Image",
+          "info": "Upload any custom thumbnail for this pill."
+        },
+        {
+          "type": "select",
+          "id": "display_mode",
+          "label": "Pill Display Style",
+          "options": [
+            {
+              "value": "default",
+              "label": "Default (Use Section Setting)"
+            },
+            {
+              "value": "image_cover",
+              "label": "Full-Fill Thumbnail (Image fills entire box)"
+            },
+            {
+              "value": "image_with_overlay",
+              "label": "Full-Fill Thumbnail with Text Overlay"
+            },
+            {
+              "value": "text_with_thumb",
+              "label": "Text with Side Thumbnail"
+            }
+          ],
+          "default": "default"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Category Title Override",
+          "info": "Leave blank to use collection title"
+        },
+        {
+          "type": "text",
+          "id": "subtitle",
+          "label": "Subtitle Label",
+          "default": "Collection"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Custom Destination Link",
+          "info": "Optional custom URL override; defaults to collection URL"
+        },
+        {
+          "type": "number",
+          "id": "display_order",
+          "label": "Display Order (Sorting)",
+          "default": 1,
+          "info": "Numeric display position. Lower numbers appear first."
+        },
+        {
+          "type": "text",
+          "id": "badge_text",
+          "label": "Optional Badge / Tag Text",
+          "info": "e.g. NEW, SALE"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_advance_tag",
+          "label": "Show 100% Advance Payment Corner Tag",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "advance_payment_tag_text",
+          "label": "Advance Payment Tag Text",
+          "default": "100% ADVANCE PAYMENT REQUIRED"
+        },
+        {
+          "type": "select",
+          "id": "image_fit",
+          "label": "Thumbnail Image Fit",
+          "options": [
+            {
+              "value": "inherit",
+              "label": "Use Section Default"
+            },
+            {
+              "value": "cover",
+              "label": "Cover"
+            },
+            {
+              "value": "contain",
+              "label": "Contain"
+            }
+          ],
+          "default": "inherit"
+        },
+        {
+          "type": "select",
+          "id": "image_position",
+          "label": "Thumbnail Image Position",
+          "options": [
+            {
+              "value": "inherit",
+              "label": "Use Section Default"
+            },
+            {
+              "value": "center",
+              "label": "Center"
+            },
+            {
+              "value": "top",
+              "label": "Top"
+            },
+            {
+              "value": "bottom",
+              "label": "Bottom"
+            }
+          ],
+          "default": "inherit"
+        },
+        {
+          "type": "color",
+          "id": "card_bg",
+          "label": "Pill Background Override"
+        }
+      ]
+    },
+    {
+      "type": "category_pill_labcoats",
+      "name": "Category Pill (Lab Coats)",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_pill",
+          "label": "Show this category pill",
+          "default": true
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Shopify Collection",
+          "info": "Products will be pulled from this genuine collection"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Custom Thumbnail Image",
+          "info": "Upload any custom thumbnail for this pill."
+        },
+        {
+          "type": "select",
+          "id": "display_mode",
+          "label": "Pill Display Style",
+          "options": [
+            {
+              "value": "default",
+              "label": "Default (Use Section Setting)"
+            },
+            {
+              "value": "image_cover",
+              "label": "Full-Fill Thumbnail (Image fills entire box)"
+            },
+            {
+              "value": "image_with_overlay",
+              "label": "Full-Fill Thumbnail with Text Overlay"
+            },
+            {
+              "value": "text_with_thumb",
+              "label": "Text with Side Thumbnail"
+            }
+          ],
+          "default": "default"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Category Title Override",
+          "info": "Leave blank to use collection title"
+        },
+        {
+          "type": "text",
+          "id": "subtitle",
+          "label": "Subtitle Label",
+          "default": "Collection"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Custom Destination Link",
+          "info": "Optional custom URL override; defaults to collection URL"
+        },
+        {
+          "type": "number",
+          "id": "display_order",
+          "label": "Display Order (Sorting)",
+          "default": 1,
+          "info": "Numeric display position. Lower numbers appear first."
+        },
+        {
+          "type": "text",
+          "id": "badge_text",
+          "label": "Optional Badge / Tag Text",
+          "info": "e.g. NEW, SALE"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_advance_tag",
+          "label": "Show 100% Advance Payment Corner Tag",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "advance_payment_tag_text",
+          "label": "Advance Payment Tag Text",
+          "default": "100% ADVANCE PAYMENT REQUIRED"
+        },
+        {
+          "type": "select",
+          "id": "image_fit",
+          "label": "Thumbnail Image Fit",
+          "options": [
+            {
+              "value": "inherit",
+              "label": "Use Section Default"
+            },
+            {
+              "value": "cover",
+              "label": "Cover"
+            },
+            {
+              "value": "contain",
+              "label": "Contain"
+            }
+          ],
+          "default": "inherit"
+        },
+        {
+          "type": "select",
+          "id": "image_position",
+          "label": "Thumbnail Image Position",
+          "options": [
+            {
+              "value": "inherit",
+              "label": "Use Section Default"
+            },
+            {
+              "value": "center",
+              "label": "Center"
+            },
+            {
+              "value": "top",
+              "label": "Top"
+            },
+            {
+              "value": "bottom",
+              "label": "Bottom"
+            }
+          ],
+          "default": "inherit"
+        },
+        {
+          "type": "color",
+          "id": "card_bg",
+          "label": "Pill Background Override"
+        }
+      ]
+    },
+    {
+      "type": "category_pill_caps",
+      "name": "Category Pill (Surgical Caps)",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_pill",
+          "label": "Show this category pill",
+          "default": true
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Shopify Collection",
+          "info": "Products will be pulled from this genuine collection"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Custom Thumbnail Image",
+          "info": "Upload any custom thumbnail for this pill."
+        },
+        {
+          "type": "select",
+          "id": "display_mode",
+          "label": "Pill Display Style",
+          "options": [
+            {
+              "value": "default",
+              "label": "Default (Use Section Setting)"
+            },
+            {
+              "value": "image_cover",
+              "label": "Full-Fill Thumbnail (Image fills entire box)"
+            },
+            {
+              "value": "image_with_overlay",
+              "label": "Full-Fill Thumbnail with Text Overlay"
+            },
+            {
+              "value": "text_with_thumb",
+              "label": "Text with Side Thumbnail"
+            }
+          ],
+          "default": "default"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Category Title Override",
+          "info": "Leave blank to use collection title"
+        },
+        {
+          "type": "text",
+          "id": "subtitle",
+          "label": "Subtitle Label",
+          "default": "Collection"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Custom Destination Link",
+          "info": "Optional custom URL override; defaults to collection URL"
+        },
+        {
+          "type": "number",
+          "id": "display_order",
+          "label": "Display Order (Sorting)",
+          "default": 1,
+          "info": "Numeric display position. Lower numbers appear first."
+        },
+        {
+          "type": "text",
+          "id": "badge_text",
+          "label": "Optional Badge / Tag Text",
+          "info": "e.g. NEW, SALE"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_advance_tag",
+          "label": "Show 100% Advance Payment Corner Tag",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "advance_payment_tag_text",
+          "label": "Advance Payment Tag Text",
+          "default": "100% ADVANCE PAYMENT REQUIRED"
+        },
+        {
+          "type": "select",
+          "id": "image_fit",
+          "label": "Thumbnail Image Fit",
+          "options": [
+            {
+              "value": "inherit",
+              "label": "Use Section Default"
+            },
+            {
+              "value": "cover",
+              "label": "Cover"
+            },
+            {
+              "value": "contain",
+              "label": "Contain"
+            }
+          ],
+          "default": "inherit"
+        },
+        {
+          "type": "select",
+          "id": "image_position",
+          "label": "Thumbnail Image Position",
+          "options": [
+            {
+              "value": "inherit",
+              "label": "Use Section Default"
+            },
+            {
+              "value": "center",
+              "label": "Center"
+            },
+            {
+              "value": "top",
+              "label": "Top"
+            },
+            {
+              "value": "bottom",
+              "label": "Bottom"
+            }
+          ],
+          "default": "inherit"
+        },
+        {
+          "type": "color",
+          "id": "card_bg",
+          "label": "Pill Background Override"
+        }
+      ]
+    },
+    {
+      "type": "category_pill_accessories",
+      "name": "Category Pill (Accessories)",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_pill",
+          "label": "Show this category pill",
+          "default": true
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Shopify Collection",
+          "info": "Products will be pulled from this genuine collection"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Custom Thumbnail Image",
+          "info": "Upload any custom thumbnail for this pill."
+        },
+        {
+          "type": "select",
+          "id": "display_mode",
+          "label": "Pill Display Style",
+          "options": [
+            {
+              "value": "default",
+              "label": "Default (Use Section Setting)"
+            },
+            {
+              "value": "image_cover",
+              "label": "Full-Fill Thumbnail (Image fills entire box)"
+            },
+            {
+              "value": "image_with_overlay",
+              "label": "Full-Fill Thumbnail with Text Overlay"
+            },
+            {
+              "value": "text_with_thumb",
+              "label": "Text with Side Thumbnail"
+            }
+          ],
+          "default": "default"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Category Title Override",
+          "info": "Leave blank to use collection title"
+        },
+        {
+          "type": "text",
+          "id": "subtitle",
+          "label": "Subtitle Label",
+          "default": "Collection"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Custom Destination Link",
+          "info": "Optional custom URL override; defaults to collection URL"
+        },
+        {
+          "type": "number",
+          "id": "display_order",
+          "label": "Display Order (Sorting)",
+          "default": 1,
+          "info": "Numeric display position. Lower numbers appear first."
+        },
+        {
+          "type": "text",
+          "id": "badge_text",
+          "label": "Optional Badge / Tag Text",
+          "info": "e.g. NEW, SALE"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_advance_tag",
+          "label": "Show 100% Advance Payment Corner Tag",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "advance_payment_tag_text",
+          "label": "Advance Payment Tag Text",
+          "default": "100% ADVANCE PAYMENT REQUIRED"
+        },
+        {
+          "type": "select",
+          "id": "image_fit",
+          "label": "Thumbnail Image Fit",
+          "options": [
+            {
+              "value": "inherit",
+              "label": "Use Section Default"
+            },
+            {
+              "value": "cover",
+              "label": "Cover"
+            },
+            {
+              "value": "contain",
+              "label": "Contain"
+            }
+          ],
+          "default": "inherit"
+        },
+        {
+          "type": "select",
+          "id": "image_position",
+          "label": "Thumbnail Image Position",
+          "options": [
+            {
+              "value": "inherit",
+              "label": "Use Section Default"
+            },
+            {
+              "value": "center",
+              "label": "Center"
+            },
+            {
+              "value": "top",
+              "label": "Top"
+            },
+            {
+              "value": "bottom",
+              "label": "Bottom"
+            }
+          ],
+          "default": "inherit"
+        },
+        {
+          "type": "color",
+          "id": "card_bg",
+          "label": "Pill Background Override"
+        }
+      ]
+    },
+    {
+      "type": "category_pill",
+      "name": "Category Pill (Custom Scope)",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_pill",
+          "label": "Show this category pill",
+          "default": true
+        },
+        {
+          "type": "select",
+          "id": "target_department",
+          "label": "Show on Collections / Department",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Auto-Detect (Matches collection)"
+            },
+            {
+              "value": "men",
+              "label": "Men's Collections Only"
+            },
+            {
+              "value": "women",
+              "label": "Women's Collections Only"
+            },
+            {
+              "value": "labcoats",
+              "label": "Lab Coats Collections Only"
+            },
+            {
+              "value": "caps",
+              "label": "Surgical Caps Collections Only"
+            },
+            {
+              "value": "accessories",
+              "label": "Accessories Collections Only"
+            },
+            {
+              "value": "all",
+              "label": "All Collections / Universal"
+            },
+            {
+              "value": "specific",
+              "label": "Specific Collection Handle..."
+            }
+          ],
+          "default": "auto",
+          "info": "Prevents mixing unrelated categories across collections."
+        },
+        {
+          "type": "select",
+          "id": "collection_scope",
+          "label": "Legacy Scope (Backward Compatibility)",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Auto-Detect"
+            },
+            {
+              "value": "all",
+              "label": "All Collections"
+            },
+            {
+              "value": "men_only",
+              "label": "Men's Collections Only"
+            },
+            {
+              "value": "women_only",
+              "label": "Women's Collections Only"
+            },
+            {
+              "value": "labcoats_only",
+              "label": "Lab Coats Only"
+            },
+            {
+              "value": "caps_only",
+              "label": "Surgical Caps Only"
+            },
+            {
+              "value": "accessories_only",
+              "label": "Accessories Only"
+            },
+            {
+              "value": "specific",
+              "label": "Specific Collection Handle..."
+            }
+          ],
+          "default": "auto"
+        },
+        {
+          "type": "text",
+          "id": "specific_collection_handle",
+          "label": "Specific Collection Handle",
+          "info": "Enter handle (e.g. male-scrubs, labcoat) if Specific Collection is chosen."
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Shopify Collection",
+          "info": "Products will be pulled from this genuine collection"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Custom Thumbnail Image",
+          "info": "Upload any custom thumbnail for this pill."
+        },
+        {
+          "type": "select",
+          "id": "display_mode",
+          "label": "Pill Display Style",
+          "options": [
+            {
+              "value": "default",
+              "label": "Default (Use Section Setting)"
+            },
+            {
+              "value": "image_cover",
+              "label": "Full-Fill Thumbnail (Image fills entire box)"
+            },
+            {
+              "value": "image_with_overlay",
+              "label": "Full-Fill Thumbnail with Text Overlay"
+            },
+            {
+              "value": "text_with_thumb",
+              "label": "Text with Side Thumbnail"
+            }
+          ],
+          "default": "default"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Category Title Override",
+          "info": "Leave blank to use collection title"
+        },
+        {
+          "type": "text",
+          "id": "subtitle",
+          "label": "Subtitle Label",
+          "default": "Collection"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Custom Destination Link",
+          "info": "Optional custom URL override; defaults to collection URL"
+        },
+        {
+          "type": "number",
+          "id": "display_order",
+          "label": "Display Order (Sorting)",
+          "default": 1,
+          "info": "Numeric display position. Lower numbers appear first."
+        },
+        {
+          "type": "text",
+          "id": "badge_text",
+          "label": "Optional Badge / Tag Text",
+          "info": "e.g. NEW, SALE"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_advance_tag",
+          "label": "Show 100% Advance Payment Corner Tag",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "advance_payment_tag_text",
+          "label": "Advance Payment Tag Text",
+          "default": "100% ADVANCE PAYMENT REQUIRED"
+        },
+        {
+          "type": "select",
+          "id": "image_fit",
+          "label": "Thumbnail Image Fit",
+          "options": [
+            {
+              "value": "inherit",
+              "label": "Use Section Default"
+            },
+            {
+              "value": "cover",
+              "label": "Cover"
+            },
+            {
+              "value": "contain",
+              "label": "Contain"
+            }
+          ],
+          "default": "inherit"
+        },
+        {
+          "type": "select",
+          "id": "image_position",
+          "label": "Thumbnail Image Position",
+          "options": [
+            {
+              "value": "inherit",
+              "label": "Use Section Default"
+            },
+            {
+              "value": "center",
+              "label": "Center"
+            },
+            {
+              "value": "top",
+              "label": "Top"
+            },
+            {
+              "value": "bottom",
+              "label": "Bottom"
+            }
           ],
           "default": "inherit"
         },
@@ -3575,8 +4593,7 @@
         {
           "type": "text",
           "id": "title",
-          "label": "Category Title Override",
-          "info": "Leave blank to use collection title"
+          "label": "Category Title Override"
         },
         {
           "type": "text",
@@ -3586,7 +4603,7 @@
         {
           "type": "image_picker",
           "id": "image",
-          "label": "Custom Category Thumbnail Image"
+          "label": "Custom Thumbnail Image"
         }
       ]
     }

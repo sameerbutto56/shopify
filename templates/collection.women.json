@@ -39,7 +39,7 @@
       },
       "blocks": {
         "women_scrubs": {
-          "type": "category_pill",
+          "type": "category_pill_men",
           "settings": {
             "show_pill": true,
             "collection_scope": "women_only",
@@ -52,7 +52,7 @@
           }
         },
         "women_labcoats": {
-          "type": "category_pill",
+          "type": "category_pill_men",
           "settings": {
             "show_pill": true,
             "collection_scope": "all",
@@ -65,7 +65,7 @@
           }
         },
         "women_caps": {
-          "type": "category_pill",
+          "type": "category_pill_men",
           "settings": {
             "show_pill": true,
             "collection_scope": "all",
@@ -78,7 +78,7 @@
           }
         },
         "women_clogs": {
-          "type": "category_pill",
+          "type": "category_pill_men",
           "settings": {
             "show_pill": true,
             "collection_scope": "all",
@@ -91,7 +91,7 @@
           }
         },
         "women_accessories": {
-          "type": "category_pill",
+          "type": "category_pill_men",
           "settings": {
             "show_pill": true,
             "collection_scope": "all",
@@ -104,7 +104,7 @@
           }
         },
         "women_all": {
-          "type": "category_pill",
+          "type": "category_pill_men",
           "settings": {
             "show_pill": true,
             "collection_scope": "women_only",

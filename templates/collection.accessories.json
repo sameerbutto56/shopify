@@ -39,7 +39,7 @@
       },
       "blocks": {
         "acc_clogs": {
-          "type": "category_pill",
+          "type": "category_pill_accessories",
           "settings": {
             "show_pill": true,
             "collection_scope": "accessories_only",
@@ -52,7 +52,7 @@
           }
         },
         "acc_socks": {
-          "type": "category_pill",
+          "type": "category_pill_accessories",
           "settings": {
             "show_pill": true,
             "collection_scope": "accessories_only",
@@ -65,7 +65,7 @@
           }
         },
         "acc_sleeves": {
-          "type": "category_pill",
+          "type": "category_pill_accessories",
           "settings": {
             "show_pill": true,
             "collection_scope": "accessories_only",

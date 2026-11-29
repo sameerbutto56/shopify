@@ -39,7 +39,7 @@
       },
       "blocks": {
         "caps_bunfit": {
-          "type": "category_pill",
+          "type": "category_pill_caps",
           "settings": {
             "show_pill": true,
             "collection_scope": "caps_only",
@@ -52,7 +52,7 @@
           }
         },
         "caps_kennedy": {
-          "type": "category_pill",
+          "type": "category_pill_caps",
           "settings": {
             "show_pill": true,
             "collection_scope": "caps_only",

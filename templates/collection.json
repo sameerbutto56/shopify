@@ -39,7 +39,7 @@
       },
       "blocks": {
         "cp_men": {
-          "type": "category_pill",
+          "type": "category_pill_men",
           "settings": {
             "show_pill": true,
             "collection_scope": "men_only",
@@ -52,7 +52,7 @@
           }
         },
         "cp_women": {
-          "type": "category_pill",
+          "type": "category_pill_women",
           "settings": {
             "show_pill": true,
             "collection_scope": "women_only",
@@ -65,7 +65,7 @@
           }
         },
         "cp_labcoats": {
-          "type": "category_pill",
+          "type": "category_pill_labcoats",
           "settings": {
             "show_pill": true,
             "collection_scope": "all",
@@ -78,7 +78,7 @@
           }
         },
         "cp_caps": {
-          "type": "category_pill",
+          "type": "category_pill_caps",
           "settings": {
             "show_pill": true,
             "collection_scope": "all",
@@ -91,7 +91,7 @@
           }
         },
         "cp_clogs": {
-          "type": "category_pill",
+          "type": "category_pill_accessories",
           "settings": {
             "show_pill": true,
             "collection_scope": "all",
@@ -104,7 +104,7 @@
           }
         },
         "cp_accessories": {
-          "type": "category_pill",
+          "type": "category_pill_accessories",
           "settings": {
             "show_pill": true,
             "collection_scope": "all",
