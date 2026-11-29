@@ -115,6 +115,84 @@
             "link": "/collections/accessories",
             "display_order": 6
           }
+        },
+        "cp_sprinter": {
+          "type": "category_pill_men",
+          "settings": {
+            "show_pill": true,
+            "collection_scope": "men_only",
+            "collection": "all",
+            "image": "shopify://shop_images/cat-sprinter.jpg",
+            "title": "Sprinter",
+            "subtitle": "Athletic FlexFit",
+            "link": "/collections/all?category=scrubs&article=sprinter",
+            "display_order": 1
+          }
+        },
+        "cp_crown": {
+          "type": "category_pill_men",
+          "settings": {
+            "show_pill": true,
+            "collection_scope": "men_only",
+            "collection": "all",
+            "image": "shopify://shop_images/cat-crown.jpg",
+            "title": "Crown",
+            "subtitle": "PTTF Certified",
+            "link": "/collections/all?category=scrubs&article=crown",
+            "display_order": 2
+          }
+        },
+        "cp_flexfit": {
+          "type": "category_pill_men",
+          "settings": {
+            "show_pill": true,
+            "collection_scope": "men_only",
+            "collection": "all",
+            "image": "shopify://shop_images/thumbnail-500x500-flexfit.jpg",
+            "title": "FlexFit",
+            "subtitle": "4-Way Stretch",
+            "link": "/collections/all?category=scrubs&article=flexfit",
+            "display_order": 3
+          }
+        },
+        "cp_trender": {
+          "type": "category_pill_men",
+          "settings": {
+            "show_pill": true,
+            "collection_scope": "men_only",
+            "collection": "all",
+            "image": "shopify://shop_images/thumbnail-500x500-trender.jpg",
+            "title": "Trender",
+            "subtitle": "Men's Wide-Leg",
+            "link": "/collections/all?category=scrubs&article=trender",
+            "display_order": 4
+          }
+        },
+        "cp_gradient": {
+          "type": "category_pill_men",
+          "settings": {
+            "show_pill": true,
+            "collection_scope": "men_only",
+            "collection": "all",
+            "image": "shopify://shop_images/thumbnail-500x500-gradient.jpg",
+            "title": "Gradient",
+            "subtitle": "Dual-Tone Medical",
+            "link": "/collections/all?category=scrubs&article=gradient",
+            "display_order": 5
+          }
+        },
+        "cp_whitecoats": {
+          "type": "category_pill_men",
+          "settings": {
+            "show_pill": true,
+            "collection_scope": "all",
+            "collection": "labcoat",
+            "image": "shopify://shop_images/Lab_Coat.webp",
+            "title": "White Coats",
+            "subtitle": "Lab & Doctor Coats",
+            "link": "/collections/labcoat",
+            "display_order": 6
+          }
         }
       },
       "block_order": [
@@ -123,7 +201,13 @@
         "cp_labcoats",
         "cp_caps",
         "cp_clogs",
-        "cp_accessories"
+        "cp_accessories",
+        "cp_sprinter",
+        "cp_crown",
+        "cp_flexfit",
+        "cp_trender",
+        "cp_gradient",
+        "cp_whitecoats"
       ]
     }
   },

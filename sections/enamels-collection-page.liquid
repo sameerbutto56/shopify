@@ -694,26 +694,26 @@
                 assign should_render_pill = false
                 if cur_block.settings.show_pill != false
                   if active_page_dept == 'men'
-                    if block_dept == 'men'
+                    if block_dept == 'men' or block_dept == 'all'
                       assign should_render_pill = true
                     endif
                   elsif active_page_dept == 'women'
-                    if block_dept == 'women'
+                    if block_dept == 'women' or block_dept == 'all'
                       assign should_render_pill = true
                     endif
                   elsif active_page_dept == 'labcoats'
-                    if block_dept == 'labcoats'
+                    if block_dept == 'labcoats' or block_dept == 'all'
                       assign should_render_pill = true
                     endif
                   elsif active_page_dept == 'caps'
-                    if block_dept == 'caps'
+                    if block_dept == 'caps' or block_dept == 'all'
                       assign should_render_pill = true
                     endif
                   elsif active_page_dept == 'accessories'
-                    if block_dept == 'accessories'
+                    if block_dept == 'accessories' or block_dept == 'all'
                       assign should_render_pill = true
                     endif
-                  elsif active_page_dept == 'all'
+                  else
                     assign should_render_pill = true
                   endif
                 endif
@@ -1323,9 +1323,11 @@
       });
     }
 
-    var singleSetWidth = 0;
-    var bufferSets = 2; // 2 sets before + 1 original + 2 sets after = 5 sets
+    var setDistance = 0;
+    var centerPos = 0;
     var isWrapping = false;
+    var totalSets = 7; // 3 sets before, 1 original center set, 3 sets after
+    var centerSetIdx = 3;
 
     function clearClones() {
       if (!carousel) return;
@@ -1344,36 +1346,44 @@
         return card.style.display !== 'none';
       });
 
-      if (visibleOriginals.length === 0) {
+      if (visibleOriginals.length < 2) {
+        setDistance = 0;
+        centerPos = 0;
         return;
       }
 
-      // Measure single set width: sum of (card.offsetWidth + gap)
+      // Mark original cards as center set
+      visibleOriginals.forEach(function(orig) {
+        orig.setAttribute('data-set-idx', String(centerSetIdx));
+      });
+
+      var carouselWidth = carousel.clientWidth || window.innerWidth;
+      // Estimate base width
       var gap = 12;
       try {
         var compGap = parseFloat(window.getComputedStyle(carousel).gap);
         if (!isNaN(compGap) && compGap > 0) gap = compGap;
       } catch(e) {}
 
-      var baseWidth = 0;
+      var estimatedBaseWidth = 0;
       visibleOriginals.forEach(function(card) {
-        baseWidth += card.offsetWidth + gap;
+        var w = card.offsetWidth;
+        if (!w || w <= 0) w = 180;
+        estimatedBaseWidth += w + gap;
       });
+      if (estimatedBaseWidth <= 0) estimatedBaseWidth = visibleOriginals.length * (180 + gap);
 
-      if (baseWidth <= 0) return;
+      // Ensure a single virtual set spans at least carouselWidth + 300px
+      var repeatPerSet = Math.max(1, Math.ceil((carouselWidth + 300) / estimatedBaseWidth));
 
-      // Ensure single virtual set is at least as wide as carousel viewport + 200px
-      var carouselWidth = carousel.clientWidth || window.innerWidth;
-      var repeatCount = Math.max(1, Math.ceil((carouselWidth + 200) / baseWidth));
-      singleSetWidth = baseWidth * repeatCount;
-
-      // Pre-clones (bufferSets before original cards)
+      // Build Pre-clones (Sets 0, 1, 2)
       var preFrag = document.createDocumentFragment();
-      for (var b = 0; b < bufferSets; b++) {
-        for (var r = 0; r < repeatCount; r++) {
+      for (var s = 0; s < centerSetIdx; s++) {
+        for (var r = 0; r < repeatPerSet; r++) {
           visibleOriginals.forEach(function(orig) {
             var clone = orig.cloneNode(true);
             clone.setAttribute('data-is-clone', 'true');
+            clone.setAttribute('data-set-idx', String(s));
             clone.setAttribute('aria-hidden', 'true');
             clone.setAttribute('tabindex', '-1');
             clone.removeAttribute('id');
@@ -1382,13 +1392,14 @@
         }
       }
 
-      // Post-clones (bufferSets after original cards)
+      // Build Post-clones (Sets 4, 5, 6)
       var postFrag = document.createDocumentFragment();
-      for (var b = 0; b < bufferSets; b++) {
-        for (var r = 0; r < repeatCount; r++) {
+      for (var s = centerSetIdx + 1; s < totalSets; s++) {
+        for (var r = 0; r < repeatPerSet; r++) {
           visibleOriginals.forEach(function(orig) {
             var clone = orig.cloneNode(true);
             clone.setAttribute('data-is-clone', 'true');
+            clone.setAttribute('data-set-idx', String(s));
             clone.setAttribute('aria-hidden', 'true');
             clone.setAttribute('tabindex', '-1');
             clone.removeAttribute('id');
@@ -1397,37 +1408,58 @@
         }
       }
 
-      // Insert pre-clones before the first original card
+      // Insert pre-clones before the first original
       carousel.insertBefore(preFrag, visibleOriginals[0]);
-      // Append post-clones after the last card
+      // Append post-clones after the last original
       carousel.appendChild(postFrag);
 
-      // Center scroll position at bufferSets * singleSetWidth
+      // Measure exact layout geometry
+      var centerFirst = visibleOriginals[0];
+      var nextFirst = carousel.querySelector('.enamels-cat-card[data-set-idx="' + (centerSetIdx + 1) + '"]');
+
+      if (centerFirst && nextFirst) {
+        var dist = nextFirst.offsetLeft - centerFirst.offsetLeft;
+        if (dist > 50) {
+          setDistance = dist;
+          centerPos = centerFirst.offsetLeft;
+        } else {
+          setDistance = estimatedBaseWidth * repeatPerSet;
+          centerPos = centerSetIdx * setDistance;
+        }
+      } else {
+        setDistance = estimatedBaseWidth * repeatPerSet;
+        centerPos = centerSetIdx * setDistance;
+      }
+
+      // Set initial scroll position to the center set without animation
       isWrapping = true;
-      carousel.scrollLeft = bufferSets * singleSetWidth;
+      carousel.style.scrollBehavior = 'auto';
+      carousel.scrollLeft = centerPos;
       requestAnimationFrame(function() {
         isWrapping = false;
       });
     }
 
     function handleInfiniteWrap() {
-      if (isWrapping || singleSetWidth <= 0 || !carousel) return;
+      if (isWrapping || setDistance <= 0 || !carousel) return;
 
-      var scrollLeft = carousel.scrollLeft;
-      var lowerThreshold = singleSetWidth * (bufferSets - 1);
-      var upperThreshold = singleSetWidth * (bufferSets + 1);
+      var current = carousel.scrollLeft;
+      var minBoundary = centerPos - setDistance;
+      var maxBoundary = centerPos + setDistance;
 
-      if (scrollLeft >= upperThreshold) {
+      if (current >= maxBoundary) {
         isWrapping = true;
-        var shift = Math.floor((scrollLeft - lowerThreshold) / singleSetWidth) * singleSetWidth;
-        carousel.scrollLeft = scrollLeft - shift;
+        var shift = Math.floor((current - centerPos) / setDistance) * setDistance;
+        carousel.style.scrollBehavior = 'auto';
+        carousel.scrollLeft = current - shift;
         requestAnimationFrame(function() {
           isWrapping = false;
         });
-      } else if (scrollLeft <= lowerThreshold) {
+      } else if (current <= minBoundary) {
         isWrapping = true;
-        var shift = Math.ceil((lowerThreshold - scrollLeft) / singleSetWidth) * singleSetWidth;
-        carousel.scrollLeft = scrollLeft + shift;
+        var shift = Math.floor((centerPos - current) / setDistance) * setDistance;
+        carousel.style.scrollBehavior = 'auto';
+        carousel.scrollLeft = current + shift;
         requestAnimationFrame(function() {
           isWrapping = false;
         });
@@ -1643,8 +1675,9 @@
           prevBtn.addEventListener('click', function(e) {
             e.preventDefault();
             var step = getScrollStep();
-            if (carousel.scrollLeft <= singleSetWidth * (bufferSets - 0.5)) {
-              carousel.scrollLeft += singleSetWidth;
+            if (setDistance > 0 && carousel.scrollLeft <= centerPos - 0.5 * setDistance) {
+              carousel.style.scrollBehavior = 'auto';
+              carousel.scrollLeft += setDistance;
             }
             carousel.scrollBy({ left: -step, behavior: 'smooth' });
           });
@@ -1654,32 +1687,32 @@
           nextBtn.addEventListener('click', function(e) {
             e.preventDefault();
             var step = getScrollStep();
-            if (carousel.scrollLeft >= singleSetWidth * (bufferSets + 0.5)) {
-              carousel.scrollLeft -= singleSetWidth;
+            if (setDistance > 0 && carousel.scrollLeft >= centerPos + 0.5 * setDistance) {
+              carousel.style.scrollBehavior = 'auto';
+              carousel.scrollLeft -= setDistance;
             }
             carousel.scrollBy({ left: step, behavior: 'smooth' });
           });
         }
 
-        // Mouse Drag to Scroll with Velocity / Momentum
+        // Mouse Drag to Scroll with Continuous Wrap & Momentum
         var isDown = false;
         var startX = 0;
-        var scrollStart = 0;
-        var hasMoved = false;
         var lastX = 0;
         var lastTime = 0;
         var velocity = 0;
+        var hasMoved = false;
 
         carousel.addEventListener('mousedown', function(e) {
           if (e.button !== 0) return;
           isDown = true;
           hasMoved = false;
-          startX = e.pageX - carousel.offsetLeft;
-          scrollStart = carousel.scrollLeft;
+          startX = e.pageX;
           lastX = e.pageX;
           lastTime = performance.now();
           velocity = 0;
           carousel.style.cursor = 'grabbing';
+          carousel.style.scrollBehavior = 'auto';
         });
 
         var stopDrag = function() {
@@ -1687,11 +1720,11 @@
           isDown = false;
           carousel.style.cursor = 'grab';
 
-          if (Math.abs(velocity) > 0.2) {
-            var momentum = velocity * 180;
+          if (Math.abs(velocity) > 0.15) {
+            var momentum = velocity * 200;
             carousel.scrollBy({ left: -momentum, behavior: 'smooth' });
           }
-          setTimeout(function() { hasMoved = false; }, 100);
+          setTimeout(function() { hasMoved = false; }, 80);
         };
 
         window.addEventListener('mouseup', stopDrag);
@@ -1699,24 +1732,48 @@
 
         carousel.addEventListener('mousemove', function(e) {
           if (!isDown) return;
-          var currentX = e.pageX - carousel.offsetLeft;
-          var walk = (currentX - startX) * 1.2;
-          if (Math.abs(walk) > 4) {
+          var currentX = e.pageX;
+          var deltaX = currentX - lastX;
+          lastX = currentX;
+
+          if (Math.abs(currentX - startX) > 4) {
             hasMoved = true;
           }
 
           var now = performance.now();
           var dt = now - lastTime;
           if (dt > 10) {
-            velocity = (e.pageX - lastX) / dt;
-            lastX = e.pageX;
+            velocity = deltaX / dt;
             lastTime = now;
           }
 
-          carousel.scrollLeft = scrollStart - walk;
+          carousel.style.scrollBehavior = 'auto';
+          carousel.scrollLeft -= deltaX;
+          handleInfiniteWrap();
         });
 
-        // Suppress link navigation when user dragged
+        // Touch Drag & Swipe Tracking (Native momentum scroll supported with infinite wrapping)
+        var touchStartX = 0;
+        var touchStartY = 0;
+
+        carousel.addEventListener('touchstart', function(e) {
+          if (e.touches && e.touches[0]) {
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+            hasMoved = false;
+          }
+        }, { passive: true });
+
+        carousel.addEventListener('touchmove', function(e) {
+          if (e.touches && e.touches[0]) {
+            var dx = e.touches[0].clientX - touchStartX;
+            if (Math.abs(dx) > 6) {
+              hasMoved = true;
+            }
+          }
+        }, { passive: true });
+
+        // Suppress link navigation when user dragged or swiped
         carousel.addEventListener('click', function(e) {
           if (hasMoved) {
             e.preventDefault();
@@ -1727,9 +1784,11 @@
 
         // Mouse Wheel Scroll (Translates vertical mouse wheel into horizontal scroll on desktop)
         carousel.addEventListener('wheel', function(e) {
-          if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && Math.abs(e.deltaY) > 4) {
+          if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && Math.abs(e.deltaY) > 3) {
             e.preventDefault();
+            carousel.style.scrollBehavior = 'auto';
             carousel.scrollLeft += e.deltaY * 0.8;
+            handleInfiniteWrap();
           }
         }, { passive: false });
 
@@ -1748,9 +1807,29 @@
     setupEventListeners();
     renderFilterUI();
 
-    window.addEventListener('load', function() {
+    function refreshCarouselMetrics() {
       setupInfiniteCarousel();
-    });
+    }
+
+    window.addEventListener('load', refreshCarouselMetrics);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(refreshCarouselMetrics);
+    }
+    setTimeout(refreshCarouselMetrics, 100);
+    setTimeout(refreshCarouselMetrics, 400);
+    setTimeout(refreshCarouselMetrics, 1000);
+
+    // Shopify Theme Editor Integration (Updates loop immediately when blocks or settings are edited)
+    if (window.Shopify && window.Shopify.designMode) {
+      document.addEventListener('shopify:section:load', function(e) {
+        if (e.target && (e.target.contains(container) || e.target === container)) {
+          setupInfiniteCarousel();
+        }
+      });
+      document.addEventListener('shopify:block:select', setupInfiniteCarousel);
+      document.addEventListener('shopify:block:deselect', setupInfiniteCarousel);
+      document.addEventListener('shopify:section:reorder', setupInfiniteCarousel);
+    }
 
     window.addEventListener('popstate', function() {
       readUrlParams();
@@ -2088,6 +2167,7 @@
     cursor: grab;
     user-select: none;
     -webkit-user-select: none;
+    scroll-behavior: auto !important;
   }
 
   .enamels-cat-carousel:active {

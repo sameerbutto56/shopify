@@ -96,13 +96,15 @@
       {% endif %}
 
       <div class="enamels-cats-track" data-carousel-track tabindex="0" role="region" aria-label="Category carousel">
-        {% for item_key in sorted_items_array %}
-          {% assign target_block_id = item_key | split: ':::' | last %}
-          {% for b in section.blocks %}
-            {% if b.id == target_block_id %}
-              {% render 'enamels-category-card', block: b, section: section, card_class: 'enamels-cat-card--carousel', stagger_index: forloop.index %}
-              {% break %}
-            {% endif %}
+        {% for rep in (1..3) %}
+          {% for item_key in sorted_items_array %}
+            {% assign target_block_id = item_key | split: ':::' | last %}
+            {% for b in section.blocks %}
+              {% if b.id == target_block_id %}
+                {% render 'enamels-category-card', block: b, section: section, card_class: 'enamels-cat-card--carousel', stagger_index: forloop.index %}
+                {% break %}
+              {% endif %}
+            {% endfor %}
           {% endfor %}
         {% endfor %}
       </div>
@@ -397,6 +399,7 @@
     touch-action: pan-x pan-y;
     overscroll-behavior-x: contain;
     cursor: grab;
+    scroll-behavior: auto !important;
   }
 
   .enamels-cats-track:active {
@@ -928,13 +931,10 @@
           if (first && secondSetFirst) {
             const dist = secondSetFirst.offsetLeft - first.offsetLeft;
             if (dist > 0) {
-              if (setDistance > 0 && track.scrollLeft > 0) {
-                const ratio = track.scrollLeft / setDistance;
-                setDistance = dist;
-                track.scrollLeft = ratio * setDistance;
-              } else {
-                setDistance = dist;
-                track.scrollLeft = setDistance * 1.5;
+              setDistance = dist;
+              if (track.scrollLeft <= 10) {
+                track.style.scrollBehavior = 'auto';
+                track.scrollLeft = setDistance;
               }
             }
           }
@@ -943,12 +943,14 @@
         const handleLoop = () => {
           if (isAdjusting || !setDistance || setDistance <= 0) return;
           const current = track.scrollLeft;
-          if (current >= setDistance * 2.5) {
+          if (current >= setDistance * 2.0) {
             isAdjusting = true;
+            track.style.scrollBehavior = 'auto';
             track.scrollLeft = current - setDistance;
             requestAnimationFrame(() => { isAdjusting = false; });
-          } else if (current <= setDistance * 0.5) {
+          } else if (current <= setDistance * 0.4) {
             isAdjusting = true;
+            track.style.scrollBehavior = 'auto';
             track.scrollLeft = current + setDistance;
             requestAnimationFrame(() => { isAdjusting = false; });
           }
@@ -979,6 +981,10 @@
           prevBtn.onclick = (e) => {
             e.preventDefault();
             e.stopPropagation();
+            if (setDistance > 0 && track.scrollLeft <= setDistance * 0.6) {
+              track.style.scrollBehavior = 'auto';
+              track.scrollLeft += setDistance;
+            }
             track.scrollBy({ left: -getScrollStep(), behavior: prefersReduced ? 'auto' : 'smooth' });
           };
         }
@@ -989,6 +995,10 @@
           nextBtn.onclick = (e) => {
             e.preventDefault();
             e.stopPropagation();
+            if (setDistance > 0 && track.scrollLeft >= setDistance * 1.8) {
+              track.style.scrollBehavior = 'auto';
+              track.scrollLeft -= setDistance;
+            }
             track.scrollBy({ left: getScrollStep(), behavior: prefersReduced ? 'auto' : 'smooth' });
           };
         }
