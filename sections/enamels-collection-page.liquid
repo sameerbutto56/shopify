@@ -1517,7 +1517,6 @@
     var setDistance = 0;
     var centerPos = 0;
     var minBoundary = 0;
-    var maxBoundary = 0;
     var isWrapping = false;
 
     function setupInfiniteCarousel() {
@@ -1531,39 +1530,81 @@
       singleSetCount = visibleCards.length;
       if (singleSetCount === 0) return;
 
+      var totalSets = 5;
+      var centerSetIndex = 2; // Set 2 is the center set
+
       track.innerHTML = '';
-      visibleCards.forEach(function(card) {
-        track.appendChild(card);
-      });
+
+      for (var s = 0; s < totalSets; s++) {
+        visibleCards.forEach(function(card, cardIdx) {
+          var el = (s === centerSetIndex) ? card : card.cloneNode(true);
+          el.setAttribute('data-set-idx', s);
+          el.setAttribute('data-orig-idx', cardIdx);
+          if (s !== centerSetIndex) {
+            el.setAttribute('data-visual-clone', 'true');
+            el.setAttribute('aria-hidden', 'true');
+            el.setAttribute('tabindex', '-1');
+          } else {
+            el.removeAttribute('data-visual-clone');
+            el.removeAttribute('aria-hidden');
+            el.removeAttribute('tabindex');
+          }
+          track.appendChild(el);
+        });
+      }
 
       updatePillLinks();
-      carousel.style.scrollBehavior = 'smooth';
+
+      function measureDistance() {
+        var allCards = Array.from(track.querySelectorAll('.enamels-cat-card'));
+        if (allCards.length >= singleSetCount * 4) {
+          var cSet2 = allCards[2 * singleSetCount];
+          var cSet3 = allCards[3 * singleSetCount];
+          if (cSet2 && cSet3) {
+            var dist = cSet3.offsetLeft - cSet2.offsetLeft;
+            if (dist > 0) return dist;
+          }
+        }
+        var firstCard = allCards[0];
+        var cardW = firstCard ? firstCard.offsetWidth : 170;
+        var gap = 12;
+        try {
+          var compGap = parseFloat(window.getComputedStyle(carousel).gap);
+          if (!isNaN(compGap) && compGap > 0) gap = compGap;
+        } catch(e) {}
+        return singleSetCount * (cardW + gap);
+      }
+
+      setDistance = measureDistance();
+      centerPos = setDistance * centerSetIndex;
+
+      requestAnimationFrame(function() {
+        setDistance = measureDistance();
+        centerPos = setDistance * centerSetIndex;
+        carousel.scrollLeft = centerPos;
+      });
     }
 
     function handleInfiniteWrap() {
-      if (!carousel || isWrapping) return;
-      var maxScroll = carousel.scrollWidth - carousel.clientWidth;
-      if (maxScroll <= 0) return;
-
+      if (isWrapping || setDistance <= 0 || !carousel) return;
       var current = carousel.scrollLeft;
-      if (current >= maxScroll) {
+
+      if (current >= 3.2 * setDistance) {
         isWrapping = true;
-        setTimeout(function() {
-          if (carousel.scrollLeft >= maxScroll) {
-            carousel.style.scrollBehavior = 'auto';
-            carousel.scrollLeft = 0;
-            carousel.style.scrollBehavior = 'smooth';
-          }
-          isWrapping = false;
-        }, 150);
-      } else if (current <= 0) {
+        carousel.scrollLeft = current - setDistance;
+        if (isDown) {
+          startX -= setDistance;
+          lastX -= setDistance;
+        }
+        isWrapping = false;
+      } else if (current <= 0.8 * setDistance) {
         isWrapping = true;
-        setTimeout(function() {
-          if (carousel.scrollLeft <= 0) {
-            // keep at 0 or smoothly wrap
-          }
-          isWrapping = false;
-        }, 150);
+        carousel.scrollLeft = current + setDistance;
+        if (isDown) {
+          startX += setDistance;
+          lastX += setDistance;
+        }
+        isWrapping = false;
       }
     }
 
@@ -1910,12 +1951,10 @@
           prevBtn.addEventListener('click', function(e) {
             e.preventDefault();
             var step = getScrollStep();
-            var maxScroll = carousel.scrollWidth - carousel.clientWidth;
-            if (carousel.scrollLeft <= 15) {
-              carousel.scrollTo({ left: maxScroll, behavior: 'smooth' });
-            } else {
-              carousel.scrollBy({ left: -step, behavior: 'smooth' });
+            if (setDistance > 0 && carousel.scrollLeft - step <= 0.8 * setDistance) {
+              carousel.scrollLeft += setDistance;
             }
+            carousel.scrollBy({ left: -step, behavior: 'smooth' });
           });
         }
 
@@ -1923,12 +1962,10 @@
           nextBtn.addEventListener('click', function(e) {
             e.preventDefault();
             var step = getScrollStep();
-            var maxScroll = carousel.scrollWidth - carousel.clientWidth;
-            if (carousel.scrollLeft >= maxScroll - 15) {
-              carousel.scrollTo({ left: 0, behavior: 'smooth' });
-            } else {
-              carousel.scrollBy({ left: step, behavior: 'smooth' });
+            if (setDistance > 0 && carousel.scrollLeft + step >= 3.2 * setDistance) {
+              carousel.scrollLeft -= setDistance;
             }
+            carousel.scrollBy({ left: step, behavior: 'smooth' });
           });
         }
 
@@ -2008,6 +2045,10 @@
               hasMoved = true;
             }
           }
+        }, { passive: true });
+
+        carousel.addEventListener('touchend', function() {
+          handleInfiniteWrap();
         }, { passive: true });
 
         // Handle category pill clicks - Dynamic filtering without full-page navigation
@@ -2464,7 +2505,6 @@
     cursor: grab;
     user-select: none;
     -webkit-user-select: none;
-    scroll-behavior: auto !important;
   }
 
   .enamels-cat-carousel:active {
