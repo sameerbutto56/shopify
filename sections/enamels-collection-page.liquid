@@ -638,7 +638,12 @@
 
         {%- if cat_pill_sort_string != '' -%}
           {%- assign sorted_cat_pill_items = cat_pill_sort_string | split: '|||' | sort -%}
-          {%- for sort_item in sorted_cat_pill_items -%}
+          {%- for set_idx in (1..4) -%}
+            {%- assign is_primary = false -%}
+            {%- if set_idx == 2 -%}
+              {%- assign is_primary = true -%}
+            {%- endif -%}
+            {%- for sort_item in sorted_cat_pill_items -%}
             {%- assign target_block_id = sort_item | split: ':::' | last -%}
             {%- assign cur_block = nil -%}
             {%- for b in section.blocks -%}
@@ -789,7 +794,9 @@
                     assign is_active = true
                   endif
 
-                  assign rendered_cat_pills = rendered_cat_pills | plus: 1
+                  if is_primary
+                    assign rendered_cat_pills = rendered_cat_pills | plus: 1
+                  endif
 
                   # Advance payment tag text
                   assign tag_text = cur_block.settings.advance_payment_tag_text | strip
@@ -852,6 +859,7 @@
                   <a
                     href="{{ pill_dest_url }}"
                     class="enamels-cat-card enamels-cat-card--carousel enamels-cat-card--full-image{% if is_active %} is-active{% endif %}"
+                    data-set-index="{{ set_idx }}"
                     data-pill-id="{{ cur_block.id }}"
                     data-category-target="{{ pill_key }}"
                     data-pill-title="{{ pill_name | downcase }}"
@@ -864,7 +872,7 @@
                     data-base-href="{{ pill_dest_url }}"
                     style="{% if cur_block.settings.card_bg != blank %}background-color: {{ cur_block.settings.card_bg }} !important;{% endif %}"
                     title="{{ pill_name | escape }}"
-                    {{ cur_block.shopify_attributes }}
+                    {% if is_primary %}{{ cur_block.shopify_attributes }}{% else %}data-visual-clone="true" aria-hidden="true" tabindex="-1"{% endif %}
                   >
                     {%- if show_tag -%}
                       <span class="enamels-cat-advance-tag" aria-label="{{ tag_text | escape }}">
@@ -897,6 +905,7 @@
                   <a
                     href="{{ pill_dest_url }}"
                     class="enamels-cat-card enamels-cat-card--carousel{% if is_active %} is-active{% endif %}"
+                    data-set-index="{{ set_idx }}"
                     data-pill-id="{{ cur_block.id }}"
                     data-category-target="{{ pill_key }}"
                     data-pill-title="{{ pill_name | downcase }}"
@@ -909,7 +918,7 @@
                     data-base-href="{{ pill_dest_url }}"
                     style="{% if cur_block.settings.card_bg != blank %}background-color: {{ cur_block.settings.card_bg }} !important;{% endif %}"
                     title="{{ pill_name | escape }}"
-                    {{ cur_block.shopify_attributes }}
+                    {% if is_primary %}{{ cur_block.shopify_attributes }}{% else %}data-visual-clone="true" aria-hidden="true" tabindex="-1"{% endif %}
                   >
                     {%- if show_tag -%}
                       <span class="enamels-cat-advance-tag" aria-label="{{ tag_text | escape }}">
@@ -945,25 +954,28 @@
               {%- endif -%}
             {%- endif -%}
           {%- endfor -%}
-        {%- endif -%}
 
-        {%- if section.settings.show_view_all_pill -%}
-          <!-- Universal View All Pill -->
-          <a
-            href="/collections/all"
-            class="enamels-cat-card enamels-cat-card--carousel{% if current_cat == 'all' and is_specific_col == false and request.path == '/collections/all' %} is-active{% endif %}"
-            data-category-target="all"
-            data-pill-dept="all"
-          >
-            <div class="enamels-cat-card__content">
-              <span class="enamels-cat-card__title">ALL APPAREL</span>
-              <span class="enamels-cat-card__subtitle">Complete Store</span>
-            </div>
-            <div class="enamels-cat-card__media enamels-view-all-thumb">
-              <span class="enamels-all-grid-icon">▦</span>
-            </div>
-          </a>
-        {%- endif -%}
+          {%- if section.settings.show_view_all_pill -%}
+            <!-- Universal View All Pill -->
+            <a
+              href="/collections/all"
+              class="enamels-cat-card enamels-cat-card--carousel{% if current_cat == 'all' and is_specific_col == false and request.path == '/collections/all' %} is-active{% endif %}"
+              data-set-index="{{ set_idx }}"
+              data-category-target="all"
+              data-pill-dept="all"
+              {% if is_primary %}{% else %}data-visual-clone="true" aria-hidden="true" tabindex="-1"{% endif %}
+            >
+              <div class="enamels-cat-card__content">
+                <span class="enamels-cat-card__title">ALL APPAREL</span>
+                <span class="enamels-cat-card__subtitle">Complete Store</span>
+              </div>
+              <div class="enamels-cat-card__media enamels-view-all-thumb">
+                <span class="enamels-all-grid-icon">▦</span>
+              </div>
+            </a>
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
       </div>
     </div>
     {%- endif -%}
@@ -1499,122 +1511,60 @@
     }
 
     // -------------------------------------------------------------
-    // INFINITE LOOP CAROUSEL CONTROLLER
+    // INFINITE LOOP CAROUSEL CONTROLLER (Zero-DOM-Mutation Modulo Normalization)
     // -------------------------------------------------------------
     var carousel = container.querySelector('#enamels-cat-carousel');
     var prevBtn = container.querySelector('.enamels-carousel-btn.prev-btn');
     var nextBtn = container.querySelector('.enamels-carousel-btn.next-btn');
 
-    var originalCards = [];
-    if (carousel) {
-      originalCards = Array.from(carousel.querySelectorAll('.enamels-cat-card'));
-      originalCards.forEach(function(card, idx) {
-        card.setAttribute('data-orig-idx', idx);
-      });
-    }
-
-    var singleSetCount = 0;
     var setDistance = 0;
-    var centerPos = 0;
-    var minBoundary = 0;
-    var isWrapping = false;
+    var isAdjusting = false;
 
-    function setupInfiniteCarousel() {
+    function updateMetrics() {
       if (!carousel) return;
-      var track = carousel;
-
-      var visibleCards = originalCards.filter(function(card) {
-        return card.style.display !== 'none';
+      var visibleSet1 = Array.from(carousel.querySelectorAll('.enamels-cat-card[data-set-index="1"]')).filter(function(c) {
+        return c.style.display !== 'none';
+      });
+      var visibleSet2 = Array.from(carousel.querySelectorAll('.enamels-cat-card[data-set-index="2"]')).filter(function(c) {
+        return c.style.display !== 'none';
       });
 
-      singleSetCount = visibleCards.length;
-      if (singleSetCount === 0) return;
-
-      var totalSets = 5;
-      var centerSetIndex = 2; // Set 2 is the center set
-
-      track.innerHTML = '';
-
-      for (var s = 0; s < totalSets; s++) {
-        visibleCards.forEach(function(card, cardIdx) {
-          var el = (s === centerSetIndex) ? card : card.cloneNode(true);
-          el.setAttribute('data-set-idx', s);
-          el.setAttribute('data-orig-idx', cardIdx);
-          if (s !== centerSetIndex) {
-            el.setAttribute('data-visual-clone', 'true');
-            el.setAttribute('aria-hidden', 'true');
-            el.setAttribute('tabindex', '-1');
+      if (visibleSet1.length > 0 && visibleSet2.length > 0) {
+        var dist = visibleSet2[0].offsetLeft - visibleSet1[0].offsetLeft;
+        if (dist > 0) {
+          if (setDistance > 0 && carousel.scrollLeft > 0) {
+            var ratio = carousel.scrollLeft / setDistance;
+            setDistance = dist;
+            carousel.scrollLeft = ratio * setDistance;
           } else {
-            el.removeAttribute('data-visual-clone');
-            el.removeAttribute('aria-hidden');
-            el.removeAttribute('tabindex');
-          }
-          track.appendChild(el);
-        });
-      }
-
-      updatePillLinks();
-
-      function measureDistance() {
-        var allCards = Array.from(track.querySelectorAll('.enamels-cat-card'));
-        if (allCards.length >= singleSetCount * 4) {
-          var cSet2 = allCards[2 * singleSetCount];
-          var cSet3 = allCards[3 * singleSetCount];
-          if (cSet2 && cSet3) {
-            var dist = cSet3.offsetLeft - cSet2.offsetLeft;
-            if (dist > 0) return dist;
+            setDistance = dist;
+            carousel.scrollLeft = setDistance * 1.5;
           }
         }
-        var firstCard = allCards[0];
-        var cardW = firstCard ? firstCard.offsetWidth : 170;
-        var gap = 12;
-        try {
-          var compGap = parseFloat(window.getComputedStyle(carousel).gap);
-          if (!isNaN(compGap) && compGap > 0) gap = compGap;
-        } catch(e) {}
-        return singleSetCount * (cardW + gap);
       }
-
-      setDistance = measureDistance();
-      centerPos = setDistance * centerSetIndex;
-
-      requestAnimationFrame(function() {
-        setDistance = measureDistance();
-        centerPos = setDistance * centerSetIndex;
-        carousel.scrollLeft = centerPos;
-      });
     }
 
-    function handleInfiniteWrap() {
-      if (isWrapping || setDistance <= 0 || !carousel) return;
+    function handleLoop() {
+      if (isAdjusting || !setDistance || setDistance <= 0 || !carousel) return;
       var current = carousel.scrollLeft;
-
-      if (current >= 3.2 * setDistance) {
-        isWrapping = true;
+      if (current >= setDistance * 2.5) {
+        isAdjusting = true;
         carousel.scrollLeft = current - setDistance;
-        if (isDown) {
-          startX -= setDistance;
-          lastX -= setDistance;
-        }
-        isWrapping = false;
-      } else if (current <= 0.8 * setDistance) {
-        isWrapping = true;
+        requestAnimationFrame(function() { isAdjusting = false; });
+      } else if (current <= setDistance * 0.5) {
+        isAdjusting = true;
         carousel.scrollLeft = current + setDistance;
-        if (isDown) {
-          startX += setDistance;
-          lastX += setDistance;
-        }
-        isWrapping = false;
+        requestAnimationFrame(function() { isAdjusting = false; });
       }
     }
 
     function filterCategoryPills() {
       if (!carousel) return;
 
-      originalCards.forEach(function(pill) {
+      var allPills = carousel.querySelectorAll('.enamels-cat-card');
+      allPills.forEach(function(pill) {
         var pillDept = (pill.getAttribute('data-pill-dept') || 'all').toLowerCase();
         var pillScope = (pill.getAttribute('data-pill-scope') || 'all').toLowerCase();
-        var pillTarget = (pill.getAttribute('data-category-target') || '').toLowerCase();
         var pillTitle = (pill.getAttribute('data-pill-title') || pill.getAttribute('title') || '').toLowerCase();
 
         var show = true;
@@ -1632,7 +1582,7 @@
         pill.style.display = show ? '' : 'none';
       });
 
-      setupInfiniteCarousel();
+      updateMetrics();
       updatePillLinks();
     }
 
@@ -1931,27 +1881,18 @@
       // Category Carousel Controls (Infinite Loop, Swipe & Drag)
       // -------------------------------------------------------
       if (carousel) {
-        // Continuous scroll listener for seamless infinite wrapping
-        carousel.addEventListener('scroll', function() {
-          handleInfiniteWrap();
-        }, { passive: true });
+        carousel.addEventListener('scroll', handleLoop, { passive: true });
 
         function getScrollStep() {
-          var card = carousel.querySelector('.enamels-cat-card');
-          var cardW = card ? card.offsetWidth : 180;
-          var gap = 12;
-          try {
-            var compGap = parseFloat(window.getComputedStyle(carousel).gap);
-            if (!isNaN(compGap) && compGap > 0) gap = compGap;
-          } catch(e) {}
-          return (cardW + gap) * (window.innerWidth < 640 ? 1 : 2);
+          return carousel.clientWidth * 0.65;
         }
 
         if (prevBtn) {
           prevBtn.addEventListener('click', function(e) {
             e.preventDefault();
+            e.stopPropagation();
             var step = getScrollStep();
-            if (setDistance > 0 && carousel.scrollLeft - step <= 0.8 * setDistance) {
+            if (setDistance > 0 && carousel.scrollLeft - step <= setDistance * 0.5) {
               carousel.scrollLeft += setDistance;
             }
             carousel.scrollBy({ left: -step, behavior: 'smooth' });
@@ -1961,13 +1902,19 @@
         if (nextBtn) {
           nextBtn.addEventListener('click', function(e) {
             e.preventDefault();
+            e.stopPropagation();
             var step = getScrollStep();
-            if (setDistance > 0 && carousel.scrollLeft + step >= 3.2 * setDistance) {
+            if (setDistance > 0 && carousel.scrollLeft + step >= setDistance * 2.5) {
               carousel.scrollLeft -= setDistance;
             }
             carousel.scrollBy({ left: step, behavior: 'smooth' });
           });
         }
+
+        // Prevent native HTML5 link drag which kills mouse dragging
+        carousel.addEventListener('dragstart', function(e) {
+          e.preventDefault();
+        });
 
         // Mouse Drag to Scroll with Continuous Wrap & Momentum
         var isDown = false;
@@ -1986,13 +1933,14 @@
           lastTime = performance.now();
           velocity = 0;
           carousel.style.cursor = 'grabbing';
-          carousel.style.scrollBehavior = 'auto';
+          carousel.style.userSelect = 'none';
         });
 
         var stopDrag = function() {
           if (!isDown) return;
           isDown = false;
           carousel.style.cursor = 'grab';
+          carousel.style.userSelect = '';
 
           if (Math.abs(velocity) > 0.15) {
             var momentum = velocity * 200;
@@ -2021,9 +1969,8 @@
             lastTime = now;
           }
 
-          carousel.style.scrollBehavior = 'auto';
           carousel.scrollLeft -= deltaX;
-          handleInfiniteWrap();
+          handleLoop();
         });
 
         // Touch Drag & Swipe Tracking (Native momentum scroll supported with infinite wrapping)
@@ -2048,7 +1995,7 @@
         }, { passive: true });
 
         carousel.addEventListener('touchend', function() {
-          handleInfiniteWrap();
+          handleLoop();
         }, { passive: true });
 
         // Handle category pill clicks - Dynamic filtering without full-page navigation
@@ -2124,20 +2071,13 @@
         carousel.addEventListener('wheel', function(e) {
           if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && Math.abs(e.deltaY) > 3) {
             e.preventDefault();
-            carousel.style.scrollBehavior = 'auto';
             carousel.scrollLeft += e.deltaY * 0.8;
-            handleInfiniteWrap();
+            handleLoop();
           }
         }, { passive: false });
 
         // Responsive resize listener
-        var resizeTimer = null;
-        window.addEventListener('resize', function() {
-          clearTimeout(resizeTimer);
-          resizeTimer = setTimeout(function() {
-            setupInfiniteCarousel();
-          }, 150);
-        });
+        window.addEventListener('resize', updateMetrics, { passive: true });
       }
     }
 
@@ -2146,27 +2086,27 @@
     renderFilterUI();
 
     function refreshCarouselMetrics() {
-      setupInfiniteCarousel();
+      updateMetrics();
     }
 
     window.addEventListener('load', refreshCarouselMetrics);
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(refreshCarouselMetrics);
     }
-    setTimeout(refreshCarouselMetrics, 100);
-    setTimeout(refreshCarouselMetrics, 400);
-    setTimeout(refreshCarouselMetrics, 1000);
+    setTimeout(refreshCarouselMetrics, 50);
+    setTimeout(refreshCarouselMetrics, 200);
+    setTimeout(refreshCarouselMetrics, 600);
 
     // Shopify Theme Editor Integration (Updates loop immediately when blocks or settings are edited)
     if (window.Shopify && window.Shopify.designMode) {
       document.addEventListener('shopify:section:load', function(e) {
         if (e.target && (e.target.contains(container) || e.target === container)) {
-          setupInfiniteCarousel();
+          updateMetrics();
         }
       });
-      document.addEventListener('shopify:block:select', setupInfiniteCarousel);
-      document.addEventListener('shopify:block:deselect', setupInfiniteCarousel);
-      document.addEventListener('shopify:section:reorder', setupInfiniteCarousel);
+      document.addEventListener('shopify:block:select', updateMetrics);
+      document.addEventListener('shopify:block:deselect', updateMetrics);
+      document.addEventListener('shopify:section:reorder', updateMetrics);
     }
 
     window.addEventListener('popstate', function() {
