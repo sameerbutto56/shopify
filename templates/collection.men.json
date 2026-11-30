@@ -6,6 +6,7 @@
         "title": "Men's Medical Scrubs",
         "gender_filter": "men",
         "show_category_carousel": true,
+        "show_gender_tabs": true,
         "show_article_filter": true,
         "show_color_swatches": true,
         "banner_width": "container",

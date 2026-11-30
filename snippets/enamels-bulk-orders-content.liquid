@@ -412,6 +412,48 @@
 </div>
 
 <!-- =========================================================================
+     BULK ORDER DEDICATED SIDE CART DRAWER
+     ========================================================================= -->
+<div class="enamels-bulk-cart-overlay" id="enamels-bulk-cart-overlay" onclick="window.closeBulkCartDrawer()"></div>
+
+<aside class="enamels-bulk-cart-drawer" id="enamels-bulk-cart-drawer" aria-label="Bulk Shopping Cart" role="dialog" aria-modal="true">
+  <div class="bulk-cart-drawer__header">
+    <div class="bulk-cart-drawer__title-wrap">
+      <span class="bulk-cart-icon" aria-hidden="true">🛒</span>
+      <h3 class="bulk-cart-title">Bulk Order Cart</h3>
+      <span class="bulk-cart-count-badge" id="bulk-cart-count-badge">0</span>
+    </div>
+    <button type="button" class="bulk-cart-close-btn" onclick="window.closeBulkCartDrawer()" aria-label="Close Cart">✕</button>
+  </div>
+
+  <!-- Live Line Items Container -->
+  <div class="bulk-cart-drawer__items" id="bulk-cart-items-list" role="region" aria-label="Cart items list">
+    <!-- Populated via window.refreshBulkCartDrawer() -->
+  </div>
+
+  <!-- Drawer Footer -->
+  <div class="bulk-cart-drawer__footer" id="bulk-cart-drawer-footer">
+    <div class="bulk-cart-subtotal-card">
+      <div class="bulk-cart-subtotal-row">
+        <span class="subtotal-label">Subtotal</span>
+        <span class="subtotal-amount" id="bulk-cart-subtotal-val">Rs. 0</span>
+      </div>
+      <p class="bulk-cart-tax-shipping-note">Taxes & shipping calculated at checkout. Free shipping nationwide over Rs. 7,000.</p>
+    </div>
+
+    <div class="bulk-cart-actions" id="bulk-cart-footer-actions">
+      <a href="/checkout" class="btn-bulk-checkout">
+        <span>Proceed to Checkout</span>
+        <span aria-hidden="true">→</span>
+      </a>
+      <button type="button" class="btn-bulk-continue-shopping" onclick="window.closeBulkCartDrawer()">
+        ← Continue Shopping
+      </button>
+    </div>
+  </div>
+</aside>
+
+<!-- =========================================================================
      BULK ORDER SHOPPING STYLES
      ========================================================================= -->
 <style>
@@ -1240,6 +1282,418 @@
       grid-template-columns: 1fr;
     }
   }
+
+  /* =========================================================================
+     BULK ORDER DEDICATED SIDE CART DRAWER STYLES
+     ========================================================================= */
+  .enamels-bulk-cart-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 999998;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+  }
+  .enamels-bulk-cart-overlay.is-open {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .enamels-bulk-cart-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 100%;
+    max-width: 440px;
+    height: 100vh;
+    height: 100dvh;
+    background: #ffffff;
+    z-index: 999999;
+    box-shadow: -8px 0 36px rgba(15, 23, 42, 0.2);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    box-sizing: border-box;
+  }
+  .enamels-bulk-cart-drawer.is-open {
+    transform: translateX(0);
+  }
+
+  body.enamels-bulk-cart-locked {
+    overflow: hidden !important;
+  }
+
+  .bulk-cart-drawer__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 20px;
+    border-bottom: 1px solid #e2e8f0;
+    background: #ffffff;
+    flex-shrink: 0;
+  }
+
+  .bulk-cart-drawer__title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .bulk-cart-icon {
+    font-size: 20px;
+  }
+
+  .bulk-cart-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: #102a43;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+
+  .bulk-cart-count-badge {
+    background: #008779;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    border-radius: 999px;
+    padding: 2px 8px;
+    min-width: 18px;
+    text-align: center;
+  }
+
+  .bulk-cart-close-btn {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    color: #64748b;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    transition: all 0.2s ease;
+  }
+  .bulk-cart-close-btn:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+    transform: scale(1.05);
+  }
+
+  .bulk-cart-drawer__items {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .bulk-cart-empty {
+    text-align: center;
+    padding: 60px 16px;
+    color: #64748b;
+    margin: auto 0;
+  }
+  .bulk-cart-empty .empty-icon {
+    font-size: 42px;
+    display: block;
+    margin-bottom: 12px;
+  }
+  .bulk-cart-empty .empty-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: #102a43;
+    margin: 0 0 6px;
+  }
+  .bulk-cart-empty .empty-sub {
+    font-size: 13px;
+    color: #64748b;
+    margin: 0 0 20px;
+  }
+
+  .bulk-cart-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    transition: box-shadow 0.2s ease;
+  }
+  .bulk-cart-item:hover {
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+  }
+
+  .bulk-cart-item__thumb {
+    width: 72px;
+    height: 88px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #e2e8f0;
+    flex-shrink: 0;
+  }
+  .bulk-cart-item__thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .bulk-cart-item__thumb-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+  }
+
+  .bulk-cart-item__details {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .bulk-cart-item__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .bulk-cart-item__title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #102a43;
+    margin: 0;
+    line-height: 1.35;
+    white-space: normal;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .bulk-cart-item__remove-btn {
+    background: none;
+    border: none;
+    color: #94a3b8;
+    cursor: pointer;
+    padding: 2px 4px;
+    font-size: 14px;
+    line-height: 1;
+    border-radius: 4px;
+    transition: color 0.15s, transform 0.15s;
+    flex-shrink: 0;
+  }
+  .bulk-cart-item__remove-btn:hover {
+    color: #ef4444;
+    transform: scale(1.15);
+  }
+
+  .bulk-cart-item__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 6px;
+    margin-bottom: 8px;
+  }
+
+  .bulk-cart-item__meta .meta-tag {
+    font-size: 11px;
+    color: #475569;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .bulk-cart-item__meta .meta-tag strong {
+    color: #102a43;
+  }
+  .bulk-cart-item__meta .meta-badge {
+    background: #e0f2fe;
+    color: #0369a1;
+    border-color: #bae6fd;
+    font-weight: 700;
+  }
+
+  .bulk-cart-item__pricing-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: #64748b;
+    margin-bottom: 8px;
+  }
+  .bulk-cart-item__line-total strong {
+    font-size: 13.5px;
+    color: #102a43;
+    font-weight: 800;
+  }
+
+  .bulk-cart-item__qty-control {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+  }
+  .bulk-cart-item__qty-control .qty-lbl {
+    font-size: 11px;
+    color: #64748b;
+    font-weight: 600;
+  }
+  .bulk-cart-item__qty-control .qty-stepper {
+    display: inline-flex;
+    align-items: center;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .bulk-cart-item__qty-control .qty-btn {
+    background: transparent;
+    border: none;
+    width: 28px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+    color: #102a43;
+    transition: background 0.15s;
+  }
+  .bulk-cart-item__qty-control .qty-btn:hover {
+    background: #f1f5f9;
+  }
+  .bulk-cart-item__qty-control .qty-input {
+    width: 38px;
+    height: 26px;
+    border: none;
+    border-left: 1px solid #e2e8f0;
+    border-right: 1px solid #e2e8f0;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #102a43;
+    padding: 0;
+    -moz-appearance: textfield;
+  }
+  .bulk-cart-item__qty-control .qty-input::-webkit-outer-spin-button,
+  .bulk-cart-item__qty-control .qty-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .bulk-cart-drawer__footer {
+    padding: 18px 20px 24px;
+    border-top: 1px solid #e2e8f0;
+    background: #ffffff;
+    flex-shrink: 0;
+    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.04);
+  }
+
+  .bulk-cart-subtotal-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+  }
+
+  .bulk-cart-subtotal-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+  .bulk-cart-subtotal-row .subtotal-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .bulk-cart-subtotal-row .subtotal-amount {
+    font-size: 18px;
+    font-weight: 800;
+    color: #102a43;
+  }
+
+  .bulk-cart-tax-shipping-note {
+    font-size: 11px;
+    color: #64748b;
+    margin: 0;
+    line-height: 1.4;
+  }
+
+  .bulk-cart-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .btn-bulk-checkout {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: #102a43;
+    color: #ffffff !important;
+    text-decoration: none !important;
+    padding: 14px 20px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 800;
+    box-shadow: 0 4px 16px rgba(16, 42, 67, 0.2);
+    transition: all 0.2s ease;
+    cursor: pointer;
+  }
+  .btn-bulk-checkout:hover {
+    background: #008779;
+    box-shadow: 0 6px 20px rgba(0, 135, 121, 0.3);
+    transform: translateY(-1px);
+  }
+
+  .btn-bulk-continue-shopping {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+    padding: 11px 16px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .btn-bulk-continue-shopping:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+
+  @media (max-width: 480px) {
+    .enamels-bulk-cart-drawer {
+      max-width: 100%;
+    }
+  }
 </style>
 
 <!-- =========================================================================
@@ -1510,18 +1964,12 @@
             var badges = document.querySelectorAll('.cart-bubble-badge, [data-cart-count], .cart-count, #cart-drawer-count-badge');
             badges.forEach(function(b) { b.textContent = cart.item_count; });
 
-            // Trigger theme cart drawer
-            var themeDrawer = document.getElementById('cart-drawer');
-            if (themeDrawer && typeof themeDrawer.showDialog === 'function') {
-              themeDrawer.showDialog();
-            } else if (typeof window.openCartDrawer === 'function') {
-              window.openCartDrawer();
-            } else {
-              // Dispatch standard Shopify event
-              document.dispatchEvent(new CustomEvent('cart:updated', { detail: { cart: cart } }));
-            }
+            // Automatically open the Bulk Order Dedicated Side Cart Drawer!
+            window.openBulkCartDrawer();
           })
-          .catch(function(e) { console.debug('Cart refresh:', e); });
+          .catch(function(e) {
+            window.openBulkCartDrawer();
+          });
       })
       .catch(function(err) {
         if (btnText) btnText.style.display = 'inline';
@@ -1530,6 +1978,158 @@
         alert('Cart Error: ' + err.message);
       });
     };
+
+    // -------------------------------------------------------------
+    // 7. BULK ORDER DEDICATED SIDE CART CONTROLLER
+    // -------------------------------------------------------------
+    window.openBulkCartDrawer = function() {
+      var drawer = document.getElementById('enamels-bulk-cart-drawer');
+      var overlay = document.getElementById('enamels-bulk-cart-overlay');
+      if (drawer) drawer.classList.add('is-open');
+      if (overlay) overlay.classList.add('is-open');
+      document.body.classList.add('enamels-bulk-cart-locked');
+      window.refreshBulkCartDrawer();
+    };
+
+    window.closeBulkCartDrawer = function() {
+      var drawer = document.getElementById('enamels-bulk-cart-drawer');
+      var overlay = document.getElementById('enamels-bulk-cart-overlay');
+      if (drawer) drawer.classList.remove('is-open');
+      if (overlay) overlay.classList.remove('is-open');
+      document.body.classList.remove('enamels-bulk-cart-locked');
+    };
+
+    window.refreshBulkCartDrawer = function() {
+      var itemsList = document.getElementById('bulk-cart-items-list');
+      var subtotalEl = document.getElementById('bulk-cart-subtotal-val');
+      var countBadge = document.getElementById('bulk-cart-count-badge');
+      if (!itemsList) return;
+
+      fetch('/cart.js')
+        .then(function(res) { return res.json(); })
+        .then(function(cart) {
+          if (countBadge) countBadge.textContent = cart.item_count;
+
+          // Update store header badges
+          var globalBadges = document.querySelectorAll('.cart-bubble-badge, [data-cart-count], .cart-count, #cart-drawer-count-badge');
+          globalBadges.forEach(function(b) { b.textContent = cart.item_count; });
+
+          if (!cart.items || cart.items.length === 0) {
+            itemsList.innerHTML = '<div class="bulk-cart-empty"><span class="empty-icon" aria-hidden="true">🛒</span><p class="empty-title">Your Cart is Empty</p><p class="empty-sub">Add any medical apparel item from Bulk Orders to view it here.</p><button type="button" class="btn-bulk-continue-shopping" onclick="window.closeBulkCartDrawer()">Start Shopping</button></div>';
+            if (subtotalEl) subtotalEl.textContent = formatMoney(0);
+            var footerActions = document.getElementById('bulk-cart-footer-actions');
+            if (footerActions) footerActions.style.display = 'none';
+            return;
+          }
+
+          var footerActions = document.getElementById('bulk-cart-footer-actions');
+          if (footerActions) footerActions.style.display = 'flex';
+
+          if (subtotalEl) subtotalEl.textContent = formatMoney(cart.total_price);
+
+          var html = '';
+          cart.items.forEach(function(item) {
+            var sizeVal = '';
+            var colorVal = '';
+            if (item.options_with_values && item.options_with_values.length > 0) {
+              item.options_with_values.forEach(function(opt) {
+                var n = opt.name.toLowerCase();
+                if (n.indexOf('size') !== -1) sizeVal = opt.value;
+                if (n.indexOf('color') !== -1 || n.indexOf('colour') !== -1 || n.indexOf('shade') !== -1) colorVal = opt.value;
+              });
+            }
+            if (!sizeVal && item.variant_title) {
+              var parts = item.variant_title.split(' / ');
+              if (parts.length === 2) {
+                colorVal = parts[0];
+                sizeVal = parts[1];
+              } else if (parts.length === 1 && parts[0] !== 'Default Title') {
+                sizeVal = parts[0];
+              }
+            }
+
+            var orderTypeProp = (item.properties && item.properties['Order Type']) ? item.properties['Order Type'] : '';
+
+            html += '<div class="bulk-cart-item" data-line-key="' + item.key + '">';
+            html += '  <div class="bulk-cart-item__thumb">';
+            if (item.featured_image && item.featured_image.url) {
+              html += '    <img src="' + item.featured_image.url + '" alt="' + (item.title || '') + '" width="72" height="88">';
+            } else {
+              html += '    <div class="bulk-cart-item__thumb-placeholder">🩺</div>';
+            }
+            html += '  </div>';
+
+            html += '  <div class="bulk-cart-item__details">';
+            html += '    <div class="bulk-cart-item__head">';
+            html += '      <h4 class="bulk-cart-item__title">' + (item.product_title || item.title) + '</h4>';
+            html += '      <button type="button" class="bulk-cart-item__remove-btn" onclick="window.removeBulkCartItem(\'' + item.key + '\')" title="Remove item">🗑️</button>';
+            html += '    </div>';
+
+            html += '    <div class="bulk-cart-item__meta">';
+            if (sizeVal) {
+              html += '      <span class="meta-tag meta-size">Size: <strong>' + sizeVal + '</strong></span>';
+            }
+            if (colorVal) {
+              html += '      <span class="meta-tag meta-color">Color: <strong>' + colorVal + '</strong></span>';
+            }
+            if (orderTypeProp) {
+              html += '      <span class="meta-tag meta-badge">' + orderTypeProp + '</span>';
+            }
+            html += '    </div>';
+
+            html += '    <div class="bulk-cart-item__pricing-row">';
+            html += '      <div class="bulk-cart-item__unit-price">Unit: ' + formatMoney(item.price) + '</div>';
+            html += '      <div class="bulk-cart-item__line-total">Total: <strong>' + formatMoney(item.final_line_price) + '</strong></div>';
+            html += '    </div>';
+
+            html += '    <div class="bulk-cart-item__qty-control">';
+            html += '      <span class="qty-lbl">Quantity:</span>';
+            html += '      <div class="qty-stepper">';
+            html += '        <button type="button" class="qty-btn" onclick="window.changeBulkCartItemQty(\'' + item.key + '\', ' + (item.quantity - 1) + ')" aria-label="Decrease quantity">−</button>';
+            html += '        <input type="number" class="qty-input" value="' + item.quantity + '" min="1" onchange="window.changeBulkCartItemQty(\'' + item.key + '\', this.value)" aria-label="Quantity">';
+            html += '        <button type="button" class="qty-btn" onclick="window.changeBulkCartItemQty(\'' + item.key + '\', ' + (item.quantity + 1) + ')" aria-label="Increase quantity">+</button>';
+            html += '      </div>';
+            html += '    </div>';
+
+            html += '  </div>';
+            html += '</div>';
+          });
+
+          itemsList.innerHTML = html;
+        })
+        .catch(function(err) {
+          console.warn('Error refreshing bulk cart:', err);
+        });
+    };
+
+    window.changeBulkCartItemQty = function(lineKey, newQty) {
+      newQty = parseInt(newQty, 10);
+      if (isNaN(newQty) || newQty < 0) newQty = 0;
+
+      fetch('/cart/change.js', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ id: lineKey, quantity: newQty })
+      })
+      .then(function(res) { return res.json(); })
+      .then(function() {
+        window.refreshBulkCartDrawer();
+      })
+      .catch(function(err) {
+        console.warn('Qty change error:', err);
+      });
+    };
+
+    window.removeBulkCartItem = function(lineKey) {
+      window.changeBulkCartItemQty(lineKey, 0);
+    };
+
+    // Close on Escape key
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        window.closeBulkCartDrawer();
+      }
+    });
 
     // Initialize first load
     document.addEventListener('DOMContentLoaded', function() {

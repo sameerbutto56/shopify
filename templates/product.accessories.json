@@ -34,7 +34,8 @@
         "variant_picker": {
           "type": "variant_picker",
           "settings": {
-            "show_size_guide_btn": true
+            "enable_custom_size": false,
+            "show_size_guide_btn": false
           }
         },
         "customization": {

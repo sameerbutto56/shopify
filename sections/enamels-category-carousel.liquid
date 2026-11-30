@@ -1,0 +1,493 @@
+{% comment %}
+  Enamels Standalone Category Navigation Carousel Section
+  Fully modular, admin-configurable category pills carousel.
+  Can be added or removed independently on any page/template via Theme Editor.
+{% endcomment %}
+
+{%- liquid
+  assign show_section = section.settings.enable_section
+  if show_section == nil
+    assign show_section = true
+  endif
+
+  # Auto-hide on Caps, Clogs, Accessories if enabled
+  assign is_caps_or_acc = false
+  assign current_handle = collection.handle | default: '' | downcase
+  assign current_path = request.path | downcase
+  if current_handle contains 'cap' or current_path contains 'cap' or current_handle contains 'access' or current_path contains 'access' or current_handle contains 'clog' or current_path contains 'clog' or current_handle contains 'sock' or current_handle contains 'sleeve'
+    assign is_caps_or_acc = true
+  endif
+
+  if is_caps_or_acc and section.settings.hide_on_caps_and_clogs
+    assign show_section = false
+  endif
+
+  assign carousel_title = section.settings.title
+  assign carousel_subtitle = section.settings.subtitle
+  assign carousel_head_align = section.settings.heading_align | default: 'left'
+  assign carousel_title_size_desk = section.settings.title_size_desktop | default: 20
+  assign carousel_title_size_mob = section.settings.title_size_mobile | default: 16
+  assign carousel_title_color = section.settings.title_color | default: '#111111'
+  assign carousel_title_weight = section.settings.title_weight | default: '700'
+  assign container_max_w = section.settings.container_max_width | default: 1320
+  assign pad_top = section.settings.padding_top | default: 20
+  assign pad_bot = section.settings.padding_bottom | default: 24
+-%}
+
+{%- if show_section -%}
+<div
+  class="enamels-cat-carousel-standalone"
+  id="enamels-cat-carousel-standalone-{{ section.id }}"
+  style="
+    --standalone-max-w: {{ container_max_w }}px;
+    --standalone-pad-top: {{ pad_top }}px;
+    --standalone-pad-bot: {{ pad_bot }}px;
+    --cat-pill-w: {{ section.settings.pill_width | default: 170 }}px;
+    --cat-pill-w-mob: {{ section.settings.pill_width_mobile | default: 150 }}px;
+    --cat-pill-h: {{ section.settings.pill_height | default: 56 }}px;
+    --cat-pill-h-mob: {{ section.settings.pill_height_mobile | default: 52 }}px;
+    --cat-pill-radius: {{ section.settings.pill_radius | default: 8 }}px;
+    --cat-pill-bg: {{ section.settings.pill_bg | default: '#dfdfdf' }};
+  "
+>
+  <div class="enamels-cat-carousel-standalone__container">
+    {%- if section.settings.show_heading and carousel_title != blank or carousel_subtitle != blank -%}
+      <div class="enamels-cat-carousel-header align-{{ carousel_head_align }}">
+        <div class="enamels-cat-carousel-title-group">
+          {%- if carousel_title != blank -%}
+            <h2
+              class="enamels-cat-carousel-title"
+              style="color: {{ carousel_title_color }}; font-size: {{ carousel_title_size_desk }}px; font-weight: {{ carousel_title_weight }};"
+            >
+              {{ carousel_title | escape }}
+            </h2>
+          {%- endif -%}
+          {%- if carousel_subtitle != blank -%}
+            <p class="enamels-cat-carousel-subtitle">{{ carousel_subtitle | escape }}</p>
+          {%- endif -%}
+        </div>
+        <div class="enamels-cat-carousel-arrows">
+          <button type="button" class="enamels-carousel-btn prev-btn" aria-label="Previous Categories">‹</button>
+          <button type="button" class="enamels-carousel-btn next-btn" aria-label="Next Categories">›</button>
+        </div>
+      </div>
+    {%- else -%}
+      <div class="enamels-cat-carousel-header-controls">
+        <div class="enamels-cat-carousel-arrows">
+          <button type="button" class="enamels-carousel-btn prev-btn" aria-label="Previous Categories">‹</button>
+          <button type="button" class="enamels-carousel-btn next-btn" aria-label="Next Categories">›</button>
+        </div>
+      </div>
+    {%- endif -%}
+
+    <div class="enamels-cat-carousel enamels-cats-track" id="enamels-cat-carousel-{{ section.id }}">
+      {%- comment -%} Sort blocks by display_order {%- endcomment -%}
+      {%- assign cat_pill_sort_string = '' -%}
+      {%- for block in section.blocks -%}
+        {%- if block.settings.show_pill != false -%}
+          {%- assign b_order = block.settings.display_order | default: forloop.index -%}
+          {%- if b_order < 10 -%}
+            {%- assign pad_order = '0000' | append: b_order -%}
+          {%- elsif b_order < 100 -%}
+            {%- assign pad_order = '000' | append: b_order -%}
+          {%- elsif b_order < 1000 -%}
+            {%- assign pad_order = '00' | append: b_order -%}
+          {%- else -%}
+            {%- assign pad_order = b_order -%}
+          {%- endif -%}
+          {%- assign item_entry = pad_order | append: ':::' | append: block.id -%}
+          {%- if cat_pill_sort_string == '' -%}
+            {%- assign cat_pill_sort_string = item_entry -%}
+          {%- else -%}
+            {%- assign cat_pill_sort_string = cat_pill_sort_string | append: '|||' | append: item_entry -%}
+          {%- endif -%}
+        {%- endif -%}
+      {%- endfor -%}
+
+      {%- if cat_pill_sort_string != '' -%}
+        {%- assign sorted_cat_pill_items = cat_pill_sort_string | split: '|||' | sort -%}
+        {%- for set_idx in (1..4) -%}
+          {%- assign is_primary = false -%}
+          {%- if set_idx == 2 -%}
+            {%- assign is_primary = true -%}
+          {%- endif -%}
+          {%- for sort_item in sorted_cat_pill_items -%}
+            {%- assign target_block_id = sort_item | split: ':::' | last -%}
+            {%- assign cur_block = nil -%}
+            {%- for b in section.blocks -%}
+              {%- if b.id == target_block_id -%}
+                {%- assign cur_block = b -%}
+                {%- break -%}
+              {%- endif -%}
+            {%- endfor -%}
+
+            {%- if cur_block != nil -%}
+              {%- liquid
+                assign pill_col = cur_block.settings.collection
+                assign pill_name = cur_block.settings.title
+                if pill_name == blank and pill_col != blank
+                  assign pill_name = pill_col.title
+                endif
+                if pill_name == blank
+                  assign pill_name = 'Category'
+                endif
+
+                assign pill_dest_url = cur_block.settings.link
+                if pill_dest_url == blank and pill_col != blank
+                  assign pill_dest_url = pill_col.url
+                endif
+                if pill_dest_url == blank
+                  assign pill_dest_url = routes.all_products_collection_url
+                endif
+
+                assign pill_sub = cur_block.settings.subtitle
+                assign pill_img = cur_block.settings.image
+                if pill_img == blank and pill_col.featured_image != blank
+                  assign pill_img = pill_col.featured_image
+                endif
+              -%}
+
+              <a
+                href="{{ pill_dest_url }}"
+                class="enamels-cat-card enamels-cat-card--carousel image-cover-mode"
+                data-set-index="{{ set_idx }}"
+                data-pill-id="{{ cur_block.id }}"
+                data-pill-dept="{{ cur_block.settings.target_department | default: 'all' }}"
+                data-pill-title="{{ pill_name | escape }}"
+                {% unless is_primary %}tabindex="-1" aria-hidden="true"{% endunless %}
+                {{ cur_block.shopify_attributes }}
+              >
+                <div class="enamels-cat-card__media image-cover-mode">
+                  {%- if pill_img != blank -%}
+                    {{
+                      pill_img
+                      | image_url: width: 340, height: 112
+                      | image_tag:
+                        loading: 'lazy',
+                        widths: '170, 300, 340',
+                        alt: pill_name,
+                        class: 'enamels-cat-card__img',
+                        style: 'object-fit: cover; object-position: center;'
+                    }}
+                  {%- else -%}
+                    <div class="enamels-cat-card__placeholder">
+                      {{ 'collection-1' | placeholder_svg_tag: 'enamels-cat-card__svg' }}
+                    </div>
+                  {%- endif -%}
+                </div>
+                <div class="enamels-cat-card__content">
+                  <span class="enamels-cat-card__title">{{ pill_name }}</span>
+                  {%- if pill_sub != blank -%}
+                    <span class="enamels-cat-card__subtitle">{{ pill_sub }}</span>
+                  {%- endif -%}
+                </div>
+              </a>
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endfor -%}
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    var sec = document.getElementById('enamels-cat-carousel-standalone-{{ section.id }}');
+    if (!sec) return;
+    var carousel = sec.querySelector('#enamels-cat-carousel-{{ section.id }}');
+    var prevBtn = sec.querySelector('.prev-btn');
+    var nextBtn = sec.querySelector('.next-btn');
+    if (!carousel) return;
+
+    var setDistance = 0;
+    var isAdjusting = false;
+
+    function updateMetrics() {
+      var visibleSet1 = Array.from(carousel.querySelectorAll('.enamels-cat-card[data-set-index="1"]'));
+      var visibleSet2 = Array.from(carousel.querySelectorAll('.enamels-cat-card[data-set-index="2"]'));
+      if (visibleSet1.length > 0 && visibleSet2.length > 0) {
+        var dist = visibleSet2[0].offsetLeft - visibleSet1[0].offsetLeft;
+        if (dist > 0) {
+          if (setDistance > 0 && carousel.scrollLeft > 0) {
+            var ratio = carousel.scrollLeft / setDistance;
+            setDistance = dist;
+            carousel.scrollLeft = ratio * setDistance;
+          } else {
+            setDistance = dist;
+            carousel.scrollLeft = setDistance * 1.5;
+          }
+        }
+      }
+    }
+
+    function handleLoop() {
+      if (isAdjusting || !setDistance || setDistance <= 0) return;
+      var current = carousel.scrollLeft;
+      if (current >= setDistance * 2.5) {
+        isAdjusting = true;
+        carousel.scrollLeft = current - setDistance;
+        requestAnimationFrame(function() { isAdjusting = false; });
+      } else if (current <= setDistance * 0.5) {
+        isAdjusting = true;
+        carousel.scrollLeft = current + setDistance;
+        requestAnimationFrame(function() { isAdjusting = false; });
+      }
+    }
+
+    carousel.addEventListener('scroll', handleLoop, { passive: true });
+
+    if (prevBtn) {
+      prevBtn.addEventListener('click', function() {
+        var card = carousel.querySelector('.enamels-cat-card');
+        var step = card ? (card.offsetWidth + 10) * 2 : 360;
+        carousel.scrollBy({ left: -step, behavior: 'smooth' });
+      });
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener('click', function() {
+        var card = carousel.querySelector('.enamels-cat-card');
+        var step = card ? (card.offsetWidth + 10) * 2 : 360;
+        carousel.scrollBy({ left: step, behavior: 'smooth' });
+      });
+    }
+
+    window.addEventListener('resize', updateMetrics, { passive: true });
+    setTimeout(updateMetrics, 100);
+    setTimeout(updateMetrics, 500);
+  })();
+</script>
+
+<style>
+  .enamels-cat-carousel-standalone {
+    width: 100%;
+    padding-top: var(--standalone-pad-top, 20px);
+    padding-bottom: var(--standalone-pad-bot, 24px);
+    background: transparent;
+  }
+  .enamels-cat-carousel-standalone__container {
+    max-width: var(--standalone-max-w, 1320px);
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+</style>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Category Navigation Pills",
+  "class": "enamels-category-carousel-section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enable_section",
+      "label": "Enable Category Navigation Section",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "hide_on_caps_and_clogs",
+      "label": "Auto-Hide on Caps & Accessories",
+      "default": true,
+      "info": "Automatically hides this section when viewing surgical caps, accessories, or clogs."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_heading",
+      "label": "Show Section Heading",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Heading Title",
+      "default": "Explore Categories"
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Heading Subtitle (Optional)"
+    },
+    {
+      "type": "select",
+      "id": "heading_align",
+      "label": "Heading Alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "range",
+      "id": "title_size_desktop",
+      "min": 14,
+      "max": 36,
+      "step": 1,
+      "unit": "px",
+      "label": "Heading Size (Desktop)",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "title_size_mobile",
+      "min": 12,
+      "max": 26,
+      "step": 1,
+      "unit": "px",
+      "label": "Heading Size (Mobile)",
+      "default": 16
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Heading Color",
+      "default": "#111111"
+    },
+    {
+      "type": "select",
+      "id": "title_weight",
+      "label": "Heading Font Weight",
+      "options": [
+        { "value": "600", "label": "Semi-Bold" },
+        { "value": "700", "label": "Bold" },
+        { "value": "800", "label": "Extra-Bold" }
+      ],
+      "default": "700"
+    },
+    {
+      "type": "range",
+      "id": "container_max_width",
+      "min": 1000,
+      "max": 1800,
+      "step": 20,
+      "unit": "px",
+      "label": "Container Max Width",
+      "default": 1320
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding Top",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding Bottom",
+      "default": 24
+    }
+  ],
+  "blocks": [
+    {
+      "type": "category_pill",
+      "name": "Category Pill",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_pill",
+          "label": "Show this Pill",
+          "default": true
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Shopify Collection"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Pill Thumbnail Image"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Pill Title"
+        },
+        {
+          "type": "text",
+          "id": "subtitle",
+          "label": "Pill Subtitle"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Custom Link (Overrides Collection URL)"
+        },
+        {
+          "type": "select",
+          "id": "target_department",
+          "label": "Target Department",
+          "options": [
+            { "value": "all", "label": "All Departments" },
+            { "value": "men", "label": "Men Only" },
+            { "value": "women", "label": "Women Only" },
+            { "value": "labcoats", "label": "Lab Coats" },
+            { "value": "caps", "label": "Caps" },
+            { "value": "accessories", "label": "Accessories" }
+          ],
+          "default": "all"
+        },
+        {
+          "type": "number",
+          "id": "display_order",
+          "label": "Display Order",
+          "default": 1
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Category Navigation Carousel",
+      "blocks": [
+        {
+          "type": "category_pill",
+          "settings": {
+            "title": "Crown Series",
+            "subtitle": "Signature",
+            "target_department": "all",
+            "display_order": 1
+          }
+        },
+        {
+          "type": "category_pill",
+          "settings": {
+            "title": "Sprinter Series",
+            "subtitle": "Sport Mobility",
+            "target_department": "all",
+            "display_order": 2
+          }
+        },
+        {
+          "type": "category_pill",
+          "settings": {
+            "title": "Velora Series",
+            "subtitle": "Luxury Drape",
+            "target_department": "all",
+            "display_order": 3
+          }
+        },
+        {
+          "type": "category_pill",
+          "settings": {
+            "title": "Lab Coats",
+            "subtitle": "Doctor Wear",
+            "target_department": "all",
+            "display_order": 4
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -12,16 +12,9 @@
         "show_category_filters": true,
         "show_custom_quote_card": true
       }
-    },
-    "chromatic_lab": {
-      "type": "enamels-chromatic-lab",
-      "settings": {
-        "hide_inline_homepage": true
-      }
     }
   },
   "order": [
-    "bulk_orders",
-    "chromatic_lab"
+    "bulk_orders"
   ]
 }

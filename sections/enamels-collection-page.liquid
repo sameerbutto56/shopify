@@ -21,14 +21,24 @@
     assign target_col = collections['all']
   endif
 
+  # Detect Non-Gender Specific Collections (Caps, Clogs, Accessories, Sleeves, etc.)
+  assign is_caps_or_acc = false
+  assign current_col_handle = target_col.handle | default: collection.handle | downcase
+  assign current_path_str = request.path | downcase
+  if current_col_handle contains 'cap' or current_path_str contains 'cap' or current_col_handle contains 'access' or current_path_str contains 'access' or current_col_handle contains 'clog' or current_path_str contains 'clog' or current_col_handle contains 'sock' or current_col_handle contains 'sleeve'
+    assign is_caps_or_acc = true
+  endif
+
   # Fallback to populated collection if target collection has 0 products
   assign is_men_col = false
   assign is_women_col = false
-  if collection.handle contains 'female' or collection.handle contains 'women' or request.path contains '/women' or section.settings.gender_filter == 'women'
-    assign is_women_col = true
-  elsif collection.handle contains 'male' or collection.handle contains 'men' or request.path contains '/men' or section.settings.gender_filter == 'men'
-    assign is_men_col = true
-  endif
+  unless is_caps_or_acc
+    if collection.handle contains 'female' or collection.handle contains 'women' or request.path contains '/women' or section.settings.gender_filter == 'women'
+      assign is_women_col = true
+    elsif collection.handle contains 'male' or collection.handle contains 'men' or request.path contains '/men' or section.settings.gender_filter == 'men'
+      assign is_men_col = true
+    endif
+  endunless
 
   if target_col.all_products_count == 0 or target_col.products_count == 0 or target_col.products.size == 0
     if is_men_col
@@ -58,19 +68,27 @@
   endif
 
   # 2. Gender Context Resolution
-  assign initial_gender = section.settings.gender_filter | default: 'auto'
-  assign query_str = request.path | append: '?' | append: request.query_string | downcase
-
-  if initial_gender == 'auto'
-    if query_str contains 'gender=women' or query_str contains 'category=women' or collection.handle contains 'female' or collection.handle contains 'women' or request.path contains '/women' or request.path contains '/female-scrubs'
-      assign current_gender = 'women'
-    elsif query_str contains 'gender=men' or query_str contains 'category=men' or collection.handle contains 'male' or collection.handle contains 'men' or request.path contains '/men' or request.path contains '/male-scrubs'
-      assign current_gender = 'men'
-    else
-      assign current_gender = 'all'
-    endif
+  if is_caps_or_acc
+    assign current_gender = 'all'
   else
-    assign current_gender = initial_gender
+    assign initial_gender = section.settings.gender_filter | default: 'auto'
+    assign query_str = request.path | append: '?' | append: request.query_string | downcase
+
+    if initial_gender == 'men'
+      assign current_gender = 'men'
+    elsif initial_gender == 'women'
+      assign current_gender = 'women'
+    elsif initial_gender == 'all' or initial_gender == 'none'
+      assign current_gender = 'all'
+    else
+      if query_str contains 'gender=women' or query_str contains 'category=women' or collection.handle contains 'female' or collection.handle contains 'women' or request.path contains '/women' or request.path contains '/female-scrubs'
+        assign current_gender = 'women'
+      elsif query_str contains 'gender=men' or query_str contains 'category=men' or collection.handle contains 'male' or collection.handle contains 'men' or request.path contains '/men' or request.path contains '/male-scrubs'
+        assign current_gender = 'men'
+      else
+        assign current_gender = 'all'
+      endif
+    endif
   endif
 
   # 3. Category & Article Initial Context
@@ -174,6 +192,9 @@
   assign show_category_carousel = section.settings.show_category_carousel
   if show_category_carousel == nil
     assign show_category_carousel = true
+  endif
+  if is_caps_or_acc and section.settings.hide_categories_on_caps_and_clogs != false
+    assign show_category_carousel = false
   endif
 
   assign show_carousel_heading = section.settings.show_carousel_heading
@@ -287,6 +308,9 @@
   if show_gender_tabs == nil
     assign show_gender_tabs = true
   endif
+  if is_caps_or_acc or section.settings.gender_filter == 'none'
+    assign show_gender_tabs = false
+  endif
   assign show_prod_title = section.settings.show_product_title
   if show_prod_title == nil
     assign show_prod_title = true
@@ -312,6 +336,7 @@
   data-initial-category="{{ current_cat }}"
   data-initial-article="{{ current_article }}"
   data-is-specific-collection="{% if is_specific_col %}true{% else %}false{% endif %}"
+  data-is-caps-acc="{% if is_caps_or_acc %}true{% else %}false{% endif %}"
   style="
     --cat-page-max-w: {{ container_max_w }}px;
     --cat-page-pad-top-desk: {{ pad_top_desk }}px;
@@ -1423,16 +1448,29 @@
         }
 
         // 2. Gender filter: Clean per-page resolution without cross-collection pollution
-        var g = params.get('gender');
-        if (g && (g === 'men' || g === 'women' || g === 'all')) {
-          state.gender = g;
-        } else if (window.location.pathname.indexOf('female-scrubs') !== -1 || window.location.pathname.indexOf('designer-scrubs-women') !== -1 || (window.location.pathname.indexOf('women') !== -1 && window.location.pathname.indexOf('men') === -1)) {
-          state.gender = 'women';
-        } else if (window.location.pathname.indexOf('male-scrubs') !== -1 || window.location.pathname.indexOf('designer-scrubs-men') !== -1 || (window.location.pathname.indexOf('men') !== -1 && window.location.pathname.indexOf('women') === -1)) {
-          state.gender = 'men';
+        var isCapsOrAcc = container.getAttribute('data-is-caps-acc') === 'true' ||
+                          window.location.pathname.indexOf('cap') !== -1 ||
+                          window.location.pathname.indexOf('clog') !== -1 ||
+                          window.location.pathname.indexOf('access') !== -1 ||
+                          window.location.pathname.indexOf('sock') !== -1 ||
+                          window.location.pathname.indexOf('sleeve') !== -1;
+
+        if (isCapsOrAcc) {
+          state.gender = 'all';
         } else {
-          var initG = container.getAttribute('data-initial-gender') || 'all';
-          state.gender = (initG === 'men' || initG === 'women') ? initG : 'all';
+          var g = params.get('gender') || params.get('category');
+          if (g === 'men' || g === 'women') {
+            state.gender = g;
+          } else if (g === 'all') {
+            state.gender = 'all';
+          } else if (window.location.pathname.indexOf('female-scrubs') !== -1 || window.location.pathname.indexOf('designer-scrubs-women') !== -1 || (window.location.pathname.indexOf('women') !== -1 && window.location.pathname.indexOf('men') === -1)) {
+            state.gender = 'women';
+          } else if (window.location.pathname.indexOf('male-scrubs') !== -1 || window.location.pathname.indexOf('designer-scrubs-men') !== -1 || (window.location.pathname.indexOf('men') !== -1 && window.location.pathname.indexOf('women') === -1)) {
+            state.gender = 'men';
+          } else {
+            var initG = container.getAttribute('data-initial-gender') || 'all';
+            state.gender = (initG === 'men' || initG === 'women') ? initG : 'all';
+          }
         }
 
         // 3. Category & Article filter
@@ -1499,9 +1537,31 @@
             link.setAttribute('data-base-href', rawHref);
           }
           var url = new URL(rawHref, window.location.origin);
-          if (state.gender) {
-            url.searchParams.set('gender', state.gender);
+          var hrefLower = url.pathname.toLowerCase();
+
+          // Never force gender onto caps, accessories, labcoats, clogs, customizer, or bulk orders!
+          var isNonGenderCol = hrefLower.indexOf('cap') !== -1 ||
+                               hrefLower.indexOf('clog') !== -1 ||
+                               hrefLower.indexOf('access') !== -1 ||
+                               hrefLower.indexOf('sock') !== -1 ||
+                               hrefLower.indexOf('sleeve') !== -1 ||
+                               hrefLower.indexOf('labcoat') !== -1 ||
+                               hrefLower.indexOf('customizer') !== -1 ||
+                               hrefLower.indexOf('bulk') !== -1;
+
+          if (isNonGenderCol) {
+            url.searchParams.delete('gender');
+          } else {
+            // Respect destination link's own explicit gender
+            if (hrefLower.indexOf('female') !== -1 || hrefLower.indexOf('women') !== -1) {
+              url.searchParams.set('gender', 'women');
+            } else if (hrefLower.indexOf('male') !== -1 || hrefLower.indexOf('men') !== -1) {
+              url.searchParams.set('gender', 'men');
+            } else if (state.gender && state.gender !== 'all') {
+              url.searchParams.set('gender', state.gender);
+            }
           }
+
           if (state.color && state.color !== 'all') {
             url.searchParams.set('color', state.color);
           }
@@ -1808,12 +1868,12 @@
           e.preventDefault();
           var targetGender = tab.getAttribute('data-gender-target') || 'all';
 
-          state.gender = targetGender;
-
-          // Compatible series (Crown, Sprinter, FlexFit) remain active across genders!
-          if (state.gender === 'women' && state.article === 'trender') {
+          // Switching between Men and Women resets the previous sub-filter
+          if (state.gender !== targetGender) {
             state.article = 'all';
+            state.category = 'all';
           }
+          state.gender = targetGender;
 
           updateUrlState();
           renderFilterUI();
@@ -3525,6 +3585,13 @@
     },
     {
       "type": "checkbox",
+      "id": "hide_categories_on_caps_and_clogs",
+      "label": "Auto-Hide Category Section on Caps & Accessories",
+      "default": true,
+      "info": "Automatically hides the category navigation section when viewing caps, clogs, or accessories collections."
+    },
+    {
+      "type": "checkbox",
       "id": "show_carousel_heading",
       "label": "Show Category Navigation Heading",
       "default": true
@@ -4211,6 +4278,10 @@
         {
           "value": "all",
           "label": "All Apparel"
+        },
+        {
+          "value": "none",
+          "label": "None (No Gender Filtering - Caps/Accessories)"
         }
       ],
       "default": "auto"

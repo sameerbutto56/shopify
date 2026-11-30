@@ -4,8 +4,10 @@
       "type": "enamels-collection-page",
       "settings": {
         "title": "Medical Accessories",
-        "gender_filter": "auto",
-        "show_category_carousel": true,
+        "gender_filter": "none",
+        "show_category_carousel": false,
+        "hide_categories_on_caps_and_clogs": true,
+        "show_gender_tabs": false,
         "show_article_filter": false,
         "show_color_swatches": true,
         "banner_width": "container",

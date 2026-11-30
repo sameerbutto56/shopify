@@ -374,6 +374,23 @@
               </div>
 
             {%- when 'variant_picker' -%}
+              {%- liquid
+                assign allow_custom_size = block.settings.enable_custom_size
+                if allow_custom_size == nil
+                  assign allow_custom_size = section.settings.enable_custom_size
+                endif
+                if allow_custom_size == nil
+                  assign allow_custom_size = true
+                endif
+                if product.metafields.custom.enable_custom_size != blank
+                  assign allow_custom_size = product.metafields.custom.enable_custom_size.value
+                endif
+                if product.tags contains 'no-custom-size' or product.tags contains 'disable-custom-size'
+                  assign allow_custom_size = false
+                elsif product.tags contains 'enable-custom-size'
+                  assign allow_custom_size = true
+                endif
+              -%}
               <!-- Advanced Variant Selection (Color Swatches & Size Chips) -->
               <div class="pdp-variant-picker-block" {{ block.shopify_attributes }} id="pdp-variant-picker-{{ section.id }}">
                 
@@ -496,73 +513,77 @@
                             </button>
                           {%- endfor -%}
 
-                          <!-- Dedicated Custom Size Option Pill -->
-                          <button
-                            type="button"
-                            role="radio"
-                            class="pdp-size-pill pdp-size-btn pdp-custom-size-pill"
-                            data-option-index="{{ forloop.index0 }}"
-                            data-value="Custom"
-                            data-available="true"
-                            aria-checked="false"
-                            aria-label="Custom Tailored Size"
-                          >
-                            <span class="pdp-size-text">Custom</span>
-                          </button>
+                          {%- if allow_custom_size -%}
+                            <!-- Dedicated Custom Size Option Pill -->
+                            <button
+                              type="button"
+                              role="radio"
+                              class="pdp-size-pill pdp-size-btn pdp-custom-size-pill"
+                              data-option-index="{{ forloop.index0 }}"
+                              data-value="Custom"
+                              data-available="true"
+                              aria-checked="false"
+                              aria-label="Custom Tailored Size"
+                            >
+                              <span class="pdp-size-text">Custom</span>
+                            </button>
+                          {%- endif -%}
                         </div>
 
-                        <!-- Dedicated Custom Sizing Measurement Form -->
-                        <div class="pdp-custom-sizing-box" id="pdp-custom-sizing-box-{{ section.id }}" style="display: none;">
-                          <div class="pdp-custom-sizing-head">
-                            <div>
-                              <h5 class="pdp-custom-sizing-title">Bespoke Custom Measurements</h5>
-                              <p class="pdp-custom-sizing-subtitle">Tailored to your exact physique. (+Rs. 0 Free Tailoring Service)</p>
+                        {%- if allow_custom_size -%}
+                          <!-- Dedicated Custom Sizing Measurement Form -->
+                          <div class="pdp-custom-sizing-box" id="pdp-custom-sizing-box-{{ section.id }}" style="display: none;">
+                            <div class="pdp-custom-sizing-head">
+                              <div>
+                                <h5 class="pdp-custom-sizing-title">Bespoke Custom Measurements</h5>
+                                <p class="pdp-custom-sizing-subtitle">Tailored to your exact physique. (+Rs. 0 Free Tailoring Service)</p>
+                              </div>
+                              <div class="pdp-unit-switcher">
+                                <button type="button" class="pdp-unit-btn active" data-unit="in">Inches (in)</button>
+                                <button type="button" class="pdp-unit-btn" data-unit="cm">CM</button>
+                              </div>
                             </div>
-                            <div class="pdp-unit-switcher">
-                              <button type="button" class="pdp-unit-btn active" data-unit="in">Inches (in)</button>
-                              <button type="button" class="pdp-unit-btn" data-unit="cm">CM</button>
-                            </div>
-                          </div>
 
-                          <div class="pdp-custom-alert" id="pdp-auto-custom-alert-{{ section.id }}" style="display: none;">
-                            ✓ Automatically switched to Custom Size based on your altered measurements
-                          </div>
+                            <div class="pdp-custom-alert" id="pdp-auto-custom-alert-{{ section.id }}" style="display: none;">
+                              ✓ Automatically switched to Custom Size based on your altered measurements
+                            </div>
 
-                          <div class="pdp-measurements-grid">
-                            <div class="pdp-m-col">
-                              <label class="pdp-m-label">Top Length <span class="pdp-unit-lbl">(in)</span></label>
-                              <input type="number" step="0.5" class="pdp-m-input pdp-measure-input" id="pdp-m-top-length-{{ section.id }}" placeholder="28">
-                            </div>
-                            <div class="pdp-m-col">
-                              <label class="pdp-m-label">Chest / Bust <span class="pdp-unit-lbl">(in)</span></label>
-                              <input type="number" step="0.5" class="pdp-m-input pdp-measure-input" id="pdp-m-chest-{{ section.id }}" placeholder="40">
-                            </div>
-                            <div class="pdp-m-col">
-                              <label class="pdp-m-label">Shoulder Width <span class="pdp-unit-lbl">(in)</span></label>
-                              <input type="number" step="0.5" class="pdp-m-input pdp-measure-input" id="pdp-m-shoulder-{{ section.id }}" placeholder="18">
-                            </div>
-                            <div class="pdp-m-col">
-                              <label class="pdp-m-label">Sleeve Length <span class="pdp-unit-lbl">(in)</span></label>
-                              <input type="number" step="0.5" class="pdp-m-input pdp-measure-input" id="pdp-m-sleeve-{{ section.id }}" placeholder="9">
-                            </div>
-                            <div class="pdp-m-col">
-                              <label class="pdp-m-label">Pant Waist <span class="pdp-unit-lbl">(in)</span></label>
-                              <input type="number" step="0.5" class="pdp-m-input pdp-measure-input" id="pdp-m-waist-{{ section.id }}" placeholder="32">
-                            </div>
-                            <div class="pdp-m-col">
-                              <label class="pdp-m-label">Pant Hip <span class="pdp-unit-lbl">(in)</span></label>
-                              <input type="number" step="0.5" class="pdp-m-input pdp-measure-input" id="pdp-m-hip-{{ section.id }}" placeholder="42">
-                            </div>
-                            <div class="pdp-m-col">
-                              <label class="pdp-m-label">Pant Inseam <span class="pdp-unit-lbl">(in)</span></label>
-                              <input type="number" step="0.5" class="pdp-m-input pdp-measure-input" id="pdp-m-inseam-{{ section.id }}" placeholder="30">
-                            </div>
-                            <div class="pdp-m-col">
-                              <label class="pdp-m-label">Thigh Width <span class="pdp-unit-lbl">(in)</span></label>
-                              <input type="number" step="0.5" class="pdp-m-input pdp-measure-input" id="pdp-m-thigh-{{ section.id }}" placeholder="24">
+                            <div class="pdp-measurements-grid">
+                              <div class="pdp-m-col">
+                                <label class="pdp-m-label">Top Length <span class="pdp-unit-lbl">(in)</span></label>
+                                <input type="number" step="0.5" class="pdp-m-input pdp-measure-input" id="pdp-m-top-length-{{ section.id }}" placeholder="28">
+                              </div>
+                              <div class="pdp-m-col">
+                                <label class="pdp-m-label">Chest / Bust <span class="pdp-unit-lbl">(in)</span></label>
+                                <input type="number" step="0.5" class="pdp-m-input pdp-measure-input" id="pdp-m-chest-{{ section.id }}" placeholder="40">
+                              </div>
+                              <div class="pdp-m-col">
+                                <label class="pdp-m-label">Shoulder Width <span class="pdp-unit-lbl">(in)</span></label>
+                                <input type="number" step="0.5" class="pdp-m-input pdp-measure-input" id="pdp-m-shoulder-{{ section.id }}" placeholder="18">
+                              </div>
+                              <div class="pdp-m-col">
+                                <label class="pdp-m-label">Sleeve Length <span class="pdp-unit-lbl">(in)</span></label>
+                                <input type="number" step="0.5" class="pdp-m-input pdp-measure-input" id="pdp-m-sleeve-{{ section.id }}" placeholder="9">
+                              </div>
+                              <div class="pdp-m-col">
+                                <label class="pdp-m-label">Pant Waist <span class="pdp-unit-lbl">(in)</span></label>
+                                <input type="number" step="0.5" class="pdp-m-input pdp-measure-input" id="pdp-m-waist-{{ section.id }}" placeholder="32">
+                              </div>
+                              <div class="pdp-m-col">
+                                <label class="pdp-m-label">Pant Hip <span class="pdp-unit-lbl">(in)</span></label>
+                                <input type="number" step="0.5" class="pdp-m-input pdp-measure-input" id="pdp-m-hip-{{ section.id }}" placeholder="42">
+                              </div>
+                              <div class="pdp-m-col">
+                                <label class="pdp-m-label">Pant Inseam <span class="pdp-unit-lbl">(in)</span></label>
+                                <input type="number" step="0.5" class="pdp-m-input pdp-measure-input" id="pdp-m-inseam-{{ section.id }}" placeholder="30">
+                              </div>
+                              <div class="pdp-m-col">
+                                <label class="pdp-m-label">Thigh Width <span class="pdp-unit-lbl">(in)</span></label>
+                                <input type="number" step="0.5" class="pdp-m-input pdp-measure-input" id="pdp-m-thigh-{{ section.id }}" placeholder="24">
+                              </div>
                             </div>
                           </div>
-                        </div>
+                        {%- endif -%}
                       </div>
 
                     <!-- OTHER GENERIC OPTIONS (e.g. Fit, Sleeve Length) -->
@@ -2089,6 +2110,13 @@
       "content": "Amazon-Style Layout Settings"
     },
     {
+      "type": "checkbox",
+      "id": "enable_custom_size",
+      "label": "Enable Custom Size Option",
+      "default": true,
+      "info": "Display the 'Custom' size pill and bespoke tailoring measurements. Can be customized per product template or block."
+    },
+    {
       "type": "range",
       "id": "container_width",
       "min": 1100,
@@ -2458,6 +2486,13 @@
       "name": "Swatches & Size Chips",
       "limit": 1,
       "settings": [
+        {
+          "type": "checkbox",
+          "id": "enable_custom_size",
+          "label": "Enable Custom Size Option",
+          "default": true,
+          "info": "Display the 'Custom' size pill and bespoke tailoring measurements. Disable for products like Caps or Clogs."
+        },
         {
           "type": "checkbox",
           "id": "show_size_guide_btn",
