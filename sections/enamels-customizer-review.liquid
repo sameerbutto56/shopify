@@ -1,0 +1,299 @@
+{% comment %}
+  Enamels Modular Customizer - Section 7: Review & Direct Checkout
+  Theme Studio Block-Based Architecture
+{% endcomment %}
+
+{% render 'enamels-customizer-shared' %}
+
+<div
+  class="enamels-customizer-step-container"
+  id="enamels-customizer-step-review"
+  data-step-index="6"
+  style="display: none;"
+  {{ section.shopify_attributes }}
+>
+  <div class="customizer-card-header">
+    <div>
+      <span class="customizer-step-pill">{{ section.settings.step_badge | default: 'STEP 6 OF 6' }}</span>
+      <h2 class="customizer-step-title">{{ section.settings.title | default: 'Review Your Custom Scrub Specification' }}</h2>
+      <p class="customizer-step-subtitle">{{ section.settings.subtitle | default: 'Verify your tailored clinical measurements, fabric, color, and personalization before order placement.' }}</p>
+    </div>
+  </div>
+
+  <div class="customizer-step-body">
+    <!-- Live Review Card -->
+    <div class="customizer-review-card">
+      <h3 class="customizer-review-title">{{ section.settings.review_title | default: 'Order Summary & Tailored Specifications' }}</h3>
+      
+      <div class="customizer-review-grid">
+        <div class="customizer-review-row">
+          <span class="review-label">Selected Fabric:</span>
+          <span class="review-value" id="review-fabric-summary">Crown™ Clinical Fabric</span>
+        </div>
+        <div class="customizer-review-row">
+          <span class="review-label">Color & Contrast:</span>
+          <span class="review-value" id="review-color-summary">Royal Navy / No Contrast</span>
+        </div>
+        <div class="customizer-review-row">
+          <span class="review-label">Collar & Design:</span>
+          <span class="review-value" id="review-design-summary">Classic V-Neck</span>
+        </div>
+        <div class="customizer-review-row">
+          <span class="review-label">Trouser Cut & Size:</span>
+          <span class="review-value" id="review-size-summary">Jogger Cut - Medium (M)</span>
+        </div>
+        <div class="customizer-review-row" id="review-measurements-row" style="display: none;">
+          <span class="review-label">Tailored Measurements:</span>
+          <span class="review-value" id="review-measurements-summary">--</span>
+        </div>
+        <div class="customizer-review-row">
+          <span class="review-label">Personalization & Crest:</span>
+          <span class="review-value" id="review-personalization-summary">None</span>
+        </div>
+      </div>
+
+      <!-- Financial Breakdown -->
+      <div class="customizer-financial-breakdown">
+        <div class="financial-row">
+          <span>Base Custom Scrub Set:</span>
+          <span id="review-base-price">Rs 3,950</span>
+        </div>
+        <div class="financial-row">
+          <span>Fabric Technical Upgrade:</span>
+          <span id="review-fabric-price">Rs 0</span>
+        </div>
+        <div class="financial-row">
+          <span>Collar & Style Customization:</span>
+          <span id="review-design-price">Rs 0</span>
+        </div>
+        <div class="financial-row">
+          <span>Name & Credential Embroidery:</span>
+          <span id="review-embroidery-price">Rs 0</span>
+        </div>
+        <div class="financial-row">
+          <span>Hospital Crest Artwork:</span>
+          <span id="review-crest-price">Rs 0</span>
+        </div>
+        <div class="financial-row total-row">
+          <span>Total Custom Order Amount:</span>
+          <span id="review-total-price" style="color: #008779; font-size: 20px; font-weight: 800;">Rs 3,950</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Payment Notice Blocks -->
+    {% for block in section.blocks %}
+      {% if block.type == 'payment_notice' and block.settings.visible %}
+        <div class="customizer-advance-banner" style="margin-top: 24px;" {{ block.shopify_attributes }}>
+          <div class="advance-banner-icon">🚨</div>
+          <div class="advance-banner-content">
+            <h4 class="advance-banner-title">{{ block.settings.title | escape }}</h4>
+            <p class="advance-banner-text">{{ block.settings.text | escape }}</p>
+          </div>
+        </div>
+      {% endif %}
+    {% endfor %}
+
+    <!-- Checkout Action Area -->
+    <div class="customizer-checkout-action-wrap" style="margin-top: 28px; text-align: center;">
+      <button
+        type="button"
+        id="customizer-checkout-cta"
+        class="customizer-btn-checkout"
+        onclick="window.enamelsProceedToCheckout()"
+      >
+        <span class="cta-lock-icon">🔒</span>
+        <span id="customizer-checkout-cta-text">{{ section.settings.checkout_btn_label | default: 'PROCEED TO CHECKOUT NOW' }}</span>
+        <span class="cta-arrow-icon">→</span>
+      </button>
+      <p class="customizer-checkout-security-sub">
+        {{ section.settings.security_subtext | default: '🔒 Safe & Encrypted Checkout via Shopify. Direct Bank Transfer & Debit/Credit Cards accepted.' }}
+      </p>
+    </div>
+
+    <!-- FAQ & Policy Blocks -->
+    {% assign has_faqs = false %}
+    {% for block in section.blocks %}
+      {% if block.type == 'faq_item' and block.settings.visible %}
+        {% assign has_faqs = true %}
+      {% endif %}
+    {% endfor %}
+
+    {% if has_faqs %}
+      <div class="customizer-faq-section" style="margin-top: 36px;">
+        <h4 style="font-size: 16px; font-weight: 700; color: #0f172a; margin-bottom: 14px;">Bespoke Order Policies & Delivery</h4>
+        <div class="customizer-faq-list">
+          {% for block in section.blocks %}
+            {% if block.type == 'faq_item' and block.settings.visible %}
+              <div class="customizer-faq-card" {{ block.shopify_attributes }}>
+                <strong style="color: #0f172a; font-size: 14px;">{{ block.settings.question | escape }}</strong>
+                <p style="margin: 6px 0 0; font-size: 13px; color: #475569; line-height: 1.5;">{{ block.settings.answer | escape }}</p>
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Bottom Navigation Buttons -->
+  <div class="customizer-step-footer">
+    <button type="button" class="customizer-btn-secondary" onclick="window.enamelsGoStep(5)">
+      ← Back: Personalization
+    </button>
+    <button type="button" class="customizer-btn-primary" onclick="window.enamelsProceedToCheckout()">
+      Proceed to Checkout (Rs <span id="customizer-footer-total-price">3,950</span>) →
+    </button>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "7. Review & Checkout",
+  "tag": "section",
+  "class": "enamels-customizer-section-review",
+  "settings": [
+    {
+      "type": "text",
+      "id": "step_badge",
+      "label": "Step Badge",
+      "default": "STEP 6 OF 6"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Section Title",
+      "default": "Review Your Custom Scrub Specification"
+    },
+    {
+      "type": "textarea",
+      "id": "subtitle",
+      "label": "Section Subtitle",
+      "default": "Verify your tailored clinical measurements, fabric, color, and personalization before order placement."
+    },
+    {
+      "type": "text",
+      "id": "review_title",
+      "label": "Summary Card Title",
+      "default": "Order Summary & Tailored Specifications"
+    },
+    {
+      "type": "text",
+      "id": "checkout_btn_label",
+      "label": "Checkout Button Text",
+      "default": "PROCEED TO CHECKOUT NOW"
+    },
+    {
+      "type": "text",
+      "id": "security_subtext",
+      "label": "Security Subtext",
+      "default": "🔒 Safe & Encrypted Checkout via Shopify. Direct Bank Transfer & Debit/Credit Cards accepted."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "payment_notice",
+      "name": "100% Advance Notice",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Banner Title",
+          "default": "100% Advance Payment Required for Customized Scrubs"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Banner Description",
+          "default": "Because this scrub set is custom-tailored with your personal size, initials, and embroidery specifications, it cannot be resold. Cash on Delivery (COD) is strictly unavailable for bespoke customizer orders."
+        },
+        {
+          "type": "checkbox",
+          "id": "visible",
+          "label": "Show Notice Banner",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "faq_item",
+      "name": "Policy / FAQ Item",
+      "settings": [
+        {
+          "type": "text",
+          "id": "question",
+          "label": "Question / Policy Heading",
+          "default": "How long does manufacturing & delivery take?"
+        },
+        {
+          "type": "textarea",
+          "id": "answer",
+          "label": "Answer / Policy Text",
+          "default": "Custom bespoke scrub sets require 7 to 10 working days for laser-cut precision tailoring, high-density embroidery, and strict quality control before express dispatch."
+        },
+        {
+          "type": "checkbox",
+          "id": "visible",
+          "label": "Show FAQ",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "instruction_note",
+      "name": "General Instruction",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Instruction Heading",
+          "default": "Bespoke Fitting Guarantee"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Instruction Text",
+          "default": "If your custom scrub set does not fit within 0.5 inches of your entered measurements, Enamels provides free alterations within 7 days of delivery."
+        },
+        {
+          "type": "checkbox",
+          "id": "visible",
+          "label": "Show Instruction",
+          "default": true
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "7. Review & Checkout",
+      "blocks": [
+        {
+          "type": "payment_notice",
+          "settings": {
+            "title": "100% Advance Payment Required for Customized Scrubs",
+            "text": "Because this scrub set is custom-tailored with your personal size, initials, and embroidery specifications, it cannot be resold. Cash on Delivery (COD) is strictly unavailable for bespoke customizer orders.",
+            "visible": true
+          }
+        },
+        {
+          "type": "faq_item",
+          "settings": {
+            "question": "How long does custom scrub tailoring take?",
+            "answer": "Bespoke custom scrub sets require 7 to 10 working days for tailoring, embroidery, and dual-layer inspection before nationwide or international dispatch.",
+            "visible": true
+          }
+        },
+        {
+          "type": "faq_item",
+          "settings": {
+            "question": "Can I return or exchange a custom tailored scrub?",
+            "answer": "Because custom scrubs are crafted with personalized embroidery and custom measurements, they cannot be exchanged for other colors. However, our Bespoke Fitting Guarantee covers free size alteration.",
+            "visible": true
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

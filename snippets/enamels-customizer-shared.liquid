@@ -1,0 +1,1256 @@
+{% comment %}
+  Enamels Customizer Shared Architecture Engine
+  Provides unified CSS and JavaScript controller for modular Customizer Sections.
+{% endcomment %}
+
+<style>
+  /* =========================================================================
+     CUSTOMIZER ENGINE MASTER STYLESHEET
+     ========================================================================= */
+  .enamels-customizer-engine {
+    width: 100%;
+    max-width: 1140px;
+    margin: 0 auto;
+    background: #ffffff;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  .enamels-customizer-step-section {
+    display: none;
+    animation: fadeInPane 0.25s ease forwards;
+    padding: 28px 32px 40px;
+  }
+  .enamels-customizer-step-section.active {
+    display: block;
+  }
+  @media (max-width: 640px) {
+    .enamels-customizer-step-section {
+      padding: 18px 14px 28px;
+    }
+  }
+
+  @keyframes fadeInPane {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 1. Continuous Red Payment Alert Marquee */
+  .enamels-payment-alert-marquee {
+    background: #b91c1c;
+    color: #ffffff;
+    padding: 9px 0;
+    overflow: hidden;
+    white-space: nowrap;
+    border-bottom: 2px solid #991b1b;
+  }
+  .marquee-track {
+    display: inline-block;
+    animation: marqueeScroll 22s linear infinite;
+  }
+  .marquee-item {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-right: 50px;
+    display: inline-block;
+  }
+  @keyframes marqueeScroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* Stepper Navigation */
+  .enamels-stepper-bar-wrap {
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 12px 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .enamels-stepper-bar-wrap::-webkit-scrollbar { display: none; }
+  .enamels-stepper-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-width: 720px;
+    gap: 6px;
+  }
+  .enamels-step-btn {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 6px 12px;
+    border-radius: 999px;
+    transition: all 0.2s ease;
+  }
+  .enamels-step-btn:hover { background: #edf2f7; }
+  .enamels-step-btn.active { background: #e6fffa; }
+  .step-circle {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #cbd5e1;
+    color: #475569;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .enamels-step-btn.active .step-circle,
+  .enamels-step-btn.completed .step-circle {
+    background: #008779;
+    color: #ffffff;
+  }
+  .step-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+  }
+  .enamels-step-btn.active .step-name {
+    color: #008779;
+    font-weight: 700;
+  }
+
+  /* Mobile Step Pill */
+  .enamels-mobile-step-pill-indicator {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: #f1f5f9;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 12.5px;
+  }
+  @media (max-width: 640px) {
+    .enamels-mobile-step-pill-indicator { display: flex; }
+  }
+
+  /* Headings */
+  .enamels-pane-head {
+    margin-bottom: 24px;
+    text-align: left;
+  }
+  .pane-eyebrow {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #008779;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .pane-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: #102a43;
+    margin: 0 0 6px 0;
+  }
+  .pane-subtitle {
+    font-size: 13.5px;
+    color: #64748b;
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  /* Callout Block */
+  .customizer-callout-block {
+    margin: 14px 0 18px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .customizer-callout-block.callout--info {
+    background: #f0fdfa;
+    border: 1.5px solid #99f6e4;
+  }
+  .customizer-callout-block.callout--warning {
+    background: #fffbeb;
+    border: 1.5px solid #fde68a;
+  }
+  .customizer-callout-block.callout--important {
+    background: #fff1f2;
+    border: 1.5px solid #fecdd3;
+  }
+  .customizer-callout-block.callout--plain {
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+  }
+
+  /* Step 1: Fabric Grid */
+  .enamels-fabric-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .enamels-fabric-card {
+    background: #ffffff;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .enamels-fabric-card:hover {
+    border-color: #008779;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 135, 121, 0.08);
+  }
+  .enamels-fabric-card.active {
+    border-color: #008779;
+    background: #f0fdfa;
+    box-shadow: 0 0 0 2px #008779;
+  }
+  .fabric-card-media {
+    position: relative;
+    width: 100%;
+    height: 180px;
+    background: #f1f5f9;
+    overflow: hidden;
+  }
+  .fabric-card-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.3s ease;
+  }
+  .enamels-fabric-card:hover .fabric-card-media img {
+    transform: scale(1.03);
+  }
+  .fabric-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: #102a43;
+    color: #ffffff;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .fabric-badge.badge-pro { background: #0284c7; }
+  .fabric-badge.badge-vip { background: #8b5cf6; }
+
+  .fabric-card-body {
+    padding: 14px 16px 18px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  .fabric-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .fabric-title {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: #102a43;
+    margin: 0;
+  }
+  .fabric-price {
+    font-size: 13px;
+    font-weight: 700;
+    color: #008779;
+  }
+  .fabric-desc {
+    font-size: 12px;
+    color: #64748b;
+    line-height: 1.45;
+    margin: 0 0 10px 0;
+  }
+  .tech-tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: auto;
+  }
+  .tech-tag {
+    font-size: 10px;
+    font-weight: 600;
+    color: #0f766e;
+    background: #ccfbf1;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  /* Step 2: Color Swatches */
+  .color-selection-section {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 24px;
+  }
+  .color-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sub-heading-title {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: #102a43;
+    margin: 0;
+  }
+  .selected-shade-pill {
+    font-size: 12px;
+    color: #475569;
+    background: #f1f5f9;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .selected-shade-pill strong { color: #102a43; }
+
+  .enamels-swatch-circles-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .cust-swatch-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background-color: var(--swatch-bg, #008779);
+    border: 2.5px solid #ffffff;
+    outline: 2px solid #cbd5e1;
+    cursor: pointer;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+    padding: 0;
+  }
+  .cust-swatch-circle:hover {
+    outline-color: #008779;
+    transform: scale(1.1);
+  }
+  .cust-swatch-circle.active {
+    outline-color: #008779;
+    outline-width: 3px;
+    box-shadow: 0 4px 12px rgba(0, 135, 121, 0.35);
+  }
+  .swatch-check {
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 800;
+    opacity: 0;
+    transform: scale(0.6);
+    transition: all 0.15s ease;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+  }
+  .cust-swatch-circle.active .swatch-check {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  /* Contrast Options Grid */
+  .contrast-options-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+  }
+  .contrast-card {
+    background: #ffffff;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-align: left;
+  }
+  .contrast-card:hover { border-color: #008779; }
+  .contrast-card.active {
+    border-color: #008779;
+    background: #f0fdfa;
+    box-shadow: 0 0 0 1.5px #008779;
+  }
+
+  /* Step 3: Design Grid */
+  .design-collection-selector-wrap {
+    margin-bottom: 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .collection-pills-row {
+    display: flex;
+    gap: 8px;
+    min-width: 600px;
+  }
+  .design-cat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 999px;
+    padding: 4px 14px 4px 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #334155;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .design-cat-pill:hover { border-color: #008779; color: #008779; }
+  .design-cat-pill.active {
+    background: #102a43;
+    color: #ffffff;
+    border-color: #102a43;
+  }
+
+  .enamels-designs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+  }
+  .enamels-design-card {
+    background: #ffffff;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+  }
+  .enamels-design-card:hover {
+    border-color: #008779;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(0, 135, 121, 0.08);
+  }
+  .enamels-design-card.active {
+    border-color: #008779;
+    box-shadow: 0 0 0 2px #008779;
+  }
+  .design-card-media {
+    position: relative;
+    width: 100%;
+    height: 220px;
+    background: #f8fafc;
+    overflow: hidden;
+  }
+  .design-card-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .design-card-body {
+    padding: 12px 14px 16px;
+  }
+  .design-title {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #102a43;
+    margin: 0 0 4px 0;
+  }
+  .design-price {
+    font-size: 13px;
+    font-weight: 800;
+    color: #008779;
+  }
+
+  /* Step 4: Size & Fit */
+  .enamels-trouser-styles-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .trouser-style-card {
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 14px 12px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-align: center;
+    position: relative;
+  }
+  .trouser-style-card:hover { border-color: #008779; }
+  .trouser-style-card.active {
+    border-color: #008779;
+    background: #f0fdfa;
+    box-shadow: 0 0 0 1.5px #008779;
+  }
+  .ts-badge {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    font-size: 9px;
+    font-weight: 800;
+    color: #008779;
+    background: #ccfbf1;
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+
+  .size-chips-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .size-chip-btn {
+    padding: 10px 18px;
+    border: 1.5px solid #cbd5e1;
+    background: #ffffff;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .size-chip-btn:hover { border-color: #008779; color: #008779; }
+  .size-chip-btn.active {
+    background: #008779;
+    color: #ffffff;
+    border-color: #008779;
+  }
+  .size-chip-btn.size-chip-custom {
+    border-color: #0284c7;
+    color: #0284c7;
+    background: #f0f9ff;
+  }
+  .size-chip-btn.size-chip-custom.active {
+    background: #0284c7;
+    color: #ffffff;
+    border-color: #0284c7;
+  }
+
+  .custom-measurements-panel {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .measurements-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .measurements-title {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: #102a43;
+    margin: 0;
+  }
+  .measurements-desc {
+    font-size: 12px;
+    color: #64748b;
+    margin: 2px 0 0 0;
+  }
+  .unit-toggle-group {
+    display: inline-flex;
+    background: #e2e8f0;
+    border-radius: 6px;
+    padding: 2px;
+  }
+  .unit-btn {
+    border: none;
+    background: transparent;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #475569;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .unit-btn.active {
+    background: #ffffff;
+    color: #102a43;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  }
+
+  .measurements-inputs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 14px;
+  }
+  .measurement-field-card {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .m-field-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 700;
+    color: #475569;
+    margin-bottom: 4px;
+  }
+  .m-field-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .m-input {
+    width: 100%;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #102a43;
+  }
+  .m-unit-lbl {
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
+  }
+  .m-hint {
+    font-size: 10px;
+    color: #94a3b8;
+    margin-top: 3px;
+    display: block;
+  }
+
+  /* Step 5: Personalization */
+  .enamels-personalization-box {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 22px;
+  }
+  .placement-options-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .placement-pill {
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 10px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 12px;
+  }
+  .placement-pill.active {
+    border-color: #008779;
+    background: #f0fdfa;
+  }
+  .placement-pill input { display: none; }
+  .placement-text { font-weight: 700; color: #102a43; }
+  .placement-price { font-size: 11px; color: #008779; font-weight: 600; }
+
+  .logo-options-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .logo-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #334155;
+    cursor: pointer;
+  }
+  .logo-chip.active {
+    background: #f0fdfa;
+    border-color: #008779;
+    color: #008779;
+  }
+  .logo-chip input { display: none; }
+
+  /* Step 6: Review Card */
+  .review-summary-card {
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+  .review-items-list {
+    margin-bottom: 20px;
+  }
+  .review-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px dashed #e2e8f0;
+    font-size: 13px;
+  }
+  .review-row-left { display: flex; align-items: center; gap: 8px; }
+  .review-lbl { color: #64748b; font-weight: 600; }
+  .review-row-right { display: flex; align-items: center; gap: 12px; }
+  .review-fee { font-weight: 700; color: #008779; }
+  .btn-edit-step {
+    background: none;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #475569;
+    cursor: pointer;
+  }
+  .btn-edit-step:hover { background: #e2e8f0; }
+
+  .review-price-breakdown {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .price-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #475569;
+    margin-bottom: 6px;
+  }
+  .price-row.total-row {
+    border-top: 1.5px solid #cbd5e1;
+    padding-top: 8px;
+    margin-top: 8px;
+    font-size: 16px;
+    font-weight: 800;
+    color: #102a43;
+  }
+
+  /* Nav Actions */
+  .wizard-nav-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 28px;
+    gap: 12px;
+  }
+  .btn-step-prev {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1.5px solid #cbd5e1;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn-step-prev:hover { background: #e2e8f0; color: #0f172a; }
+  .btn-select-next {
+    background: #008779;
+    color: #ffffff;
+    border: none;
+    padding: 14px 32px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 12px rgba(0, 135, 121, 0.2);
+  }
+  .btn-select-next:hover {
+    background: #007064;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(0, 135, 121, 0.3);
+  }
+
+  .btn-proceed-checkout {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    background: #102a43;
+    color: #ffffff;
+    border: none;
+    padding: 16px 24px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 16px rgba(16, 42, 67, 0.2);
+  }
+  .btn-proceed-checkout:hover {
+    background: #008779;
+    box-shadow: 0 6px 20px rgba(0, 135, 121, 0.3);
+    transform: translateY(-1px);
+  }
+</style>
+
+<script>
+  (function initEnamelsCustomizerSharedEngine() {
+    if (window.__ENAMELS_CUSTOMIZER_ENGINE_LOADED__) return;
+    window.__ENAMELS_CUSTOMIZER_ENGINE_LOADED__ = true;
+
+    // Global Customizer State
+    window.enamelsCustomizerState = {
+      step: 1,
+      gender: 'male',
+      femaleFit: 'regular',
+      fabric: { id: 'crown', name: 'Crown™ Technical Clinical Fabric', fee: 0 },
+      color: { name: 'Crown Ceil Blue', hex: '#6ba4b8' },
+      contrast: { name: 'None', fee: 0 },
+      design: { id: 'crown-classic', title: 'Crown Classic V-Neck 1-Pocket Top', price: 6400 },
+      trouser: { key: 'jogger', title: 'Jogger Cut (Ribbed Ankle Cuffs)' },
+      size: 'M',
+      isCustom: false,
+      unit: 'in',
+      measurements: {
+        topLength: 29,
+        chest: 40,
+        shoulder: 18.5,
+        sleeve: 8.5,
+        pantWaist: 33,
+        pantHip: 42,
+        pantInseam: 30.5,
+        thigh: 24.5
+      },
+      personalization: {
+        placement: 'none',
+        fee: 0,
+        nameLine1: '',
+        nameLine2: '',
+        threadColor: 'White',
+        font: 'Modern Sans',
+        logoType: 'none',
+        logoFee: 0,
+        logoTitle: 'None',
+        logoFile: null
+      }
+    };
+
+    var state = window.enamelsCustomizerState;
+
+    // 1. Step Navigation
+    window.enamelsGoStep = function(stepIdx) {
+      stepIdx = parseInt(stepIdx, 10);
+      if (isNaN(stepIdx) || stepIdx < 1) stepIdx = 1;
+      if (stepIdx > 6) stepIdx = 6;
+      state.step = stepIdx;
+
+      // Update progress bar
+      var stepBtns = document.querySelectorAll('.enamels-step-btn');
+      stepBtns.forEach(function(btn) {
+        var s = parseInt(btn.getAttribute('data-step'), 10);
+        btn.classList.remove('active', 'completed');
+        if (s === stepIdx) btn.classList.add('active');
+        else if (s < stepIdx) btn.classList.add('completed');
+      });
+
+      // Update mobile pill
+      var mobNum = document.getElementById('enamels-mob-curr-num');
+      var mobTitle = document.getElementById('enamels-mob-curr-title');
+      var stepNames = ['', 'Fabric', 'Color & Contrast', 'Design', 'Size & Fit', 'Personalization', 'Review & Checkout'];
+      if (mobNum) mobNum.textContent = stepIdx;
+      if (mobTitle && stepNames[stepIdx]) mobTitle.textContent = stepNames[stepIdx];
+
+      // Switch active pane sections
+      var panes = document.querySelectorAll('.enamels-wizard-pane, .enamels-customizer-step-section');
+      panes.forEach(function(p) {
+        var pIdx = parseInt(p.getAttribute('data-step-index') || p.id.replace('wizard-pane-', ''), 10);
+        if (pIdx === stepIdx) {
+          p.classList.add('active');
+          p.style.display = 'block';
+        } else {
+          p.classList.remove('active');
+          p.style.display = 'none';
+        }
+      });
+
+      // Update Review UI when entering step 6
+      if (stepIdx === 6) {
+        window.enamelsUpdateReviewCard();
+      }
+
+      // Smooth scroll to top of customizer
+      var app = document.getElementById('enamels-customizer-app') || document.querySelector('.enamels-customizer-engine');
+      if (app && typeof app.scrollIntoView === 'function') {
+        try { app.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch(e) {}
+      }
+    };
+
+    // 2. Fabric Selection
+    window.enamelsSelectFabricAndNext = function(fabricSlug, fabricName, fee, el) {
+      state.fabric.id = (fabricSlug || 'crown').toLowerCase();
+      state.fabric.name = fabricName || 'Clinical Fabric';
+      state.fabric.fee = parseInt(fee, 10) || 0;
+
+      var cards = document.querySelectorAll('.enamels-fabric-card');
+      cards.forEach(function(c) { c.classList.remove('active'); });
+      if (el) el.classList.add('active');
+
+      // Update dynamic colors for this fabric
+      window.enamelsRenderFabricColors(state.fabric.id);
+
+      // Advance to Step 2
+      window.enamelsGoStep(2);
+    };
+
+    // 3. Fabric-Specific Colors Filter
+    window.enamelsRenderFabricColors = function(fabricSlug) {
+      fabricSlug = (fabricSlug || 'crown').toLowerCase();
+      var track = document.getElementById('cust-swatch-circles-track');
+      var badge = document.getElementById('active-fabric-color-context');
+      var label = document.getElementById('active-main-color-label');
+
+      if (badge) {
+        var fLabel = state.fabric.name.split(' ')[0] || 'Fabric';
+        badge.textContent = fLabel + ' Colors Only';
+      }
+
+      // Read configured colors for this fabric
+      var colors = [];
+      try {
+        var dataEl = document.getElementById('customizer-fabric-colors-data');
+        if (dataEl && dataEl.textContent.trim()) {
+          var map = JSON.parse(dataEl.textContent);
+          if (map && map[fabricSlug] && map[fabricSlug].length > 0) {
+            colors = map[fabricSlug];
+          }
+        }
+      } catch(e) {}
+
+      // Fallback colors if none in JSON
+      if (colors.length === 0) {
+        var fallbackMap = {
+          'crown': [
+            { name: 'Crown Ceil Blue', hex: '#6ba4b8' },
+            { name: 'Crown Royal Navy', hex: '#0f172a' },
+            { name: 'Crown Hunter Green', hex: '#14532d' },
+            { name: 'Crown Burgundy', hex: '#581c87' },
+            { name: 'Crown Deep Charcoal', hex: '#27272a' },
+            { name: 'Crown Caribbean Blue', hex: '#0284c7' }
+          ],
+          'sprinter': [
+            { name: 'Sprinter Slate Blue', hex: '#475569' },
+            { name: 'Sprinter Obsidian Black', hex: '#18181b' },
+            { name: 'Sprinter Olive Moss', hex: '#3f4e3b' },
+            { name: 'Sprinter Wine', hex: '#4c0519' },
+            { name: 'Sprinter Steel Grey', hex: '#64748b' },
+            { name: 'Sprinter Atlantic Teal', hex: '#0f766e' }
+          ],
+          'tender': [
+            { name: 'Tender Lilac', hex: '#a855f7' },
+            { name: 'Tender Powder Blue', hex: '#93c5fd' },
+            { name: 'Tender Sage Green', hex: '#84cc16' },
+            { name: 'Tender Blush Pink', hex: '#f472b6' },
+            { name: 'Tender Soft Navy', hex: '#1e3a8a' },
+            { name: 'Tender Mauve', hex: '#a21caf' }
+          ],
+          'velora': [
+            { name: 'Velora Ceil Blue', hex: '#6ba4b8' },
+            { name: 'Velora Royal Navy', hex: '#0f172a' },
+            { name: 'Velora Obsidian Black', hex: '#18181b' },
+            { name: 'Velora Olive Green', hex: '#3f4e3b' },
+            { name: 'Velora Hunter Green', hex: '#14532d' },
+            { name: 'Velora Burgundy', hex: '#581c87' }
+          ]
+        };
+        colors = fallbackMap[fabricSlug] || fallbackMap['crown'];
+      }
+
+      // Check if current color belongs to new fabric
+      var currentMatches = colors.some(function(c) { return c.name === state.color.name; });
+      if (!currentMatches && colors.length > 0) {
+        state.color.name = colors[0].name;
+        state.color.hex = colors[0].hex;
+      }
+
+      if (track) {
+        track.innerHTML = '';
+        colors.forEach(function(c) {
+          var isMatch = (c.name === state.color.name);
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cust-swatch-circle' + (isMatch ? ' active' : '');
+          btn.setAttribute('data-color-name', c.name);
+          btn.setAttribute('data-color-hex', c.hex);
+          btn.style.setProperty('--swatch-bg', c.hex);
+          btn.title = c.name;
+          btn.innerHTML = '<span class="swatch-check">✓</span>';
+
+          btn.addEventListener('click', function() {
+            var all = track.querySelectorAll('.cust-swatch-circle');
+            all.forEach(function(s) { s.classList.remove('active'); });
+            btn.classList.add('active');
+            state.color.name = c.name;
+            state.color.hex = c.hex;
+            if (label) label.textContent = c.name;
+          });
+
+          track.appendChild(btn);
+        });
+
+        if (label && state.color.name) label.textContent = state.color.name;
+      }
+    };
+
+    // 4. Contrast Selection
+    window.enamelsSetContrast = function(cName, fee, el) {
+      state.contrast.name = cName;
+      state.contrast.fee = parseInt(fee, 10) || 0;
+      var cards = document.querySelectorAll('.contrast-card');
+      cards.forEach(function(c) { c.classList.remove('active'); });
+      if (el) el.classList.add('active');
+    };
+
+    // 5. Trouser Cut Selection
+    window.enamelsSetTrouserStyle = function(cutKey) {
+      state.trouser.key = cutKey;
+      var cards = document.querySelectorAll('.trouser-style-card');
+      cards.forEach(function(c) {
+        if (c.getAttribute('data-cut-key') === cutKey || c.id === 'tstyle-' + cutKey) {
+          c.classList.add('active');
+          var titleEl = c.querySelector('strong');
+          if (titleEl) state.trouser.title = titleEl.textContent.trim();
+        } else {
+          c.classList.remove('active');
+        }
+      });
+    };
+
+    // 6. Size Selection
+    window.enamelsSelectStandardSize = function(sizeKey) {
+      state.size = sizeKey;
+      state.isCustom = false;
+      var btns = document.querySelectorAll('.size-chip-btn');
+      btns.forEach(function(b) {
+        if (b.getAttribute('data-size') === sizeKey) b.classList.add('active');
+        else b.classList.remove('active');
+      });
+
+      var alertBox = document.getElementById('auto-custom-pill-alert');
+      if (alertBox) alertBox.style.display = 'none';
+
+      // Auto-fill chart for standard size
+      window.enamelsApplyStandardSizeChart(sizeKey);
+    };
+
+    window.enamelsSelectCustomDirectly = function() {
+      state.size = 'Custom Fit';
+      state.isCustom = true;
+      var btns = document.querySelectorAll('.size-chip-btn');
+      btns.forEach(function(b) {
+        if (b.getAttribute('data-size') === 'Custom') b.classList.add('active');
+        else b.classList.remove('active');
+      });
+
+      var alertBox = document.getElementById('auto-custom-pill-alert');
+      if (alertBox) {
+        alertBox.style.display = 'block';
+        alertBox.textContent = 'Custom Fit Active: Measurements will be customized exclusively for you.';
+      }
+    };
+
+    window.enamelsApplyStandardSizeChart = function(sizeKey) {
+      var charts = {
+        'S':   { topLength: 28, chest: 38, shoulder: 17.5, sleeve: 8.0, pantWaist: 30, pantHip: 39, pantInseam: 30.0, thigh: 23.0 },
+        'M':   { topLength: 29, chest: 40, shoulder: 18.5, sleeve: 8.5, pantWaist: 33, pantHip: 42, pantInseam: 30.5, thigh: 24.5 },
+        'L':   { topLength: 30, chest: 43, shoulder: 19.5, sleeve: 9.0, pantWaist: 36, pantHip: 45, pantInseam: 31.0, thigh: 26.0 },
+        'XL':  { topLength: 31, chest: 46, shoulder: 20.5, sleeve: 9.5, pantWaist: 40, pantHip: 48, pantInseam: 31.5, thigh: 27.5 },
+        '2XL': { topLength: 32, chest: 49, shoulder: 21.5, sleeve: 10.0, pantWaist: 44, pantHip: 51, pantInseam: 32.0, thigh: 29.0 }
+      };
+
+      var chart = charts[sizeKey] || charts['M'];
+      for (var k in chart) {
+        state.measurements[k] = chart[k];
+        var input = document.getElementById('m-val-' + k);
+        if (input) input.value = chart[k];
+      }
+
+      var chartHeading = document.getElementById('m-chart-heading');
+      if (chartHeading) chartHeading.textContent = sizeKey + ' Standard Measurements';
+    };
+
+    window.enamelsSetUnit = function(unit) {
+      state.unit = unit;
+      var unitBtns = document.querySelectorAll('.unit-btn');
+      unitBtns.forEach(function(b) {
+        if (b.getAttribute('data-unit') === unit) b.classList.add('active');
+        else b.classList.remove('active');
+      });
+
+      var unitLabels = document.querySelectorAll('.m-unit-lbl');
+      unitLabels.forEach(function(lbl) { lbl.textContent = unit; });
+    };
+
+    // 7. Personalization & Logo
+    window.enamelsSetPlacement = function(placementKey, fee, el) {
+      state.personalization.placement = placementKey;
+      state.personalization.fee = parseInt(fee, 10) || 0;
+      var pills = document.querySelectorAll('.placement-pill');
+      pills.forEach(function(p) { p.classList.remove('active'); });
+      if (el) el.classList.add('active');
+
+      var fieldsWrap = document.getElementById('wiz-emb-fields-wrapper');
+      if (fieldsWrap) {
+        fieldsWrap.style.display = (placementKey === 'none') ? 'none' : 'block';
+      }
+    };
+
+    window.enamelsSetLogo = function(logoType, fee, el) {
+      state.personalization.logoType = logoType;
+      state.personalization.logoFee = parseInt(fee, 10) || 0;
+      var chips = document.querySelectorAll('.logo-chip');
+      chips.forEach(function(c) { c.classList.remove('active'); });
+      if (el) {
+        el.classList.add('active');
+        state.personalization.logoTitle = el.textContent.trim();
+      }
+
+      var uploadBox = document.getElementById('wiz-logo-upload-box');
+      if (uploadBox) {
+        uploadBox.style.display = (logoType === 'custom_upload') ? 'block' : 'none';
+      }
+    };
+
+    // 8. Update Review Card UI
+    window.enamelsUpdateReviewCard = function() {
+      var revFabric = document.getElementById('rev-fabric-name');
+      var revFabricFee = document.getElementById('rev-fabric-fee');
+      var revColor = document.getElementById('rev-color-name');
+      var revColorDot = document.getElementById('rev-color-dot');
+      var revContrast = document.getElementById('rev-contrast-badge');
+      var revSize = document.getElementById('rev-size-name');
+      var revTrouser = document.getElementById('rev-trouser-name');
+      var revEmb = document.getElementById('rev-emb-name');
+      var revEmbFee = document.getElementById('rev-emb-fee');
+
+      var pBase = document.getElementById('rev-pbreak-base');
+      var pFabric = document.getElementById('rev-pbreak-fabric');
+      var pEmb = document.getElementById('rev-pbreak-emb');
+      var pTotal = document.getElementById('rev-pbreak-subtotal');
+
+      if (revFabric) revFabric.textContent = state.fabric.name;
+      if (revFabricFee) revFabricFee.textContent = '+PKR ' + state.fabric.fee;
+      if (revColor) revColor.textContent = state.color.name;
+      if (revColorDot) revColorDot.style.background = state.color.hex;
+      if (revContrast) revContrast.textContent = '(Contrast: ' + state.contrast.name + ')';
+      if (revSize) revSize.textContent = state.size + (state.isCustom ? ' (Custom Measurements)' : ' (Standard Fit)');
+      if (revTrouser) revTrouser.textContent = state.trouser.title;
+
+      var totalEmbFee = state.personalization.fee + state.personalization.logoFee;
+      if (revEmb) {
+        revEmb.textContent = (state.personalization.placement === 'none' && state.personalization.logoType === 'none')
+          ? 'None'
+          : (state.personalization.nameLine1 || 'Personalized') + ' (' + (state.personalization.logoTitle || 'No Crest') + ')';
+      }
+      if (revEmbFee) revEmbFee.textContent = '+PKR ' + totalEmbFee;
+
+      var basePrice = state.design.price || 6400;
+      var subtotal = basePrice + state.fabric.fee + state.contrast.fee + totalEmbFee;
+
+      if (pBase) pBase.textContent = 'PKR ' + basePrice.toLocaleString();
+      if (pFabric) pFabric.textContent = '+PKR ' + (state.fabric.fee + state.contrast.fee).toLocaleString();
+      if (pEmb) pEmb.textContent = '+PKR ' + totalEmbFee.toLocaleString();
+      if (pTotal) pTotal.textContent = 'PKR ' + subtotal.toLocaleString();
+    };
+
+    // 9. Proceed to Shopify Checkout
+    window.enamelsProceedToCheckout = function() {
+      var btn = document.getElementById('btn-cust-checkout');
+      if (btn) btn.disabled = true;
+
+      var properties = {
+        'Order Type': 'Bespoke Customizer Order',
+        'Fabric': state.fabric.name,
+        'Main Color': state.color.name,
+        'Contrast Accent': state.contrast.name,
+        'Trouser Cut': state.trouser.title,
+        'Size Option': state.size,
+        'Measurements': JSON.stringify(state.measurements),
+        'Unit': state.unit,
+        'Personalization Placement': state.personalization.placement,
+        'Doctor Name': state.personalization.nameLine1,
+        'Doctor Title': state.personalization.nameLine2,
+        'Thread Color': state.personalization.threadColor,
+        'Font Style': state.personalization.font,
+        'Hospital Crest / Logo': state.personalization.logoTitle
+      };
+
+      fetch('/cart/add.js', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          items: [{
+            id: 42168923914429, // Fallback active bespoke variant
+            quantity: 1,
+            properties: properties
+          }]
+        })
+      })
+      .then(function(res) { return res.json(); })
+      .then(function() {
+        window.location.href = '/checkout';
+      })
+      .catch(function() {
+        window.location.href = '/cart';
+      });
+    };
+
+    // 10. Theme Studio Live Selection Event Listeners
+    document.addEventListener('shopify:section:select', function(e) {
+      var secId = e.detail.sectionId || '';
+      if (secId.indexOf('fabric') !== -1) window.enamelsGoStep(1);
+      else if (secId.indexOf('color') !== -1) window.enamelsGoStep(2);
+      else if (secId.indexOf('design') !== -1) window.enamelsGoStep(3);
+      else if (secId.indexOf('size') !== -1) window.enamelsGoStep(4);
+      else if (secId.indexOf('personalization') !== -1) window.enamelsGoStep(5);
+      else if (secId.indexOf('review') !== -1) window.enamelsGoStep(6);
+    });
+
+    document.addEventListener('shopify:block:select', function(e) {
+      var blockEl = document.querySelector('[data-block-id="' + e.detail.blockId + '"]') || e.target;
+      if (blockEl) {
+        var pane = blockEl.closest('.enamels-customizer-step-container') || blockEl.closest('.enamels-customizer-step-section');
+        if (pane) {
+          var stepIdx = parseInt(pane.getAttribute('data-step-index'), 10);
+          if (stepIdx) window.enamelsGoStep(stepIdx);
+        }
+      }
+    });
+
+    // Auto initialize first load
+    document.addEventListener('DOMContentLoaded', function() {
+      window.enamelsGoStep(1);
+      window.enamelsRenderFabricColors('crown');
+    });
+  })();
+</script>

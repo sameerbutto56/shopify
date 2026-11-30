@@ -1,0 +1,471 @@
+{% comment %}
+  Enamels Modular Customizer - Section 6: Personalization & Embroidery
+  Theme Studio Block-Based Architecture
+{% endcomment %}
+
+{% render 'enamels-customizer-shared' %}
+
+<div
+  class="enamels-customizer-step-container"
+  id="enamels-customizer-step-personalization"
+  data-step-index="5"
+  style="display: none;"
+  {{ section.shopify_attributes }}
+>
+  <div class="customizer-card-header">
+    <div>
+      <span class="customizer-step-pill">{{ section.settings.step_badge | default: 'STEP 5 OF 6' }}</span>
+      <h2 class="customizer-step-title">{{ section.settings.title | default: 'Personalization & Institutional Embroidery' }}</h2>
+      <p class="customizer-step-subtitle">{{ section.settings.subtitle | default: 'Add clinical credentials, doctor name engraving, and authorized hospital crests.' }}</p>
+    </div>
+  </div>
+
+  <div class="customizer-step-body">
+    <!-- A. Embroidery Placement Pills -->
+    <div class="customizer-field-group">
+      <label class="customizer-field-label">
+        {{ section.settings.placement_heading | default: 'A. Embroidery Placement:' }}
+      </label>
+      <div class="customizer-pill-row">
+        {% assign has_placements = false %}
+        {% for block in section.blocks %}
+          {% if block.type == 'embroidery_option' and block.settings.visible %}
+            {% assign has_placements = true %}
+            <button
+              type="button"
+              class="customizer-pill-btn {% if forloop.first %}is-active{% endif %}"
+              data-embroidery-placement="{{ block.settings.placement_key | escape }}"
+              onclick="window.enamelsSelectPlacement(this, '{{ block.settings.placement_key | escape }}', {{ block.settings.price | default: 0 }})"
+              {{ block.shopify_attributes }}
+            >
+              {{ block.settings.title | escape }}
+              {% if block.settings.price > 0 %}
+                <span class="pill-badge">+Rs {{ block.settings.price }}</span>
+              {% endif %}
+            </button>
+          {% endif %}
+        {% endfor %}
+
+        {% unless has_placements %}
+          <button type="button" class="customizer-pill-btn is-active" data-embroidery-placement="none" onclick="window.enamelsSelectPlacement(this, 'none', 0)">None</button>
+          <button type="button" class="customizer-pill-btn" data-embroidery-placement="left_chest" onclick="window.enamelsSelectPlacement(this, 'left_chest', 250)">Left Chest (+Rs 250)</button>
+          <button type="button" class="customizer-pill-btn" data-embroidery-placement="right_chest" onclick="window.enamelsSelectPlacement(this, 'right_chest', 250)">Right Chest (+Rs 250)</button>
+          <button type="button" class="customizer-pill-btn" data-embroidery-placement="sleeve" onclick="window.enamelsSelectPlacement(this, 'sleeve', 200)">Right Sleeve (+Rs 200)</button>
+          <button type="button" class="customizer-pill-btn" data-embroidery-placement="both" onclick="window.enamelsSelectPlacement(this, 'both', 450)">Both Chests (+Rs 450)</button>
+        {% endunless %}
+      </div>
+    </div>
+
+    <!-- B. Line 1: Name & Designation -->
+    <div class="customizer-field-group" id="customizer-embroidery-fields">
+      <div class="customizer-grid-2col">
+        <div>
+          <label class="customizer-field-label" for="customizer-name-line1">
+            {{ section.settings.line1_label | default: 'Line 1: Full Name & Title (Optional)' }}
+          </label>
+          <input
+            type="text"
+            id="customizer-name-line1"
+            class="customizer-text-input"
+            placeholder="e.g. Dr. Ayesha Khan, MBBS, FCPS"
+            maxlength="40"
+            oninput="window.enamelsUpdatePersonalization()"
+          >
+          <span class="customizer-field-hint">Max 40 characters. Embroidered exactly as entered.</span>
+        </div>
+        <div>
+          <label class="customizer-field-label" for="customizer-name-line2">
+            {{ section.settings.line2_label | default: 'Line 2: Department / Hospital (Optional)' }}
+          </label>
+          <input
+            type="text"
+            id="customizer-name-line2"
+            class="customizer-text-input"
+            placeholder="e.g. Department of Neurosurgery"
+            maxlength="40"
+            oninput="window.enamelsUpdatePersonalization()"
+          >
+          <span class="customizer-field-hint">Secondary line below the doctor title.</span>
+        </div>
+      </div>
+
+      <!-- Additional Custom Fields from Blocks -->
+      {% for block in section.blocks %}
+        {% if block.type == 'additional_field' and block.settings.visible %}
+          <div style="margin-top: 14px;" {{ block.shopify_attributes }}>
+            <label class="customizer-field-label" for="customizer-custom-field-{{ block.id }}">
+              {{ block.settings.field_label | escape }}
+            </label>
+            <input
+              type="text"
+              id="customizer-custom-field-{{ block.id }}"
+              class="customizer-text-input customizer-extra-field"
+              data-label="{{ block.settings.field_label | escape }}"
+              placeholder="{{ block.settings.field_placeholder | escape }}"
+              oninput="window.enamelsUpdatePersonalization()"
+            >
+          </div>
+        {% endif %}
+      {% endfor %}
+
+      <!-- Font & Thread Style -->
+      <div class="customizer-grid-2col" style="margin-top: 16px;">
+        <div>
+          <label class="customizer-field-label">Thread Color:</label>
+          <div class="customizer-thread-swatches">
+            <button type="button" class="thread-swatch is-active" data-thread="White" style="background: #ffffff; border: 2px solid #cbd5e1;" title="White" onclick="window.enamelsSelectThread(this, 'White')"></button>
+            <button type="button" class="thread-swatch" data-thread="Gold" style="background: #d4af37;" title="Metallic Gold" onclick="window.enamelsSelectThread(this, 'Gold')"></button>
+            <button type="button" class="thread-swatch" data-thread="Silver" style="background: #94a3b8;" title="Silver Grey" onclick="window.enamelsSelectThread(this, 'Silver')"></button>
+            <button type="button" class="thread-swatch" data-thread="Navy" style="background: #0f172a;" title="Navy" onclick="window.enamelsSelectThread(this, 'Navy')"></button>
+            <button type="button" class="thread-swatch" data-thread="Black" style="background: #000000;" title="Black" onclick="window.enamelsSelectThread(this, 'Black')"></button>
+          </div>
+        </div>
+        <div>
+          <label class="customizer-field-label">Embroidery Font:</label>
+          <select id="customizer-font-select" class="customizer-select-input" onchange="window.enamelsUpdatePersonalization()">
+            <option value="Classic Serif" selected>Classic Serif (Prestigious Medical Standard)</option>
+            <option value="Modern Sans">Modern Sans-Serif (Clean & Contemporary)</option>
+            <option value="Script Cursive">Elegance Script (Signature Flow)</option>
+            <option value="All-Caps Block">All-Caps Clinical Block</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- C. Hospital & Institutional Crests (Editable Blocks) -->
+    <div class="customizer-field-group" style="margin-top: 24px;">
+      <label class="customizer-field-label">
+        {{ section.settings.crest_heading | default: 'B. Institutional Crest or Hospital Logo:' }}
+      </label>
+      <div class="customizer-crest-grid">
+        <div
+          class="customizer-crest-card is-active"
+          data-crest-key="none"
+          data-crest-name="None"
+          data-crest-price="0"
+          onclick="window.enamelsSelectCrest(this, 'none', 'None', 0)"
+        >
+          <div class="crest-icon-placeholder">🚫</div>
+          <div class="crest-card-body">
+            <h4 class="crest-card-title">No Hospital Logo</h4>
+            <span class="crest-card-price">Included (Rs 0)</span>
+          </div>
+        </div>
+
+        {% for block in section.blocks %}
+          {% if block.type == 'logo_item' and block.settings.visible %}
+            <div
+              class="customizer-crest-card"
+              data-crest-key="{{ block.settings.logo_key | escape }}"
+              data-crest-name="{{ block.settings.title | escape }}"
+              data-crest-price="{{ block.settings.price | default: 0 }}"
+              onclick="window.enamelsSelectCrest(this, '{{ block.settings.logo_key | escape }}', '{{ block.settings.title | escape }}', {{ block.settings.price | default: 0 }})"
+              {{ block.shopify_attributes }}
+            >
+              {% if block.settings.image != blank %}
+                <img
+                  src="{{ block.settings.image | image_url: width: 140 }}"
+                  alt="{{ block.settings.title | escape }}"
+                  class="crest-card-image"
+                  loading="lazy"
+                >
+              {% else %}
+                <div class="crest-icon-placeholder">{{ block.settings.fallback_icon | default: '🏥' }}</div>
+              {% endif %}
+              <div class="crest-card-body">
+                <h4 class="crest-card-title">{{ block.settings.title | escape }}</h4>
+                {% if block.settings.subtitle != blank %}
+                  <p class="crest-card-sub">{{ block.settings.subtitle | escape }}</p>
+                {% endif %}
+                <span class="crest-card-price">+Rs {{ block.settings.price | default: 350 }}</span>
+              </div>
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Instructions / Callouts from Blocks -->
+    {% for block in section.blocks %}
+      {% if block.type == 'instruction_note' and block.settings.visible %}
+        <div class="customizer-info-banner" style="margin-top: 20px;" {{ block.shopify_attributes }}>
+          <span class="customizer-info-icon">ℹ️</span>
+          <div>
+            <strong>{{ block.settings.title | escape }}</strong>
+            <p style="margin: 4px 0 0; font-size: 13px; color: #475569;">{{ block.settings.text | escape }}</p>
+          </div>
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  <!-- Bottom Navigation Buttons -->
+  <div class="customizer-step-footer">
+    <button type="button" class="customizer-btn-secondary" onclick="window.enamelsGoStep(4)">
+      ← Back: Size & Fit
+    </button>
+    <button type="button" class="customizer-btn-primary" onclick="window.enamelsGoStep(6)">
+      Continue to Review →
+    </button>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "6. Personalization",
+  "tag": "section",
+  "class": "enamels-customizer-section-personalization",
+  "settings": [
+    {
+      "type": "text",
+      "id": "step_badge",
+      "label": "Step Badge",
+      "default": "STEP 5 OF 6"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Section Title",
+      "default": "Personalization & Institutional Embroidery"
+    },
+    {
+      "type": "textarea",
+      "id": "subtitle",
+      "label": "Section Subtitle",
+      "default": "Add clinical credentials, doctor name engraving, and authorized hospital crests."
+    },
+    {
+      "type": "text",
+      "id": "placement_heading",
+      "label": "Placement Group Heading",
+      "default": "A. Embroidery Placement:"
+    },
+    {
+      "type": "text",
+      "id": "line1_label",
+      "label": "Line 1 Label",
+      "default": "Line 1: Full Name & Title (Optional)"
+    },
+    {
+      "type": "text",
+      "id": "line2_label",
+      "label": "Line 2 Label",
+      "default": "Line 2: Department / Hospital (Optional)"
+    },
+    {
+      "type": "text",
+      "id": "crest_heading",
+      "label": "Crests Group Heading",
+      "default": "B. Institutional Crest or Hospital Logo:"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "embroidery_option",
+      "name": "Placement Option",
+      "settings": [
+        {
+          "type": "text",
+          "id": "placement_key",
+          "label": "Placement Key",
+          "default": "left_chest"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Option Title",
+          "default": "Left Chest"
+        },
+        {
+          "type": "number",
+          "id": "price",
+          "label": "Extra Fee (PKR)",
+          "default": 250
+        },
+        {
+          "type": "checkbox",
+          "id": "visible",
+          "label": "Show Option",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "logo_item",
+      "name": "Hospital Crest / Logo",
+      "settings": [
+        {
+          "type": "text",
+          "id": "logo_key",
+          "label": "Logo Key / Code",
+          "default": "skmch"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Hospital / Institution Name",
+          "default": "Shaukat Khanum Memorial"
+        },
+        {
+          "type": "text",
+          "id": "subtitle",
+          "label": "Subtitle / Tag",
+          "default": "Cancer Hospital & Research Centre"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Crest Artwork Image"
+        },
+        {
+          "type": "text",
+          "id": "fallback_icon",
+          "label": "Fallback Emoji Icon",
+          "default": "🏥"
+        },
+        {
+          "type": "number",
+          "id": "price",
+          "label": "Crest Fee (PKR)",
+          "default": 350
+        },
+        {
+          "type": "checkbox",
+          "id": "visible",
+          "label": "Show Crest",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "additional_field",
+      "name": "Custom Input Field",
+      "settings": [
+        {
+          "type": "text",
+          "id": "field_label",
+          "label": "Field Label",
+          "default": "Special Embroidery Instruction"
+        },
+        {
+          "type": "text",
+          "id": "field_placeholder",
+          "label": "Input Placeholder",
+          "default": "e.g. Include red medical caduceus emblem"
+        },
+        {
+          "type": "checkbox",
+          "id": "visible",
+          "label": "Show Field",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "instruction_note",
+      "name": "Notice Callout",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Notice Title",
+          "default": "Hospital Authorization Notice"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Notice Body Text",
+          "default": "Hospital crests are reserved for verified medical doctors, nursing staff, and university residents. Enamels verifies doctor identification where required."
+        },
+        {
+          "type": "checkbox",
+          "id": "visible",
+          "label": "Show Notice",
+          "default": true
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "6. Personalization",
+      "blocks": [
+        {
+          "type": "embroidery_option",
+          "settings": {
+            "placement_key": "left_chest",
+            "title": "Left Chest (+Rs 250)",
+            "price": 250,
+            "visible": true
+          }
+        },
+        {
+          "type": "embroidery_option",
+          "settings": {
+            "placement_key": "right_chest",
+            "title": "Right Chest (+Rs 250)",
+            "price": 250,
+            "visible": true
+          }
+        },
+        {
+          "type": "embroidery_option",
+          "settings": {
+            "placement_key": "sleeve",
+            "title": "Right Sleeve (+Rs 200)",
+            "price": 200,
+            "visible": true
+          }
+        },
+        {
+          "type": "embroidery_option",
+          "settings": {
+            "placement_key": "both",
+            "title": "Both Chests (+Rs 450)",
+            "price": 450,
+            "visible": true
+          }
+        },
+        {
+          "type": "logo_item",
+          "settings": {
+            "logo_key": "skmch",
+            "title": "Shaukat Khanum",
+            "subtitle": "Cancer Hospital & Research",
+            "price": 350,
+            "visible": true
+          }
+        },
+        {
+          "type": "logo_item",
+          "settings": {
+            "logo_key": "aku",
+            "title": "Aga Khan University",
+            "subtitle": "AKUH Authorized Crest",
+            "price": 350,
+            "visible": true
+          }
+        },
+        {
+          "type": "logo_item",
+          "settings": {
+            "logo_key": "services",
+            "title": "Services Hospital Lahore",
+            "subtitle": "SIMS Clinical Crest",
+            "price": 350,
+            "visible": true
+          }
+        },
+        {
+          "type": "instruction_note",
+          "settings": {
+            "title": "Official Embroidery Verification",
+            "text": "All hospital crests and medical emblems are crafted to exact university and healthcare institutional specifications with metallic thread embroidery.",
+            "visible": true
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

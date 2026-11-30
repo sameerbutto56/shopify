@@ -1,7 +1,22 @@
 {
   "sections": {
-    "customizer_hero": {
-      "type": "enamels-customizer-section",
+    "customizer_nav": {
+      "type": "enamels-customizer-nav",
+      "settings": {
+        "show_header": true,
+        "badge": "Official Clinical Studio",
+        "title": "Customize Your Own Scrub",
+        "subtitle": "Tailor your scrubs with clinical precision: choose your technical fabric, official shade, collar design, personalized embroidery, and custom measurements.",
+        "show_marquee": true,
+        "marquee_text": "⚡ 100% ADVANCE PAYMENT REQUIRED FOR BESPOKE PERSONALIZED APPAREL • ONLINE BANK TRANSFER (DIRECT IBAN / RAAST) AVAILABLE",
+        "bg_color": "#f8fafc",
+        "container_max_width": 1140,
+        "padding_top": 24,
+        "padding_bottom": 16
+      }
+    },
+    "customizer_fabric": {
+      "type": "enamels-customizer-fabric",
       "blocks": {
         "fabric_crown": {
           "type": "fabric_card",
@@ -14,6 +29,8 @@
             "tags": "Crown Colors, 4-Way Stretch, Fluid Repellent, Wrinkle-Free",
             "price": 0,
             "assigned_colors": "Crown Ceil Blue: #6ba4b8\nCrown Royal Navy: #0f172a\nCrown Hunter Green: #14532d\nCrown Burgundy: #581c87\nCrown Deep Charcoal: #27272a\nCrown Caribbean Blue: #0284c7",
+            "image_aspect_ratio": "4:3",
+            "image_object_fit": "cover",
             "visible": true
           }
         },
@@ -28,6 +45,8 @@
             "tags": "Sprinter Colors, Athletic Stretch, Moisture Wicking, Cooling",
             "price": 350,
             "assigned_colors": "Sprinter Slate Blue: #475569\nSprinter Obsidian Black: #18181b\nSprinter Olive Moss: #3f4e3b\nSprinter Wine: #4c0519\nSprinter Steel Grey: #64748b\nSprinter Atlantic Teal: #0f766e",
+            "image_aspect_ratio": "4:3",
+            "image_object_fit": "cover",
             "visible": true
           }
         },
@@ -42,6 +61,8 @@
             "tags": "Tender Colors, Butter-Soft, Hypoallergenic, Silky Drape",
             "price": 450,
             "assigned_colors": "Tender Lilac: #a855f7\nTender Powder Blue: #93c5fd\nTender Sage Green: #84cc16\nTender Blush Pink: #f472b6\nTender Soft Navy: #1e3a8a\nTender Mauve: #a21caf",
+            "image_aspect_ratio": "4:3",
+            "image_object_fit": "cover",
             "visible": true
           }
         },
@@ -56,9 +77,274 @@
             "tags": "Velora Colors, 4-Way Stretch, Anti-Static, Breathable",
             "price": 250,
             "assigned_colors": "Velora Ceil Blue: #6ba4b8\nVelora Royal Navy: #0f172a\nVelora Obsidian Black: #18181b\nVelora Olive Green: #3f4e3b\nVelora Hunter Green: #14532d\nVelora Burgundy: #581c87",
+            "image_aspect_ratio": "4:3",
+            "image_object_fit": "cover",
             "visible": true
           }
         },
+        "fabric_note": {
+          "type": "instruction_note",
+          "settings": {
+            "title": "Medical-Grade Textile Certification",
+            "text": "All Enamels technical textiles undergo high-temperature autoclave tolerance testing, fluid-repellency validation, and antimicrobial silver-ion weave treatments.",
+            "visible": true
+          }
+        }
+      },
+      "block_order": [
+        "fabric_crown",
+        "fabric_sprinter",
+        "fabric_tender",
+        "fabric_velora",
+        "fabric_note"
+      ],
+      "settings": {
+        "step_badge": "STEP 1 OF 6",
+        "title": "Select Technical Clinical Fabric",
+        "subtitle": "Choose the medical-grade textile engineered for your shift duration and hospital environment."
+      }
+    },
+    "customizer_color": {
+      "type": "enamels-customizer-color",
+      "blocks": {
+        "color_ceil": {
+          "type": "color_option",
+          "settings": {
+            "fabric_slug": "crown,velora",
+            "title": "Ceil Blue",
+            "color_hex": "#6ba4b8",
+            "badge": "HOSPITAL STANDARD",
+            "visible": true
+          }
+        },
+        "color_navy": {
+          "type": "color_option",
+          "settings": {
+            "fabric_slug": "crown,velora,tender",
+            "title": "Royal Navy",
+            "color_hex": "#0f172a",
+            "badge": "POPULAR",
+            "visible": true
+          }
+        },
+        "color_hunter": {
+          "type": "color_option",
+          "settings": {
+            "fabric_slug": "crown,velora",
+            "title": "Hunter Green",
+            "color_hex": "#14532d",
+            "badge": "SURGICAL",
+            "visible": true
+          }
+        },
+        "color_burgundy": {
+          "type": "color_option",
+          "settings": {
+            "fabric_slug": "crown,velora,sprinter",
+            "title": "Burgundy",
+            "color_hex": "#581c87",
+            "badge": "",
+            "visible": true
+          }
+        },
+        "color_black": {
+          "type": "color_option",
+          "settings": {
+            "fabric_slug": "velora,sprinter",
+            "title": "Obsidian Black",
+            "color_hex": "#18181b",
+            "badge": "MODERN",
+            "visible": true
+          }
+        },
+        "color_slate": {
+          "type": "color_option",
+          "settings": {
+            "fabric_slug": "sprinter",
+            "title": "Slate Blue",
+            "color_hex": "#475569",
+            "badge": "",
+            "visible": true
+          }
+        },
+        "color_lilac": {
+          "type": "color_option",
+          "settings": {
+            "fabric_slug": "tender",
+            "title": "Tender Lilac",
+            "color_hex": "#a855f7",
+            "badge": "PEDIATRIC",
+            "visible": true
+          }
+        },
+        "color_sage": {
+          "type": "color_option",
+          "settings": {
+            "fabric_slug": "tender",
+            "title": "Sage Green",
+            "color_hex": "#84cc16",
+            "badge": "CALM WEAVE",
+            "visible": true
+          }
+        },
+        "contrast_none": {
+          "type": "contrast_option",
+          "settings": {
+            "contrast_key": "none",
+            "title": "Solid Color (No Contrast)",
+            "contrast_hex": "#ffffff",
+            "price": 0,
+            "visible": true
+          }
+        },
+        "contrast_white": {
+          "type": "contrast_option",
+          "settings": {
+            "contrast_key": "white_collar",
+            "title": "White Collar Piping",
+            "contrast_hex": "#f8fafc",
+            "price": 150,
+            "visible": true
+          }
+        },
+        "contrast_navy": {
+          "type": "contrast_option",
+          "settings": {
+            "contrast_key": "navy_trim",
+            "title": "Navy Collar & Pocket Trim",
+            "contrast_hex": "#0f172a",
+            "price": 200,
+            "visible": true
+          }
+        }
+      },
+      "block_order": [
+        "color_ceil",
+        "color_navy",
+        "color_hunter",
+        "color_burgundy",
+        "color_black",
+        "color_slate",
+        "color_lilac",
+        "color_sage",
+        "contrast_none",
+        "contrast_white",
+        "contrast_navy"
+      ],
+      "settings": {
+        "step_badge": "STEP 2 OF 6",
+        "title": "Select Scrub Color & Contrast Accents",
+        "subtitle": "Each technical fabric features designated dye lots to ensure clinical colorfastness through 100+ hospital washes.",
+        "contrast_heading": "Optional Collar & Pocket Contrast Piping:"
+      }
+    },
+    "customizer_design": {
+      "type": "enamels-customizer-design",
+      "blocks": {
+        "cat_vneck": {
+          "type": "design_category",
+          "settings": {
+            "category_key": "v_neck",
+            "title": "V-Neck Styles",
+            "visible": true
+          }
+        },
+        "cat_mandarin": {
+          "type": "design_category",
+          "settings": {
+            "category_key": "mandarin",
+            "title": "Mandarin & Band Collars",
+            "visible": true
+          }
+        },
+        "cat_mock": {
+          "type": "design_category",
+          "settings": {
+            "category_key": "mock_wrap",
+            "title": "Wrap & Dynamic Cuts",
+            "visible": true
+          }
+        },
+        "design_classic_v": {
+          "type": "design_option",
+          "settings": {
+            "category_slug": "v_neck",
+            "design_key": "classic_vneck",
+            "title": "Classic Clinical V-Neck",
+            "subtitle": "Timeless ergonomic drape with dual reinforced chest pocket",
+            "gender": "all",
+            "price": 0,
+            "badge": "CLASSIC",
+            "image_aspect_ratio": "4:3",
+            "image_object_fit": "cover",
+            "visible": true
+          }
+        },
+        "design_sport_v": {
+          "type": "design_option",
+          "settings": {
+            "category_slug": "v_neck",
+            "design_key": "athletic_vneck",
+            "title": "Athletic Curved V-Neck",
+            "subtitle": "Curved neckline with side stretch knit vents",
+            "gender": "all",
+            "price": 150,
+            "badge": "FLEX",
+            "image_aspect_ratio": "4:3",
+            "image_object_fit": "cover",
+            "visible": true
+          }
+        },
+        "design_mandarin_snap": {
+          "type": "design_option",
+          "settings": {
+            "category_slug": "mandarin",
+            "design_key": "mandarin_collar",
+            "title": "Mandarin Band Collar",
+            "subtitle": "Executive standing collar with concealed stainless snap button",
+            "gender": "all",
+            "price": 250,
+            "badge": "EXECUTIVE",
+            "image_aspect_ratio": "4:3",
+            "image_object_fit": "cover",
+            "visible": true
+          }
+        },
+        "design_mock_wrap": {
+          "type": "design_option",
+          "settings": {
+            "category_slug": "mock_wrap",
+            "design_key": "mock_wrap",
+            "title": "Feminine Mock-Wrap Top",
+            "subtitle": "Contoured princess seams with dual deep hip pockets",
+            "gender": "women",
+            "price": 200,
+            "badge": "FEMININE",
+            "image_aspect_ratio": "4:3",
+            "image_object_fit": "cover",
+            "visible": true
+          }
+        }
+      },
+      "block_order": [
+        "cat_vneck",
+        "cat_mandarin",
+        "cat_mock",
+        "design_classic_v",
+        "design_sport_v",
+        "design_mandarin_snap",
+        "design_mock_wrap"
+      ],
+      "settings": {
+        "step_badge": "STEP 3 OF 6",
+        "title": "Choose Collar & Pocket Architecture",
+        "subtitle": "Select the surgical neckline, pocket placement, and silhouette designed for your clinical workflow.",
+        "enable_gender_filter": true
+      }
+    },
+    "customizer_size_fit": {
+      "type": "enamels-customizer-size-fit",
+      "blocks": {
         "trouser_jogger": {
           "type": "trouser_cut",
           "settings": {
@@ -101,6 +387,22 @@
             "icon": "⚡",
             "description": "Tapered athletic profile with ankle slit",
             "visible": true
+          }
+        },
+        "size_xs": {
+          "type": "customizer_size",
+          "settings": {
+            "size_key": "XS",
+            "size_label": "Extra Small (XS)",
+            "gender": "all",
+            "top_length": 27,
+            "chest": 36,
+            "shoulder": 16.5,
+            "sleeve": 7.5,
+            "waist": 29,
+            "hip": 37,
+            "inseam": 29,
+            "thigh": 22
           }
         },
         "size_s": {
@@ -182,32 +484,304 @@
             "inseam": 32,
             "thigh": 29
           }
+        },
+        "size_3xl": {
+          "type": "customizer_size",
+          "settings": {
+            "size_key": "3XL",
+            "size_label": "3XL",
+            "gender": "all",
+            "top_length": 33,
+            "chest": 52,
+            "shoulder": 22.5,
+            "sleeve": 10.5,
+            "waist": 45,
+            "hip": 54,
+            "inseam": 32.5,
+            "thigh": 30.5
+          }
+        },
+        "size_custom": {
+          "type": "custom_size_option",
+          "settings": {
+            "size_key": "Custom Fit",
+            "size_label": "Custom Fit (Tailored)",
+            "price": 0,
+            "badge": "TAILORED",
+            "visible": true
+          }
+        },
+        "field_top_length": {
+          "type": "measurement_field",
+          "settings": {
+            "field_id": "top_length",
+            "label": "Top Length",
+            "required": true,
+            "hint": "Shoulder down to lower hem",
+            "default_inches": 29,
+            "visible": true
+          }
+        },
+        "field_chest": {
+          "type": "measurement_field",
+          "settings": {
+            "field_id": "chest",
+            "label": "Chest / Bust",
+            "required": true,
+            "hint": "Circumference around widest chest point",
+            "default_inches": 40,
+            "visible": true
+          }
+        },
+        "field_shoulder": {
+          "type": "measurement_field",
+          "settings": {
+            "field_id": "shoulder",
+            "label": "Shoulder Width",
+            "required": true,
+            "hint": "Seam to seam across back",
+            "default_inches": 18.5,
+            "visible": true
+          }
+        },
+        "field_sleeve": {
+          "type": "measurement_field",
+          "settings": {
+            "field_id": "sleeve",
+            "label": "Sleeve Length",
+            "required": false,
+            "hint": "Shoulder tip down to cuff",
+            "default_inches": 8.5,
+            "visible": true
+          }
+        },
+        "field_waist": {
+          "type": "measurement_field",
+          "settings": {
+            "field_id": "waist",
+            "label": "Pant Waist",
+            "required": true,
+            "hint": "Natural waist circumference",
+            "default_inches": 33,
+            "visible": true
+          }
+        },
+        "field_hip": {
+          "type": "measurement_field",
+          "settings": {
+            "field_id": "hip",
+            "label": "Pant Hips",
+            "required": true,
+            "hint": "Widest circumference around hips",
+            "default_inches": 42,
+            "visible": true
+          }
+        },
+        "field_inseam": {
+          "type": "measurement_field",
+          "settings": {
+            "field_id": "inseam",
+            "label": "Pant Inseam",
+            "required": false,
+            "hint": "Crotch straight down to bottom cuff",
+            "default_inches": 30.5,
+            "visible": true
+          }
+        },
+        "field_thigh": {
+          "type": "measurement_field",
+          "settings": {
+            "field_id": "thigh",
+            "label": "Thigh Width",
+            "required": false,
+            "hint": "Upper thigh circumference",
+            "default_inches": 24.5,
+            "visible": true
+          }
         }
       },
       "block_order": [
-        "fabric_crown",
-        "fabric_sprinter",
-        "fabric_tender",
-        "fabric_velora",
         "trouser_jogger",
         "trouser_cargo",
         "trouser_straight",
         "trouser_slim",
+        "size_xs",
         "size_s",
         "size_m",
         "size_l",
         "size_xl",
-        "size_2xl"
+        "size_2xl",
+        "size_3xl",
+        "size_custom",
+        "field_top_length",
+        "field_chest",
+        "field_shoulder",
+        "field_sleeve",
+        "field_waist",
+        "field_hip",
+        "field_inseam",
+        "field_thigh"
       ],
       "settings": {
-        "show_header": true,
-        "badge": "Customize Your Own Scrub",
-        "title": "Bespoke Scrub Customization Studio",
-        "subtitle": "Choose your article, technical fabric, custom collar design, contrast accents, personalized embroidery, and tailored sizing."
+        "step_badge": "STEP 4 OF 6",
+        "title": "Choose Trouser Cut & Tailored Sizing",
+        "subtitle": "Select standard medical sizing or enter exact body measurements for a customized clinical fit.",
+        "trouser_heading": "A. Choose Trouser Cut & Hem Style:",
+        "size_heading": "B. Select Standard Size or Tailored Custom Fit:",
+        "size_warning": "⚠️ Please select your size carefully. Your customized scrub will be manufactured according to the selected size and measurements."
+      }
+    },
+    "customizer_personalization": {
+      "type": "enamels-customizer-personalization",
+      "blocks": {
+        "embroidery_left": {
+          "type": "embroidery_option",
+          "settings": {
+            "placement_key": "left_chest",
+            "title": "Left Chest (+Rs 250)",
+            "price": 250,
+            "visible": true
+          }
+        },
+        "embroidery_right": {
+          "type": "embroidery_option",
+          "settings": {
+            "placement_key": "right_chest",
+            "title": "Right Chest (+Rs 250)",
+            "price": 250,
+            "visible": true
+          }
+        },
+        "embroidery_sleeve": {
+          "type": "embroidery_option",
+          "settings": {
+            "placement_key": "sleeve",
+            "title": "Right Sleeve (+Rs 200)",
+            "price": 200,
+            "visible": true
+          }
+        },
+        "embroidery_both": {
+          "type": "embroidery_option",
+          "settings": {
+            "placement_key": "both",
+            "title": "Both Chests (+Rs 450)",
+            "price": 450,
+            "visible": true
+          }
+        },
+        "crest_skmch": {
+          "type": "logo_item",
+          "settings": {
+            "logo_key": "skmch",
+            "title": "Shaukat Khanum",
+            "subtitle": "Cancer Hospital & Research",
+            "fallback_icon": "🏥",
+            "price": 350,
+            "visible": true
+          }
+        },
+        "crest_aku": {
+          "type": "logo_item",
+          "settings": {
+            "logo_key": "aku",
+            "title": "Aga Khan University",
+            "subtitle": "AKUH Authorized Crest",
+            "fallback_icon": "🏥",
+            "price": 350,
+            "visible": true
+          }
+        },
+        "crest_services": {
+          "type": "logo_item",
+          "settings": {
+            "logo_key": "services",
+            "title": "Services Hospital Lahore",
+            "subtitle": "SIMS Clinical Crest",
+            "fallback_icon": "🏥",
+            "price": 350,
+            "visible": true
+          }
+        },
+        "personalization_notice": {
+          "type": "instruction_note",
+          "settings": {
+            "title": "Official Hospital Verification",
+            "text": "All hospital crests and medical emblems are crafted to exact university and healthcare institutional specifications with metallic thread embroidery.",
+            "visible": true
+          }
+        }
+      },
+      "block_order": [
+        "embroidery_left",
+        "embroidery_right",
+        "embroidery_sleeve",
+        "embroidery_both",
+        "crest_skmch",
+        "crest_aku",
+        "crest_services",
+        "personalization_notice"
+      ],
+      "settings": {
+        "step_badge": "STEP 5 OF 6",
+        "title": "Personalization & Institutional Embroidery",
+        "subtitle": "Add clinical credentials, doctor name engraving, and authorized hospital crests.",
+        "placement_heading": "A. Embroidery Placement:",
+        "line1_label": "Line 1: Full Name & Title (Optional)",
+        "line2_label": "Line 2: Department / Hospital (Optional)",
+        "crest_heading": "B. Institutional Crest or Hospital Logo:"
+      }
+    },
+    "customizer_review": {
+      "type": "enamels-customizer-review",
+      "blocks": {
+        "advance_notice": {
+          "type": "payment_notice",
+          "settings": {
+            "title": "100% Advance Payment Required for Customized Scrubs",
+            "text": "Because this scrub set is custom-tailored with your personal size, initials, and embroidery specifications, it cannot be resold. Cash on Delivery (COD) is strictly unavailable for bespoke customizer orders.",
+            "visible": true
+          }
+        },
+        "faq_timeline": {
+          "type": "faq_item",
+          "settings": {
+            "question": "How long does custom scrub tailoring take?",
+            "answer": "Bespoke custom scrub sets require 7 to 10 working days for tailoring, embroidery, and dual-layer inspection before nationwide or international dispatch.",
+            "visible": true
+          }
+        },
+        "faq_returns": {
+          "type": "faq_item",
+          "settings": {
+            "question": "Can I return or exchange a custom tailored scrub?",
+            "answer": "Because custom scrubs are crafted with personalized embroidery and custom measurements, they cannot be exchanged for other colors. However, our Bespoke Fitting Guarantee covers free size alteration.",
+            "visible": true
+          }
+        }
+      },
+      "block_order": [
+        "advance_notice",
+        "faq_timeline",
+        "faq_returns"
+      ],
+      "settings": {
+        "step_badge": "STEP 6 OF 6",
+        "title": "Review Your Custom Scrub Specification",
+        "subtitle": "Verify your tailored clinical measurements, fabric, color, and personalization before order placement.",
+        "review_title": "Order Summary & Tailored Specifications",
+        "checkout_btn_label": "PROCEED TO CHECKOUT NOW",
+        "security_subtext": "🔒 Safe & Encrypted Checkout via Shopify. Direct Bank Transfer & Debit/Credit Cards accepted."
       }
     }
   },
   "order": [
-    "customizer_hero"
+    "customizer_nav",
+    "customizer_fabric",
+    "customizer_color",
+    "customizer_design",
+    "customizer_size_fit",
+    "customizer_personalization",
+    "customizer_review"
   ]
 }

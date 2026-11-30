@@ -1,0 +1,577 @@
+{% comment %}
+  Section: 5. Customizer Size & Fit
+  Step 4 of the Customizer. Provides modular block-based management of trouser cuts, standard sizes, custom fit, and measurements.
+{% endcomment %}
+
+<div
+  class="enamels-customizer-step-wrapper"
+  id="enamels-step-size-fit-{{ section.id }}"
+  style="background-color: {{ section.settings.bg_color | default: '#f8fafc' }};"
+>
+  <div class="page-width" style="max-width: {{ section.settings.container_max_width | default: 1140 }}px; margin: 0 auto; padding: 0 16px;">
+    <div class="enamels-customizer-engine" style="border-top: none; border-top-left-radius: 0; border-top-right-radius: 0;">
+
+      <div class="enamels-customizer-step-section enamels-wizard-pane" id="wizard-pane-4" data-step-index="4">
+        <div class="enamels-pane-head">
+          <span class="pane-eyebrow">{{ section.settings.step_eyebrow | default: 'Step 4 of 6' | escape }}</span>
+          <h2 class="pane-title">{{ section.settings.step_title | default: 'Size & Tailored Clinical Fit' | escape }}</h2>
+          <p class="pane-subtitle">{{ section.settings.step_subtitle | default: 'Select your standard size or alter individual measurements for a bespoke anatomical fit.' | escape }}</p>
+        </div>
+
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'instruction_note' and block.settings.visible -%}
+            <div class="customizer-callout-block callout--{{ block.settings.style }}" {{ block.shopify_attributes }}>
+              {% if block.settings.icon != blank %}<span style="font-size: 18px; line-height: 1;">{{ block.settings.icon }}</span>{% endif %}
+              <div>
+                {% if block.settings.heading != blank %}<strong style="display: block; font-size: 13px; color: #102a43; margin-bottom: 2px;">{{ block.settings.heading | escape }}</strong>{% endif %}
+                {% if block.settings.text != blank %}<span style="font-size: 12px; color: #475569; line-height: 1.45;">{{ block.settings.text | escape }}</span>{% endif %}
+              </div>
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+
+        <!-- 1. Trouser Cut & Hem Style Selection -->
+        <div class="form-group" style="margin-bottom: 24px;">
+          <label class="form-label" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <span style="font-size: 13.5px; font-weight: 800; color: #102a43;">A. Choose Trouser Cut & Hem Style:</span>
+            <span style="font-size: 11px; color: #008779; font-weight: 700;">Standard in all Bespoke Sets</span>
+          </label>
+          <div class="enamels-trouser-styles-grid">
+            {%- assign trouser_count = 0 -%}
+            {%- for block in section.blocks -%}
+              {%- if block.type == 'trouser_cut' and block.settings.visible -%}
+                {%- assign trouser_count = trouser_count | plus: 1 -%}
+                {%- assign c_key = block.settings.cut_key | default: 'jogger' | downcase | strip -%}
+                <button
+                  type="button"
+                  class="trouser-style-card{% if forloop.first %} active{% endif %}"
+                  id="tstyle-{{ c_key }}"
+                  data-cut-key="{{ c_key }}"
+                  onclick="window.enamelsSetTrouserStyle('{{ c_key }}')"
+                  {{ block.shopify_attributes }}
+                >
+                  {%- if block.settings.badge != blank -%}<span class="ts-badge">{{ block.settings.badge | escape }}</span>{%- endif -%}
+                  {%- if block.settings.icon != blank -%}<div style="font-size: 20px; margin-bottom: 6px;">{{ block.settings.icon }}</div>{%- endif -%}
+                  <strong style="display: block; font-size: 13px; color: #102a43; margin-bottom: 3px;">{{ block.settings.title | escape }}</strong>
+                  {%- if block.settings.description != blank -%}<span style="font-size: 11px; color: #64748b; line-height: 1.35;">{{ block.settings.description | escape }}</span>{%- endif -%}
+                </button>
+              {%- endif -%}
+            {%- endfor -%}
+
+            {%- if trouser_count == 0 -%}
+              <!-- Fallback Default Trouser Cuts -->
+              <button type="button" class="trouser-style-card active" id="tstyle-jogger" onclick="window.enamelsSetTrouserStyle('jogger')">
+                <span class="ts-badge">POPULAR</span>
+                <div style="font-size: 20px; margin-bottom: 6px;">🏃‍♂️</div>
+                <strong style="display: block; font-size: 13px; color: #102a43; margin-bottom: 3px;">Jogger Cut</strong>
+                <span style="font-size: 11px; color: #64748b;">Ribbed elastic ankle cuffs, modern athletic fit</span>
+              </button>
+              <button type="button" class="trouser-style-card" id="tstyle-cargo" onclick="window.enamelsSetTrouserStyle('cargo')">
+                <span class="ts-badge">UTILITY</span>
+                <div style="font-size: 20px; margin-bottom: 6px;">🩺</div>
+                <strong style="display: block; font-size: 13px; color: #102a43; margin-bottom: 3px;">Cargo Utility</strong>
+                <span style="font-size: 11px; color: #64748b;">6 multi-pockets with instrument loops</span>
+              </button>
+              <button type="button" class="trouser-style-card" id="tstyle-straight" onclick="window.enamelsSetTrouserStyle('straight')">
+                <div style="font-size: 20px; margin-bottom: 6px;">👔</div>
+                <strong style="display: block; font-size: 13px; color: #102a43; margin-bottom: 3px;">Straight / Classic</strong>
+                <span style="font-size: 11px; color: #64748b;">Traditional clean clinical drape, unbanded hem</span>
+              </button>
+              <button type="button" class="trouser-style-card" id="tstyle-slim" onclick="window.enamelsSetTrouserStyle('slim')">
+                <div style="font-size: 20px; margin-bottom: 6px;">⚡</div>
+                <strong style="display: block; font-size: 13px; color: #102a43; margin-bottom: 3px;">Slim-Fit</strong>
+                <span style="font-size: 11px; color: #64748b;">Tapered athletic profile with ankle slit</span>
+              </button>
+            {%- endif -%}
+          </div>
+        </div>
+
+        <!-- 2. Mandatory Fit Notice -->
+        <div class="enamels-mandatory-fit-notice" style="background: #fffbeb; border: 1.5px solid #fde68a; border-radius: 8px; padding: 12px 16px; margin-bottom: 18px; display: flex; align-items: flex-start; gap: 10px;">
+          <span style="font-size: 20px; line-height: 1;">⚠️</span>
+          <span style="font-size: 13px; font-weight: 700; color: #92400e; line-height: 1.45;">
+            {{ section.settings.step4_notice | default: 'Please select your size carefully. Your customized scrub will be manufactured according to the selected size and measurements.' | escape }}
+          </span>
+        </div>
+
+        <!-- 3. Size Selection Chips -->
+        <label class="form-label" style="display: block; font-size: 13.5px; font-weight: 800; color: #102a43; margin-bottom: 10px;">
+          B. Select Base Standard Size or Custom Fit:
+        </label>
+        <div class="size-chips-bar" id="wiz-size-chips-container" role="radiogroup" aria-label="Standard Sizes">
+          {%- assign size_blocks_count = 0 -%}
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'customizer_size' and block.settings.visible -%}
+              {%- assign size_blocks_count = size_blocks_count | plus: 1 -%}
+              {%- assign s_code = block.settings.size_key | default: 'M' | escape -%}
+              <button
+                type="button"
+                class="size-chip-btn{% if s_code == 'M' or forloop.first %} active{% endif %}"
+                data-size="{{ s_code }}"
+                onclick="window.enamelsSelectStandardSize('{{ s_code }}')"
+                {{ block.shopify_attributes }}
+              >
+                {{ block.settings.size_label | default: s_code | escape }}
+              </button>
+            {%- endif -%}
+          {%- endfor -%}
+
+          {%- if size_blocks_count == 0 -%}
+            <button type="button" class="size-chip-btn" data-size="S" onclick="window.enamelsSelectStandardSize('S')">Small (S)</button>
+            <button type="button" class="size-chip-btn active" data-size="M" onclick="window.enamelsSelectStandardSize('M')">Medium (M)</button>
+            <button type="button" class="size-chip-btn" data-size="L" onclick="window.enamelsSelectStandardSize('L')">Large (L)</button>
+            <button type="button" class="size-chip-btn" data-size="XL" onclick="window.enamelsSelectStandardSize('XL')">XL</button>
+            <button type="button" class="size-chip-btn" data-size="2XL" onclick="window.enamelsSelectStandardSize('2XL')">2XL</button>
+          {%- endif -%}
+
+          <!-- Custom Size Block or Direct Option -->
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'custom_size_option' and block.settings.visible -%}
+              <button
+                type="button"
+                class="size-chip-btn size-chip-custom"
+                data-size="Custom"
+                id="size-chip-custom-btn"
+                onclick="window.enamelsSelectCustomDirectly()"
+                {{ block.shopify_attributes }}
+              >
+                {{ block.settings.title | default: 'Custom Fit' | escape }}
+              </button>
+            {%- endif -%}
+          {%- endfor -%}
+
+          {%- unless section.blocks.size > 0 and section.blocks.first.type == 'custom_size_option' -%}
+            <button type="button" class="size-chip-btn size-chip-custom" data-size="Custom" id="size-chip-custom-btn-fallback" onclick="window.enamelsSelectCustomDirectly()">
+              Custom Fit
+            </button>
+          {%- endunless -%}
+        </div>
+
+        <!-- 4. Measurements Container -->
+        <div class="custom-measurements-panel" id="measurements-container-step4">
+          <div class="measurements-header">
+            <div>
+              <h3 class="measurements-title" id="m-chart-heading">
+                Medium (M) {{ section.settings.measurements_heading | default: 'Standard Measurements' | escape }}
+              </h3>
+              <p class="measurements-desc">{{ section.settings.measurements_desc | default: 'Alter any measurement field to automatically customize your scrub fit.' | escape }}</p>
+            </div>
+            <div class="unit-toggle-group">
+              <button type="button" class="unit-btn active" data-unit="in" onclick="window.enamelsSetUnit('in')">Inches (in)</button>
+              <button type="button" class="unit-btn" data-unit="cm" onclick="window.enamelsSetUnit('cm')">Centimeters (cm)</button>
+            </div>
+          </div>
+
+          <div class="auto-custom-alert" id="auto-custom-pill-alert" style="display: none; background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; padding: 8px 12px; border-radius: 6px; font-size: 12px; font-weight: 700; margin-bottom: 12px;">
+            {{ section.settings.auto_custom_alert | default: 'Custom Fit Active: Measurements will be customized exclusively for you.' | escape }}
+          </div>
+
+          <!-- Dynamic Measurement Fields Grid -->
+          <div class="measurements-inputs-grid" id="wiz-measurements-grid">
+            {%- assign m_count = 0 -%}
+            {%- for block in section.blocks -%}
+              {%- if block.type == 'measurement_field' and block.settings.visible -%}
+                {%- assign m_count = m_count | plus: 1 -%}
+                {%- assign f_key = block.settings.field_key | default: 'topLength' -%}
+                <div class="measurement-field-card" {{ block.shopify_attributes }}>
+                  <div class="m-field-head">
+                    <label for="m-val-{{ f_key }}">{{ block.settings.field_label | escape }} {%- if block.settings.is_required -%}*{%- endif -%}</label>
+                    <span class="m-unit-lbl">{{ block.settings.field_unit | default: 'in' }}</span>
+                  </div>
+                  <div class="m-field-input-wrap">
+                    <input
+                      type="number"
+                      step="0.5"
+                      id="m-val-{{ f_key }}"
+                      class="m-input"
+                      value="{{ block.settings.default_value | default: 28 }}"
+                      oninput="window.enamelsSelectCustomDirectly()"
+                    >
+                  </div>
+                  {%- if block.settings.field_hint != blank -%}
+                    <span class="m-hint">{{ block.settings.field_hint | escape }}</span>
+                  {%- endif -%}
+                </div>
+              {%- endif -%}
+            {%- endfor -%}
+
+            {%- if m_count == 0 -%}
+              <!-- Default Fallback Measurement Fields -->
+              <div class="measurement-field-card">
+                <div class="m-field-head"><label for="m-val-topLength">Top Length *</label><span class="m-unit-lbl">in</span></div>
+                <div class="m-field-input-wrap"><input type="number" step="0.5" id="m-val-topLength" class="m-input" value="29" oninput="window.enamelsSelectCustomDirectly()"></div>
+                <span class="m-hint">Shoulder down to lower hem (Required)</span>
+              </div>
+              <div class="measurement-field-card">
+                <div class="m-field-head"><label for="m-val-chest">Chest / Bust *</label><span class="m-unit-lbl">in</span></div>
+                <div class="m-field-input-wrap"><input type="number" step="0.5" id="m-val-chest" class="m-input" value="40" oninput="window.enamelsSelectCustomDirectly()"></div>
+                <span class="m-hint">Circumference around widest chest (Required)</span>
+              </div>
+              <div class="measurement-field-card">
+                <div class="m-field-head"><label for="m-val-shoulder">Shoulder Width *</label><span class="m-unit-lbl">in</span></div>
+                <div class="m-field-input-wrap"><input type="number" step="0.5" id="m-val-shoulder" class="m-input" value="18.5" oninput="window.enamelsSelectCustomDirectly()"></div>
+                <span class="m-hint">Seam to seam across back (Required)</span>
+              </div>
+              <div class="measurement-field-card">
+                <div class="m-field-head"><label for="m-val-sleeve">Sleeve Length</label><span class="m-unit-lbl">in</span></div>
+                <div class="m-field-input-wrap"><input type="number" step="0.5" id="m-val-sleeve" class="m-input" value="8.5" oninput="window.enamelsSelectCustomDirectly()"></div>
+                <span class="m-hint">Shoulder tip down to cuff</span>
+              </div>
+              <div class="measurement-field-card">
+                <div class="m-field-head"><label for="m-val-pantWaist">Pant Waist *</label><span class="m-unit-lbl">in</span></div>
+                <div class="m-field-input-wrap"><input type="number" step="0.5" id="m-val-pantWaist" class="m-input" value="33" oninput="window.enamelsSelectCustomDirectly()"></div>
+                <span class="m-hint">Natural waist circumference (Required)</span>
+              </div>
+              <div class="measurement-field-card">
+                <div class="m-field-head"><label for="m-val-pantHip">Pant Hips *</label><span class="m-unit-lbl">in</span></div>
+                <div class="m-field-input-wrap"><input type="number" step="0.5" id="m-val-pantHip" class="m-input" value="42" oninput="window.enamelsSelectCustomDirectly()"></div>
+                <span class="m-hint">Widest circumference around hips (Required)</span>
+              </div>
+              <div class="measurement-field-card">
+                <div class="m-field-head"><label for="m-val-pantInseam">Pant Inseam</label><span class="m-unit-lbl">in</span></div>
+                <div class="m-field-input-wrap"><input type="number" step="0.5" id="m-val-pantInseam" class="m-input" value="30.5" oninput="window.enamelsSelectCustomDirectly()"></div>
+                <span class="m-hint">Crotch straight to bottom cuff</span>
+              </div>
+              <div class="measurement-field-card">
+                <div class="m-field-head"><label for="m-val-thigh">Thigh Width</label><span class="m-unit-lbl">in</span></div>
+                <div class="m-field-input-wrap"><input type="number" step="0.5" id="m-val-thigh" class="m-input" value="24.5" oninput="window.enamelsSelectCustomDirectly()"></div>
+                <span class="m-hint">Upper thigh circumference</span>
+              </div>
+            {%- endif -%}
+          </div>
+        </div>
+
+        <!-- Navigation Actions -->
+        <div class="wizard-nav-actions">
+          <button type="button" class="btn-step-prev" onclick="window.enamelsGoStep(3)">
+            ← Back to Design
+          </button>
+          <button type="button" class="btn-select-next" onclick="window.enamelsGoStep(5)">
+            Next: Personalization →
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "5. Size & Fit",
+  "tag": "section",
+  "class": "section-customizer-size-fit",
+  "settings": [
+    {
+      "type": "text",
+      "id": "step_eyebrow",
+      "label": "Step Eyebrow",
+      "default": "Step 4 of 6"
+    },
+    {
+      "type": "text",
+      "id": "step_title",
+      "label": "Step Heading",
+      "default": "Size & Tailored Clinical Fit"
+    },
+    {
+      "type": "textarea",
+      "id": "step_subtitle",
+      "label": "Step Subheading",
+      "default": "Select your standard size or alter individual measurements for a bespoke anatomical fit."
+    },
+    {
+      "type": "textarea",
+      "id": "step4_notice",
+      "label": "Mandatory Fit Notice",
+      "default": "Please select your size carefully. Your customized scrub will be manufactured according to the selected size and measurements."
+    },
+    {
+      "type": "text",
+      "id": "measurements_heading",
+      "label": "Measurements Heading",
+      "default": "Standard Measurements"
+    },
+    {
+      "type": "textarea",
+      "id": "measurements_desc",
+      "label": "Measurements Subtitle",
+      "default": "Alter any measurement field to automatically customize your scrub fit."
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background color",
+      "default": "#f8fafc"
+    },
+    {
+      "type": "range",
+      "id": "container_max_width",
+      "min": 900,
+      "max": 1600,
+      "step": 20,
+      "unit": "px",
+      "label": "Container Max Width",
+      "default": 1140
+    }
+  ],
+  "blocks": [
+    {
+      "type": "trouser_cut",
+      "name": "Trouser Cut & Hem Style",
+      "settings": [
+        {
+          "type": "text",
+          "id": "cut_key",
+          "label": "Cut Key (e.g. jogger, cargo, straight, slim)",
+          "default": "jogger"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Cut Name",
+          "default": "Jogger Cut"
+        },
+        {
+          "type": "text",
+          "id": "badge",
+          "label": "Badge (e.g. POPULAR, UTILITY)",
+          "default": "POPULAR"
+        },
+        {
+          "type": "text",
+          "id": "icon",
+          "label": "Emoji / Icon",
+          "default": "🏃‍♂️"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description",
+          "default": "Ribbed elastic ankle cuffs, modern athletic fit"
+        },
+        {
+          "type": "checkbox",
+          "id": "visible",
+          "label": "Visible",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "customizer_size",
+      "name": "Standard Size Option",
+      "settings": [
+        {
+          "type": "text",
+          "id": "size_key",
+          "label": "Size Code (e.g. XS, S, M, L, XL, 2XL, 3XL, 4XL)",
+          "default": "M"
+        },
+        {
+          "type": "text",
+          "id": "size_label",
+          "label": "Size Label (e.g. Medium (M))",
+          "default": "Medium (M)"
+        },
+        {
+          "type": "select",
+          "id": "gender",
+          "label": "Applies To",
+          "options": [
+            { "value": "all", "label": "All Genders" },
+            { "value": "male", "label": "Male Only" },
+            { "value": "female", "label": "Female Only" }
+          ],
+          "default": "all"
+        },
+        {
+          "type": "number",
+          "id": "top_length",
+          "label": "Top Length (inches)",
+          "default": 29
+        },
+        {
+          "type": "number",
+          "id": "chest",
+          "label": "Chest / Bust (inches)",
+          "default": 40
+        },
+        {
+          "type": "number",
+          "id": "shoulder",
+          "label": "Shoulder Width (inches)",
+          "default": 18
+        },
+        {
+          "type": "number",
+          "id": "sleeve",
+          "label": "Sleeve Length (inches)",
+          "default": 8
+        },
+        {
+          "type": "number",
+          "id": "waist",
+          "label": "Pant Waist (inches)",
+          "default": 33
+        },
+        {
+          "type": "number",
+          "id": "hip",
+          "label": "Pant Hip (inches)",
+          "default": 42
+        },
+        {
+          "type": "number",
+          "id": "inseam",
+          "label": "Pant Inseam (inches)",
+          "default": 30
+        },
+        {
+          "type": "number",
+          "id": "thigh",
+          "label": "Thigh Width (inches)",
+          "default": 24
+        },
+        {
+          "type": "checkbox",
+          "id": "visible",
+          "label": "Visible",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "custom_size_option",
+      "name": "Custom Fit Option",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Option Title",
+          "default": "Custom Fit"
+        },
+        {
+          "type": "text",
+          "id": "badge",
+          "label": "Badge",
+          "default": "Bespoke"
+        },
+        {
+          "type": "number",
+          "id": "additional_fee",
+          "label": "Custom Sizing Fee (PKR)",
+          "default": 0
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description",
+          "default": "Tailored to your exact anatomical measurements."
+        },
+        {
+          "type": "checkbox",
+          "id": "visible",
+          "label": "Visible",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "measurement_field",
+      "name": "Measurement Field",
+      "settings": [
+        {
+          "type": "text",
+          "id": "field_key",
+          "label": "Field Key (e.g. topLength, chest, shoulder, waist, thigh)",
+          "default": "thigh"
+        },
+        {
+          "type": "text",
+          "id": "field_label",
+          "label": "Display Label",
+          "default": "Thigh Width"
+        },
+        {
+          "type": "text",
+          "id": "field_hint",
+          "label": "Help Hint Text",
+          "default": "Circumference around upper thigh"
+        },
+        {
+          "type": "checkbox",
+          "id": "is_required",
+          "label": "Is Field Required?",
+          "default": false
+        },
+        {
+          "type": "number",
+          "id": "default_value",
+          "label": "Default Value",
+          "default": 24
+        },
+        {
+          "type": "text",
+          "id": "field_unit",
+          "label": "Unit (in / cm)",
+          "default": "in"
+        },
+        {
+          "type": "checkbox",
+          "id": "visible",
+          "label": "Visible",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "instruction_note",
+      "name": "Instruction / Alert Note",
+      "settings": [
+        {
+          "type": "select",
+          "id": "style",
+          "label": "Callout Style",
+          "options": [
+            { "value": "info", "label": "Info (Teal)" },
+            { "value": "warning", "label": "Warning (Amber)" },
+            { "value": "important", "label": "Important (Rose)" },
+            { "value": "plain", "label": "Plain (Slate)" }
+          ],
+          "default": "warning"
+        },
+        {
+          "type": "text",
+          "id": "icon",
+          "label": "Emoji Icon",
+          "default": "📏"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Measurement Accuracy"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Note Text",
+          "default": "All garments are laser cut to within 0.25 inches of specified measurements."
+        },
+        {
+          "type": "checkbox",
+          "id": "visible",
+          "label": "Visible",
+          "default": true
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "5. Size & Fit"
+    }
+  ]
+}
+{% endschema %}

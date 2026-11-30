@@ -1,0 +1,176 @@
+{% comment %}
+  Section: Enamels Customizer Navigation & Header
+  Renders page header, payment guarantee marquee, and 6-step progress bar.
+{% endcomment %}
+
+{% render 'enamels-customizer-shared' %}
+
+<div
+  class="enamels-customizer-nav-wrapper"
+  id="enamels-customizer-nav-{{ section.id }}"
+  style="
+    background-color: {{ section.settings.bg_color | default: '#f8fafc' }};
+    padding-top: {{ section.settings.padding_top_desktop | default: 36 }}px;
+    padding-bottom: 0px;
+  "
+>
+  <div class="page-width" style="max-width: {{ section.settings.container_max_width | default: 1140 }}px; margin: 0 auto; padding: 0 16px;">
+    {% if section.settings.show_header %}
+      <div class="customizer-section-header text-center" style="max-width: 760px; margin: 0 auto 24px auto; text-align: center;">
+        {% if section.settings.badge != blank %}
+          <span class="customizer-badge" style="display: inline-block; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: #0d9488; background: #ccfbf1; padding: 4px 14px; border-radius: 999px; margin-bottom: 10px;">
+            {{ section.settings.badge | escape }}
+          </span>
+        {% endif %}
+        {% if section.settings.title != blank %}
+          <h1 class="customizer-section-title" style="font-size: 30px; font-weight: 800; color: #0f172a; margin: 0 0 10px 0; letter-spacing: -0.02em;">
+            {{ section.settings.title | escape }}
+          </h1>
+        {% endif %}
+        {% if section.settings.subtitle != blank %}
+          <p class="customizer-section-subtitle" style="font-size: 14.5px; color: #64748b; line-height: 1.55; margin: 0;">
+            {{ section.settings.subtitle | escape }}
+          </p>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <!-- Customizer Card Outer Container -->
+    <div class="enamels-customizer-engine">
+      {% if section.settings.show_marquee and section.settings.marquee_text != blank %}
+        <div class="enamels-payment-alert-marquee" aria-label="Official Store Policy">
+          <div class="marquee-track">
+            <span class="marquee-item">{{ section.settings.marquee_text | escape }}</span>
+            <span class="marquee-item">{{ section.settings.marquee_text | escape }}</span>
+            <span class="marquee-item">{{ section.settings.marquee_text | escape }}</span>
+          </div>
+        </div>
+      {% endif %}
+
+      <!-- 6-Step Interactive Progress Bar -->
+      <div class="enamels-stepper-bar-wrap" role="navigation" aria-label="Scrub Customization Steps">
+        <div class="enamels-stepper-bar" id="enamels-step-progress-bar">
+          <button type="button" class="enamels-step-btn active" data-step="1" onclick="window.enamelsGoStep(1)">
+            <span class="step-circle">1</span>
+            <span class="step-name">Fabric</span>
+          </button>
+          <button type="button" class="enamels-step-btn" data-step="2" onclick="window.enamelsGoStep(2)">
+            <span class="step-circle">2</span>
+            <span class="step-name">Color & Contrast</span>
+          </button>
+          <button type="button" class="enamels-step-btn" data-step="3" onclick="window.enamelsGoStep(3)">
+            <span class="step-circle">3</span>
+            <span class="step-name">Design</span>
+          </button>
+          <button type="button" class="enamels-step-btn" data-step="4" onclick="window.enamelsGoStep(4)">
+            <span class="step-circle">4</span>
+            <span class="step-name">Size & Fit</span>
+          </button>
+          <button type="button" class="enamels-step-btn" data-step="5" onclick="window.enamelsGoStep(5)">
+            <span class="step-circle">5</span>
+            <span class="step-name">Personalization</span>
+          </button>
+          <button type="button" class="enamels-step-btn" data-step="6" onclick="window.enamelsGoStep(6)">
+            <span class="step-circle">6</span>
+            <span class="step-name">Review & Checkout</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Step Pill Indicator -->
+      <div class="enamels-mobile-step-pill-indicator">
+        <span>Step <strong id="enamels-mob-curr-num">1</strong> of 6:</span>
+        <strong id="enamels-mob-curr-title" style="color: #008779;">Fabric</strong>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "1. Header & Navigation",
+  "tag": "section",
+  "class": "section-customizer-nav",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Page Header"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_header",
+      "label": "Show page header",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "badge",
+      "label": "Badge label",
+      "default": "Official Clinical Studio"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Heading",
+      "default": "Customize Your Own Scrub"
+    },
+    {
+      "type": "textarea",
+      "id": "subtitle",
+      "label": "Subheading",
+      "default": "Tailor your scrubs with clinical precision: choose your technical fabric, official shade, collar design, personalized embroidery, and custom measurements."
+    },
+    {
+      "type": "header",
+      "content": "Announcement Marquee"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_marquee",
+      "label": "Show top announcement marquee",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "marquee_text",
+      "label": "Marquee Announcement Text",
+      "default": "⚡ 100% ADVANCE PAYMENT REQUIRED FOR BESPOKE PERSONALIZED APPAREL • ONLINE BANK TRANSFER (DIRECT IBAN / RAAST) AVAILABLE"
+    },
+    {
+      "type": "header",
+      "content": "Container & Spacing"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background color",
+      "default": "#f8fafc"
+    },
+    {
+      "type": "range",
+      "id": "container_max_width",
+      "min": 900,
+      "max": 1600,
+      "step": 20,
+      "unit": "px",
+      "label": "Container Max Width",
+      "default": 1140
+    },
+    {
+      "type": "range",
+      "id": "padding_top_desktop",
+      "label": "Top padding (Desktop)",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 36
+    }
+  ],
+  "presets": [
+    {
+      "name": "1. Header & Navigation"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,371 @@
+{% comment %}
+  Section: 2. Customizer Fabric Section
+  Step 1 of the Customizer. Provides modular block-based management of technical fabrics.
+{% endcomment %}
+
+<div
+  class="enamels-customizer-step-wrapper"
+  id="enamels-step-fabric-{{ section.id }}"
+  style="background-color: {{ section.settings.bg_color | default: '#f8fafc' }};"
+>
+  <div class="page-width" style="max-width: {{ section.settings.container_max_width | default: 1140 }}px; margin: 0 auto; padding: 0 16px;">
+    <div class="enamels-customizer-engine" style="border-top: none; border-top-left-radius: 0; border-top-right-radius: 0;">
+      
+      <div class="enamels-customizer-step-section enamels-wizard-pane active" id="wizard-pane-1" data-step-index="1">
+        <div class="enamels-pane-head">
+          <span class="pane-eyebrow">{{ section.settings.step_eyebrow | default: 'Step 1 of 6' | escape }}</span>
+          <h2 class="pane-title">{{ section.settings.step_title | default: 'Select Your Technical Clinical Fabric' | escape }}</h2>
+          <p class="pane-subtitle">{{ section.settings.step_subtitle | default: 'Choose the performance base weave engineered for your shift intensity, stretch mobility, and fluid resistance.' | escape }}</p>
+        </div>
+
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'instruction_note' and block.settings.visible -%}
+            <div class="customizer-callout-block callout--{{ block.settings.style }}" {{ block.shopify_attributes }}>
+              {% if block.settings.icon != blank %}<span style="font-size: 18px; line-height: 1;">{{ block.settings.icon }}</span>{% endif %}
+              <div>
+                {% if block.settings.heading != blank %}<strong style="display: block; font-size: 13px; color: #102a43; margin-bottom: 2px;">{{ block.settings.heading | escape }}</strong>{% endif %}
+                {% if block.settings.text != blank %}<span style="font-size: 12px; color: #475569; line-height: 1.45;">{{ block.settings.text | escape }}</span>{% endif %}
+              </div>
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+
+        <!-- Fabric Cards Grid -->
+        <div class="enamels-fabric-grid">
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'fabric_card' and block.settings.visible -%}
+              {%- liquid
+                assign f_slug = block.settings.fabric_slug | default: block.id | downcase | strip
+                assign img_fit = block.settings.image_fit | default: 'cover'
+                assign img_pos = block.settings.image_position | default: 'center'
+                assign h_desk = block.settings.image_height_desktop | default: 180
+                assign h_mob = block.settings.image_height_mobile | default: 150
+                assign ar = block.settings.image_aspect_ratio | default: 'natural'
+              -%}
+              <div
+                class="enamels-fabric-card{% if forloop.first %} active{% endif %}"
+                data-fabric-id="{{ f_slug }}"
+                data-fabric-name="{{ block.settings.title | escape }}"
+                data-fabric-fee="{{ block.settings.price | default: 0 }}"
+                data-block-id="{{ block.id }}"
+                onclick="window.enamelsSelectFabricAndNext('{{ f_slug }}', '{{ block.settings.title | escape }}', {{ block.settings.price | default: 0 }}, this)"
+                role="button"
+                tabindex="0"
+                {{ block.shopify_attributes }}
+              >
+                <div
+                  class="fabric-card-media"
+                  style="
+                    height: {{ h_desk }}px;
+                    {% if ar != 'natural' and ar != 'custom' %}aspect-ratio: {{ ar }}; height: auto;{% endif %}
+                  "
+                >
+                  {%- if block.settings.image != blank -%}
+                    <img
+                      src="{{ block.settings.image | image_url: width: 600 }}"
+                      alt="{{ block.settings.title | escape }}"
+                      width="320"
+                      height="{{ h_desk }}"
+                      loading="lazy"
+                      style="object-fit: {{ img_fit }}; object-position: {{ img_pos }};"
+                    >
+                  {%- else -%}
+                    <img
+                      src="{{ 'enamels-na-blue.jpg' | asset_url }}"
+                      alt="{{ block.settings.title | escape }}"
+                      width="320"
+                      height="{{ h_desk }}"
+                      loading="lazy"
+                      style="object-fit: {{ img_fit }}; object-position: {{ img_pos }};"
+                    >
+                  {%- endif -%}
+
+                  {%- if block.settings.badge != blank -%}
+                    <span class="fabric-badge">{{ block.settings.badge | escape }}</span>
+                  {%- endif -%}
+                </div>
+
+                <div class="fabric-card-body">
+                  <div class="fabric-header">
+                    <h3 class="fabric-title">{{ block.settings.title | escape }}</h3>
+                    <span class="fabric-price">+PKR {{ block.settings.price | default: 0 }}</span>
+                  </div>
+                  {%- if block.settings.subtitle != blank -%}
+                    <div style="font-size: 12px; font-weight: 700; color: #008779; margin-bottom: 4px;">{{ block.settings.subtitle | escape }}</div>
+                  {%- endif -%}
+                  {%- if block.settings.description != blank -%}
+                    <p class="fabric-desc">{{ block.settings.description | escape }}</p>
+                  {%- endif -%}
+                  {%- if block.settings.tags != blank -%}
+                    <div class="tech-tag-row">
+                      {% assign tags_arr = block.settings.tags | split: ',' %}
+                      {% for t in tags_arr %}
+                        <span class="tech-tag">{{ t | strip }}</span>
+                      {% endfor %}
+                    </div>
+                  {%- endif -%}
+                </div>
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+
+        <!-- Navigation Action -->
+        <div class="wizard-nav-actions" style="justify-content: flex-end;">
+          <button type="button" class="btn-select-next" onclick="window.enamelsGoStep(2)">
+            Next: Choose Color →
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Dynamic Fabric-to-Color Mapping JSON -->
+<script id="customizer-fabric-colors-data" type="application/json">
+{
+  {%- assign has_fabrics = false -%}
+  {%- for block in section.blocks -%}
+    {%- if block.type == 'fabric_card' and block.settings.visible -%}
+      {%- assign slug = block.settings.fabric_slug | default: block.id | downcase | strip -%}
+      {%- if slug != blank -%}
+        {%- if has_fabrics -%},{%- endif -%}
+        {%- assign has_fabrics = true -%}
+        "{{ slug }}": [
+          {%- assign color_rows = block.settings.assigned_colors | newline_to_br | split: '<br />' -%}
+          {%- assign c_count = 0 -%}
+          {%- for row in color_rows -%}
+            {%- assign clean_row = row | strip -%}
+            {%- if clean_row != blank -%}
+              {%- assign pair = clean_row | split: ':' -%}
+              {%- assign c_name = pair[0] | strip -%}
+              {%- assign c_hex = pair[1] | default: '#008779' | strip -%}
+              {%- if c_count > 0 -%},{%- endif -%}
+              {%- assign c_count = c_count | plus: 1 -%}
+              {
+                "name": {{ c_name | json }},
+                "hex": {{ c_hex | json }}
+              }
+            {%- endif -%}
+          {%- endfor -%}
+        ]
+      {%- endif -%}
+    {%- endif -%}
+  {%- endfor -%}
+}
+</script>
+
+{% schema %}
+{
+  "name": "2. Fabric Section",
+  "tag": "section",
+  "class": "section-customizer-fabric",
+  "settings": [
+    {
+      "type": "text",
+      "id": "step_eyebrow",
+      "label": "Step Eyebrow",
+      "default": "Step 1 of 6"
+    },
+    {
+      "type": "text",
+      "id": "step_title",
+      "label": "Step Heading",
+      "default": "Select Your Technical Clinical Fabric"
+    },
+    {
+      "type": "textarea",
+      "id": "step_subtitle",
+      "label": "Step Subheading",
+      "default": "Choose the performance base weave engineered for your shift intensity, stretch mobility, and fluid resistance."
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background color",
+      "default": "#f8fafc"
+    },
+    {
+      "type": "range",
+      "id": "container_max_width",
+      "min": 900,
+      "max": 1600,
+      "step": 20,
+      "unit": "px",
+      "label": "Container Max Width",
+      "default": 1140
+    }
+  ],
+  "blocks": [
+    {
+      "type": "fabric_card",
+      "name": "Fabric Card Option",
+      "settings": [
+        {
+          "type": "text",
+          "id": "fabric_slug",
+          "label": "Fabric Identifier (slug)",
+          "default": "crown",
+          "info": "Unique identifier (e.g. crown, sprinter, tender, velora). Used to match assigned colors."
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Fabric Name",
+          "default": "Crown™ Clinical Fabric"
+        },
+        {
+          "type": "text",
+          "id": "subtitle",
+          "label": "Composition / Subtitle",
+          "default": "74% Poly, 20% Rayon, 6% Spandex"
+        },
+        {
+          "type": "text",
+          "id": "badge",
+          "label": "Card Badge Text",
+          "default": "Crown Series"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Fabric Description",
+          "default": "Signature Crown blend: 74% Poly, 20% Rayon, 6% Spandex. Highly durable, fluid-repellent, wrinkle-free weave designed for intensive hospital shifts."
+        },
+        {
+          "type": "text",
+          "id": "tags",
+          "label": "Feature Tags (comma separated)",
+          "default": "Crown Colors, 4-Way Stretch, Fluid Repellent, Wrinkle-Free"
+        },
+        {
+          "type": "number",
+          "id": "price",
+          "label": "Additional Price (PKR)",
+          "default": 0
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Main Fabric Image"
+        },
+        {
+          "type": "select",
+          "id": "image_aspect_ratio",
+          "label": "Image Aspect Ratio",
+          "options": [
+            { "value": "natural", "label": "Natural (Custom height)" },
+            { "value": "1/1", "label": "Square (1:1)" },
+            { "value": "4/3", "label": "Standard (4:3)" },
+            { "value": "16/9", "label": "Widescreen (16:9)" },
+            { "value": "3/4", "label": "Portrait (3:4)" }
+          ],
+          "default": "natural"
+        },
+        {
+          "type": "select",
+          "id": "image_fit",
+          "label": "Image Fit Mode",
+          "options": [
+            { "value": "cover", "label": "Cover (Fill area without distortion)" },
+            { "value": "contain", "label": "Contain (Fit inside)" }
+          ],
+          "default": "cover"
+        },
+        {
+          "type": "select",
+          "id": "image_position",
+          "label": "Image Positioning",
+          "options": [
+            { "value": "center", "label": "Center" },
+            { "value": "top", "label": "Top" },
+            { "value": "bottom", "label": "Bottom" }
+          ],
+          "default": "center"
+        },
+        {
+          "type": "range",
+          "id": "image_height_desktop",
+          "min": 120,
+          "max": 400,
+          "step": 10,
+          "unit": "px",
+          "label": "Image Height (Desktop)",
+          "default": 180
+        },
+        {
+          "type": "range",
+          "id": "image_height_mobile",
+          "min": 100,
+          "max": 300,
+          "step": 10,
+          "unit": "px",
+          "label": "Image Height (Mobile)",
+          "default": 150
+        },
+        {
+          "type": "textarea",
+          "id": "assigned_colors",
+          "label": "Assigned Colors (Name: #hexCode per line)",
+          "default": "Crown Ceil Blue: #6ba4b8\nCrown Royal Navy: #0f172a\nCrown Hunter Green: #14532d\nCrown Burgundy: #581c87\nCrown Deep Charcoal: #27272a\nCrown Caribbean Blue: #0284c7",
+          "info": "List each color on a new line in format 'Color Name: #hexCode'. ONLY these colors will appear in Step 2 when this fabric is chosen."
+        },
+        {
+          "type": "checkbox",
+          "id": "visible",
+          "label": "Visible",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "instruction_note",
+      "name": "Instruction / Alert Note",
+      "settings": [
+        {
+          "type": "select",
+          "id": "style",
+          "label": "Callout Style",
+          "options": [
+            { "value": "info", "label": "Info (Teal)" },
+            { "value": "warning", "label": "Warning (Amber)" },
+            { "value": "important", "label": "Important (Rose)" },
+            { "value": "plain", "label": "Plain (Slate)" }
+          ],
+          "default": "info"
+        },
+        {
+          "type": "text",
+          "id": "icon",
+          "label": "Emoji Icon",
+          "default": "💡"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Fabric Performance Guarantee"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Note Text",
+          "default": "All technical clinical fabrics are tested for 100+ hospital industrial washes without color fade or elasticity breakdown."
+        },
+        {
+          "type": "checkbox",
+          "id": "visible",
+          "label": "Visible",
+          "default": true
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "2. Fabric Section"
+    }
+  ]
+}
+{% endschema %}

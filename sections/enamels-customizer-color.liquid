@@ -1,0 +1,298 @@
+{% comment %}
+  Section: 3. Customizer Color & Contrast
+  Step 2 of the Customizer. Provides modular block-based management of official shades & contrast trims.
+{% endcomment %}
+
+<div
+  class="enamels-customizer-step-wrapper"
+  id="enamels-step-color-{{ section.id }}"
+  style="background-color: {{ section.settings.bg_color | default: '#f8fafc' }};"
+>
+  <div class="page-width" style="max-width: {{ section.settings.container_max_width | default: 1140 }}px; margin: 0 auto; padding: 0 16px;">
+    <div class="enamels-customizer-engine" style="border-top: none; border-top-left-radius: 0; border-top-right-radius: 0;">
+
+      <div class="enamels-customizer-step-section enamels-wizard-pane" id="wizard-pane-2" data-step-index="2">
+        <div class="enamels-pane-head">
+          <span class="pane-eyebrow">{{ section.settings.step_eyebrow | default: 'Step 2 of 6' | escape }}</span>
+          <h2 class="pane-title">{{ section.settings.step_title | default: 'Choose Color & Contrast Accents' | escape }}</h2>
+          <p class="pane-subtitle">{{ section.settings.step_subtitle | default: 'Select from official clinical shades formulated for your chosen fabric. Colors update automatically to reflect fabric availability.' | escape }}</p>
+        </div>
+
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'instruction_note' and block.settings.visible -%}
+            <div class="customizer-callout-block callout--{{ block.settings.style }}" {{ block.shopify_attributes }}>
+              {% if block.settings.icon != blank %}<span style="font-size: 18px; line-height: 1;">{{ block.settings.icon }}</span>{% endif %}
+              <div>
+                {% if block.settings.heading != blank %}<strong style="display: block; font-size: 13px; color: #102a43; margin-bottom: 2px;">{{ block.settings.heading | escape }}</strong>{% endif %}
+                {% if block.settings.text != blank %}<span style="font-size: 12px; color: #475569; line-height: 1.45;">{{ block.settings.text | escape }}</span>{% endif %}
+              </div>
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+
+        <!-- Section A: Main Color Selection -->
+        <div class="color-selection-section">
+          <div class="color-section-header">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <h3 class="sub-heading-title">{{ section.settings.main_color_heading | default: 'Official Fabric Shade:' | escape }}</h3>
+              <span id="active-fabric-color-context" style="font-size: 11px; font-weight: 700; color: #008779; background: #e6fffa; border: 1px solid #99f6e4; padding: 2px 8px; border-radius: 999px;">
+                Crown™ Colors Only
+              </span>
+            </div>
+            <span class="selected-shade-pill">Selected: <strong id="active-main-color-label">Crown Ceil Blue</strong></span>
+          </div>
+
+          <!-- Dynamic Swatches Grid (Populated dynamically by selected fabric) -->
+          <div class="enamels-swatch-circles-grid" id="cust-swatch-circles-track" role="radiogroup" aria-label="Main Scrub Color">
+            <!-- Studio Configured Color Option Blocks -->
+            {%- for block in section.blocks -%}
+              {%- if block.type == 'color_option' and block.settings.visible -%}
+                <button
+                  type="button"
+                  class="cust-swatch-circle{% if forloop.first %} active{% endif %}"
+                  data-color-name="{{ block.settings.title | escape }}"
+                  data-color-hex="{{ block.settings.color_hex | default: '#008779' }}"
+                  data-fabric-slug="{{ block.settings.fabric_slug | downcase | default: 'all' }}"
+                  style="--swatch-bg: {{ block.settings.color_hex | default: '#008779' }};"
+                  title="{{ block.settings.title | escape }}"
+                  data-block-id="{{ block.id }}"
+                  {{ block.shopify_attributes }}
+                >
+                  {%- if block.settings.swatch_image != blank -%}
+                    <img src="{{ block.settings.swatch_image | image_url: width: 88, height: 88 }}" alt="{{ block.settings.title | escape }}" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">
+                  {%- endif -%}
+                  <span class="swatch-check">✓</span>
+                </button>
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+        </div>
+
+        <!-- Section B: Contrast Collar / Accent Selection -->
+        <div class="contrast-selection-section" style="margin-top: 28px;">
+          <h3 class="sub-heading-title" style="margin-bottom: 14px;">{{ section.settings.contrast_heading | default: 'Optional Contrast Accents:' | escape }}</h3>
+          <div class="contrast-options-grid">
+            <div class="contrast-card active" onclick="window.enamelsSetContrast('None', 0, this)" role="button" tabindex="0">
+              <span style="font-size: 16px;">✕</span>
+              <div>
+                <strong style="display: block; font-size: 13px; color: #102a43;">None</strong>
+                <span style="font-size: 11px; color: #64748b;">Solid body without contrast collar (+PKR 0)</span>
+              </div>
+            </div>
+
+            {%- for block in section.blocks -%}
+              {%- if block.type == 'contrast_option' and block.settings.visible -%}
+                <div
+                  class="contrast-card"
+                  data-block-id="{{ block.id }}"
+                  onclick="window.enamelsSetContrast('{{ block.settings.title | escape }}', {{ block.settings.price | default: 0 }}, this)"
+                  role="button"
+                  tabindex="0"
+                  {{ block.shopify_attributes }}
+                >
+                  <span
+                    style="
+                      display: inline-block;
+                      width: 24px;
+                      height: 24px;
+                      border-radius: 50%;
+                      background-color: {{ block.settings.contrast_hex | default: '#ffffff' }};
+                      border: 1px solid #cbd5e1;
+                      flex-shrink: 0;
+                    "
+                  ></span>
+                  <div>
+                    <strong style="display: block; font-size: 13px; color: #102a43;">{{ block.settings.title | escape }}</strong>
+                    <span style="font-size: 11px; color: #008779; font-weight: 700;">+PKR {{ block.settings.price | default: 0 }}</span>
+                  </div>
+                </div>
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+        </div>
+
+        <!-- Navigation Actions -->
+        <div class="wizard-nav-actions">
+          <button type="button" class="btn-step-prev" onclick="window.enamelsGoStep(1)">
+            ← Back to Fabric
+          </button>
+          <button type="button" class="btn-select-next" onclick="window.enamelsGoStep(3)">
+            Next: Choose Design →
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "3. Color & Contrast",
+  "tag": "section",
+  "class": "section-customizer-color",
+  "settings": [
+    {
+      "type": "text",
+      "id": "step_eyebrow",
+      "label": "Step Eyebrow",
+      "default": "Step 2 of 6"
+    },
+    {
+      "type": "text",
+      "id": "step_title",
+      "label": "Step Heading",
+      "default": "Choose Color & Contrast Accents"
+    },
+    {
+      "type": "textarea",
+      "id": "step_subtitle",
+      "label": "Step Subheading",
+      "default": "Select from official clinical shades formulated for your chosen fabric. Colors update automatically to reflect fabric availability."
+    },
+    {
+      "type": "text",
+      "id": "main_color_heading",
+      "label": "Main Color Heading",
+      "default": "Official Fabric Shade:"
+    },
+    {
+      "type": "text",
+      "id": "contrast_heading",
+      "label": "Contrast Heading",
+      "default": "Optional Contrast Accents:"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background color",
+      "default": "#f8fafc"
+    },
+    {
+      "type": "range",
+      "id": "container_max_width",
+      "min": 900,
+      "max": 1600,
+      "step": 20,
+      "unit": "px",
+      "label": "Container Max Width",
+      "default": 1140
+    }
+  ],
+  "blocks": [
+    {
+      "type": "color_option",
+      "name": "Color Swatch Option",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Color Name",
+          "default": "Crown Ceil Blue"
+        },
+        {
+          "type": "color",
+          "id": "color_hex",
+          "label": "Color Hex Swatch",
+          "default": "#6ba4b8"
+        },
+        {
+          "type": "image_picker",
+          "id": "swatch_image",
+          "label": "Optional Swatch Image"
+        },
+        {
+          "type": "text",
+          "id": "fabric_slug",
+          "label": "Assigned Fabric Slug",
+          "default": "crown",
+          "info": "Enter fabric identifier (e.g. crown, sprinter, tender, velora, or 'all')."
+        },
+        {
+          "type": "checkbox",
+          "id": "visible",
+          "label": "Visible",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "contrast_option",
+      "name": "Contrast Accent Option",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Contrast Accent Name",
+          "default": "White Clean Collar"
+        },
+        {
+          "type": "color",
+          "id": "contrast_hex",
+          "label": "Contrast Color Swatch",
+          "default": "#ffffff"
+        },
+        {
+          "type": "number",
+          "id": "price",
+          "label": "Additional Fee (PKR)",
+          "default": 250
+        },
+        {
+          "type": "checkbox",
+          "id": "visible",
+          "label": "Visible",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "instruction_note",
+      "name": "Instruction / Alert Note",
+      "settings": [
+        {
+          "type": "select",
+          "id": "style",
+          "label": "Callout Style",
+          "options": [
+            { "value": "info", "label": "Info (Teal)" },
+            { "value": "warning", "label": "Warning (Amber)" },
+            { "value": "important", "label": "Important (Rose)" },
+            { "value": "plain", "label": "Plain (Slate)" }
+          ],
+          "default": "info"
+        },
+        {
+          "type": "text",
+          "id": "icon",
+          "label": "Emoji Icon",
+          "default": "🎨"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Dye-Lot Uniformity"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Note Text",
+          "default": "All shades maintain strict dye-lot consistency across top and trouser pieces."
+        },
+        {
+          "type": "checkbox",
+          "id": "visible",
+          "label": "Visible",
+          "default": true
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "3. Color & Contrast"
+    }
+  ]
+}
+{% endschema %}
