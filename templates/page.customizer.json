@@ -2,6 +2,203 @@
   "sections": {
     "customizer_hero": {
       "type": "enamels-customizer-section",
+      "blocks": {
+        "fabric_crown": {
+          "type": "fabric_card",
+          "settings": {
+            "fabric_slug": "crown",
+            "title": "Crown™ Clinical Fabric",
+            "subtitle": "74% Poly, 20% Rayon, 6% Spandex",
+            "badge": "Crown Series",
+            "description": "Signature Crown blend: 74% Poly, 20% Rayon, 6% Spandex. Highly durable, fluid-repellent, wrinkle-free weave designed for intensive hospital shifts.",
+            "tags": "Crown Colors, 4-Way Stretch, Fluid Repellent, Wrinkle-Free",
+            "price": 0,
+            "assigned_colors": "Crown Ceil Blue: #6ba4b8\nCrown Royal Navy: #0f172a\nCrown Hunter Green: #14532d\nCrown Burgundy: #581c87\nCrown Deep Charcoal: #27272a\nCrown Caribbean Blue: #0284c7",
+            "visible": true
+          }
+        },
+        "fabric_sprinter": {
+          "type": "fabric_card",
+          "settings": {
+            "fabric_slug": "sprinter",
+            "title": "Sprinter™ Active Weave",
+            "subtitle": "85% Micro-Poly, 15% Spandex",
+            "badge": "Sprinter Series",
+            "description": "High-motion athletic clinical knit: 85% Micro-Poly, 15% Spandex. Ultra-breathable, moisture-wicking and flexible for fast-paced ER and surgical teams.",
+            "tags": "Sprinter Colors, Athletic Stretch, Moisture Wicking, Cooling",
+            "price": 350,
+            "assigned_colors": "Sprinter Slate Blue: #475569\nSprinter Obsidian Black: #18181b\nSprinter Olive Moss: #3f4e3b\nSprinter Wine: #4c0519\nSprinter Steel Grey: #64748b\nSprinter Atlantic Teal: #0f766e",
+            "visible": true
+          }
+        },
+        "fabric_tender": {
+          "type": "fabric_card",
+          "settings": {
+            "fabric_slug": "tender",
+            "title": "Tender™ Ultra-Soft Touch",
+            "subtitle": "70% Poly-Modal, 25% Rayon, 5% Lycra",
+            "badge": "Tender Series",
+            "description": "Butter-soft brushed microfiber: 70% Poly-Modal, 25% Rayon, 5% Lycra. Luxurious hand feel, gentle on sensitive skin during long 24-hour pediatric & clinical rounds.",
+            "tags": "Tender Colors, Butter-Soft, Hypoallergenic, Silky Drape",
+            "price": 450,
+            "assigned_colors": "Tender Lilac: #a855f7\nTender Powder Blue: #93c5fd\nTender Sage Green: #84cc16\nTender Blush Pink: #f472b6\nTender Soft Navy: #1e3a8a\nTender Mauve: #a21caf",
+            "visible": true
+          }
+        },
+        "fabric_velora": {
+          "type": "fabric_card",
+          "settings": {
+            "fabric_slug": "velora",
+            "title": "Velora™ Technical Flex",
+            "subtitle": "72% Polyester, 21% Rayon, 7% Spandex",
+            "badge": "Velora Series",
+            "description": "Signature 4-way technical stretch. Lightweight, wrinkle-free, breathable weave for dynamic clinical mobility.",
+            "tags": "Velora Colors, 4-Way Stretch, Anti-Static, Breathable",
+            "price": 250,
+            "assigned_colors": "Velora Ceil Blue: #6ba4b8\nVelora Royal Navy: #0f172a\nVelora Obsidian Black: #18181b\nVelora Olive Green: #3f4e3b\nVelora Hunter Green: #14532d\nVelora Burgundy: #581c87",
+            "visible": true
+          }
+        },
+        "trouser_jogger": {
+          "type": "trouser_cut",
+          "settings": {
+            "cut_key": "jogger",
+            "title": "Jogger Cut",
+            "badge": "POPULAR",
+            "icon": "🏃‍♂️",
+            "description": "Ribbed elastic ankle cuffs, modern athletic fit",
+            "visible": true
+          }
+        },
+        "trouser_cargo": {
+          "type": "trouser_cut",
+          "settings": {
+            "cut_key": "cargo",
+            "title": "Cargo Utility",
+            "badge": "UTILITY",
+            "icon": "🩺",
+            "description": "6 multi-pockets with instrument loops",
+            "visible": true
+          }
+        },
+        "trouser_straight": {
+          "type": "trouser_cut",
+          "settings": {
+            "cut_key": "straight",
+            "title": "Straight / Classic",
+            "badge": "",
+            "icon": "👔",
+            "description": "Traditional clean clinical drape, unbanded hem",
+            "visible": true
+          }
+        },
+        "trouser_slim": {
+          "type": "trouser_cut",
+          "settings": {
+            "cut_key": "slim",
+            "title": "Slim-Fit",
+            "badge": "",
+            "icon": "⚡",
+            "description": "Tapered athletic profile with ankle slit",
+            "visible": true
+          }
+        },
+        "size_s": {
+          "type": "customizer_size",
+          "settings": {
+            "size_key": "S",
+            "size_label": "Small (S)",
+            "gender": "all",
+            "top_length": 28,
+            "chest": 38,
+            "shoulder": 17.5,
+            "sleeve": 8,
+            "waist": 31,
+            "hip": 39,
+            "inseam": 29.5,
+            "thigh": 23
+          }
+        },
+        "size_m": {
+          "type": "customizer_size",
+          "settings": {
+            "size_key": "M",
+            "size_label": "Medium (M)",
+            "gender": "all",
+            "top_length": 29,
+            "chest": 40,
+            "shoulder": 18.5,
+            "sleeve": 8.5,
+            "waist": 33,
+            "hip": 42,
+            "inseam": 30.5,
+            "thigh": 24.5
+          }
+        },
+        "size_l": {
+          "type": "customizer_size",
+          "settings": {
+            "size_key": "L",
+            "size_label": "Large (L)",
+            "gender": "all",
+            "top_length": 30,
+            "chest": 43,
+            "shoulder": 19.5,
+            "sleeve": 9,
+            "waist": 36,
+            "hip": 45,
+            "inseam": 31,
+            "thigh": 26
+          }
+        },
+        "size_xl": {
+          "type": "customizer_size",
+          "settings": {
+            "size_key": "XL",
+            "size_label": "XL",
+            "gender": "all",
+            "top_length": 31,
+            "chest": 46,
+            "shoulder": 20.5,
+            "sleeve": 9.5,
+            "waist": 39,
+            "hip": 48,
+            "inseam": 31.5,
+            "thigh": 27.5
+          }
+        },
+        "size_2xl": {
+          "type": "customizer_size",
+          "settings": {
+            "size_key": "2XL",
+            "size_label": "2XL",
+            "gender": "all",
+            "top_length": 32,
+            "chest": 49,
+            "shoulder": 21.5,
+            "sleeve": 10,
+            "waist": 42,
+            "hip": 51,
+            "inseam": 32,
+            "thigh": 29
+          }
+        }
+      },
+      "block_order": [
+        "fabric_crown",
+        "fabric_sprinter",
+        "fabric_tender",
+        "fabric_velora",
+        "trouser_jogger",
+        "trouser_cargo",
+        "trouser_straight",
+        "trouser_slim",
+        "size_s",
+        "size_m",
+        "size_l",
+        "size_xl",
+        "size_2xl"
+      ],
       "settings": {
         "show_header": true,
         "badge": "Customize Your Own Scrub",

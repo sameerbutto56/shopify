@@ -782,9 +782,15 @@
       "settings": [
         {
           "type": "text",
+          "id": "fabric_slug",
+          "label": "Fabric Identifier (e.g. crown, sprinter, tender, velora)",
+          "default": "crown"
+        },
+        {
+          "type": "text",
           "id": "title",
           "label": "Fabric Name",
-          "default": "AeroDrape™ 4-Way Stretch"
+          "default": "Crown™ Clinical Fabric"
         },
         {
           "type": "text",
@@ -796,19 +802,19 @@
           "type": "text",
           "id": "badge",
           "label": "Card Badge Text",
-          "default": "PREMIUM"
+          "default": "Crown Series"
         },
         {
           "type": "textarea",
           "id": "description",
           "label": "Fabric Description",
-          "default": "Engineered for 24-hour shifts with fluid resistance and breathable micro-mesh."
+          "default": "Signature Crown blend: 74% Poly, 20% Rayon, 6% Spandex. Highly durable, fluid-repellent, wrinkle-free weave designed for intensive hospital shifts."
         },
         {
           "type": "text",
           "id": "tags",
           "label": "Feature Tags (comma separated)",
-          "default": "4-Way Stretch, Fluid Repellent, Wrinkle Free"
+          "default": "Crown Colors, 4-Way Stretch, Fluid Repellent, Wrinkle-Free"
         },
         {
           "type": "number",
@@ -820,6 +826,55 @@
           "type": "image_picker",
           "id": "image",
           "label": "Fabric Swatch Image"
+        },
+        {
+          "type": "textarea",
+          "id": "assigned_colors",
+          "label": "Assigned Colors (Name: #hexCode per line)",
+          "default": "Crown Ceil Blue: #6ba4b8\nCrown Royal Navy: #0f172a\nCrown Hunter Green: #14532d\nCrown Burgundy: #581c87\nCrown Deep Charcoal: #27272a\nCrown Caribbean Blue: #0284c7",
+          "info": "List each color on a new line in format 'Color Name: #hexCode'. ONLY these colors will appear in Step 2 when this fabric is chosen."
+        },
+        {
+          "type": "checkbox",
+          "id": "visible",
+          "label": "Visible",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "trouser_cut",
+      "name": "Trouser Cut & Hem Style",
+      "settings": [
+        {
+          "type": "text",
+          "id": "cut_key",
+          "label": "Cut Key (e.g. jogger, cargo, straight, slim)",
+          "default": "jogger"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Cut Name",
+          "default": "Jogger Cut"
+        },
+        {
+          "type": "text",
+          "id": "badge",
+          "label": "Badge (e.g. POPULAR, UTILITY)",
+          "default": "POPULAR"
+        },
+        {
+          "type": "text",
+          "id": "icon",
+          "label": "Emoji / Icon",
+          "default": "🏃‍♂️"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description",
+          "default": "Ribbed elastic ankle cuffs, modern athletic fit"
         },
         {
           "type": "checkbox",

@@ -260,93 +260,235 @@
 
             <!-- Volume Tier Eligibility Note -->
             <div class="bulk-card__tier-hint">
-              <span>⚡ Bulk eligible • Min. {{ min_qty }} units</span>
+              <span>⚡ Bulk eligible • Mix any sizes</span>
             </div>
 
-            <!-- VARIANT SELECTION (Size / Options) -->
-            {%- if product.has_only_default_variant == false -%}
+            {%- liquid
+              assign size_opt = null
+              assign color_opt = null
+
+              for opt in product.options_with_values
+                assign opt_n = opt.name | downcase
+                if opt_n contains 'size' or opt_n contains 'sizing'
+                  assign size_opt = opt
+                elsif opt_n contains 'col' or opt_n contains 'shade'
+                  assign color_opt = opt
+                endif
+              endfor
+
+              if size_opt == null and product.options_with_values.size > 0
+                if color_opt != null and product.options_with_values.size == 2
+                  for opt in product.options_with_values
+                    if opt.position != color_opt.position
+                      assign size_opt = opt
+                    endif
+                  endfor
+                elsif color_opt == null
+                  assign size_opt = product.options_with_values.first
+                endif
+              endif
+            -%}
+
+            <!-- COLOR SELECTION (If available) -->
+            {%- if color_opt != null -%}
               <div class="bulk-card__variants-area">
-                <!-- Size Options -->
-                {%- for option in product.options_with_values -%}
-                  {%- assign opt_name_lower = option.name | downcase -%}
-                  <div class="bulk-card__opt-group">
-                    <span class="opt-label">{{ option.name }}:</span>
-                    <div class="opt-pills-row" data-option-index="{{ forloop.index0 }}">
-                      {%- for value in option.values -%}
-                        <button
-                          type="button"
-                          class="bulk-opt-pill{% if forloop.first %} is-selected{% endif %}"
-                          data-option-position="{{ option.position }}"
-                          data-value="{{ value | escape }}"
-                          onclick="window.enamelsSelectBulkOption('{{ product.id }}', {{ option.position }}, '{{ value | escape }}', this)"
-                        >
-                          {{ value }}
-                        </button>
-                      {%- endfor -%}
-                    </div>
+                <div class="bulk-card__opt-group">
+                  <span class="opt-label">{{ color_opt.name }}:</span>
+                  <div class="opt-pills-row" data-option-position="{{ color_opt.position }}">
+                    {%- for value in color_opt.values -%}
+                      <button
+                        type="button"
+                        class="bulk-opt-pill{% if forloop.first %} is-selected{% endif %}"
+                        data-option-position="{{ color_opt.position }}"
+                        data-value="{{ value | escape }}"
+                        onclick="window.enamelsSelectBulkOption('{{ product.id }}', {{ color_opt.position }}, '{{ value | escape }}', this)"
+                      >
+                        {{ value }}
+                      </button>
+                    {%- endfor -%}
                   </div>
-                {%- endfor -%}
+                </div>
               </div>
             {%- endif -%}
 
-            <!-- BULK QUANTITY SELECTION CONTROLS -->
-            <div class="bulk-card__qty-section">
-              <div class="qty-header">
-                <span class="qty-label">Bulk Order Quantity:</span>
-                <span class="qty-tier-indicator" id="bulk-tier-tag-{{ product.id }}">Tier 1 (10–24)</span>
-              </div>
-
-              <!-- Quick Volume Presets -->
-              <div class="qty-presets-row">
-                <button type="button" class="qty-preset-btn is-active" onclick="window.enamelsSetBulkCardQty('{{ product.id }}', 10, this)">10</button>
-                <button type="button" class="qty-preset-btn" onclick="window.enamelsSetBulkCardQty('{{ product.id }}', 25, this)">25</button>
-                <button type="button" class="qty-preset-btn" onclick="window.enamelsSetBulkCardQty('{{ product.id }}', 50, this)">50</button>
-                <button type="button" class="qty-preset-btn" onclick="window.enamelsSetBulkCardQty('{{ product.id }}', 100, this)">100</button>
-              </div>
-
-              <!-- Quantity Input Stepper -->
-              <div class="qty-stepper-row">
-                <div class="qty-stepper">
-                  <button type="button" class="stepper-btn" onclick="window.enamelsStepBulkQty('{{ product.id }}', -1)" aria-label="Decrease quantity">−</button>
-                  <input
-                    type="number"
-                    id="bulk-qty-input-{{ product.id }}"
-                    class="stepper-input"
-                    value="{{ min_qty }}"
-                    min="{{ min_qty }}"
-                    max="10000"
-                    step="1"
-                    oninput="window.enamelsOnBulkQtyInput('{{ product.id }}')"
-                  >
-                  <button type="button" class="stepper-btn" onclick="window.enamelsStepBulkQty('{{ product.id }}', 1)" aria-label="Increase quantity">+</button>
+            {%- if size_opt != null -%}
+              <!-- MULTI-SIZE SELECTION MATRIX -->
+              <div class="bulk-multi-size-container" id="bulk-size-matrix-{{ product.id }}">
+                <div class="bulk-size-matrix-head">
+                  <span class="matrix-th-size">Size</span>
+                  <span class="matrix-th-stock">Stock</span>
+                  <span class="matrix-th-qty">Quantity</span>
                 </div>
 
-                <!-- Live Subtotal Preview -->
-                <div class="qty-subtotal-box">
-                  <span class="subtotal-label">Est. Total:</span>
-                  <strong class="subtotal-amount" id="bulk-subtotal-{{ product.id }}">
-                    {{ first_variant.price | times: min_qty | money }}
-                  </strong>
+                <div class="bulk-size-rows-wrap" id="bulk-size-rows-{{ product.id }}">
+                  {%- for size_val in size_opt.values -%}
+                    {%- liquid
+                      assign matched_v = null
+                      for v in product.variants
+                        assign match_color = true
+                        if color_opt != null
+                          assign c_idx = color_opt.position | minus: 1
+                          if v.options[c_idx] != color_opt.values.first
+                            assign match_color = false
+                          endif
+                        endif
+                        assign s_idx = size_opt.position | minus: 1
+                        if v.options[s_idx] == size_val and match_color
+                          assign matched_v = v
+                          break
+                        endif
+                      endfor
+                      if matched_v == null
+                        for v in product.variants
+                          assign s_idx = size_opt.position | minus: 1
+                          if v.options[s_idx] == size_val
+                            assign matched_v = v
+                            break
+                          endif
+                        endfor
+                      endif
+                      if matched_v == null
+                        assign matched_v = first_variant
+                      endif
+                    -%}
+
+                    <div class="bulk-size-row is-zero-qty" data-size="{{ size_val | escape }}" data-variant-id="{{ matched_v.id }}">
+                      <div class="bm-col-size">
+                        <span class="size-pill-badge">{{ size_val }}</span>
+                      </div>
+                      <div class="bm-col-stock">
+                        {%- if matched_v != null and matched_v.available -%}
+                          <span class="stock-badge in-stock">In Stock</span>
+                        {%- else -%}
+                          <span class="stock-badge out-stock">Sold Out</span>
+                        {%- endif -%}
+                      </div>
+                      <div class="bm-col-qty">
+                        <div class="size-stepper">
+                          <button
+                            type="button"
+                            class="size-step-btn"
+                            onclick="window.enamelsStepSizeQty('{{ product.id }}', '{{ size_val | escape }}', -1)"
+                            {% unless matched_v.available %}disabled{% endunless %}
+                            aria-label="Decrease quantity"
+                          >−</button>
+                          <input
+                            type="number"
+                            min="0"
+                            max="5000"
+                            step="1"
+                            class="size-qty-input"
+                            id="bulk-size-qty-{{ product.id }}-{{ forloop.index }}"
+                            data-product-id="{{ product.id }}"
+                            data-size="{{ size_val | escape }}"
+                            data-variant-id="{{ matched_v.id }}"
+                            data-price="{{ matched_v.price | default: product.price }}"
+                            value="0"
+                            {% unless matched_v.available %}disabled{% endunless %}
+                            oninput="window.enamelsOnMultiSizeChange('{{ product.id }}')"
+                          >
+                          <button
+                            type="button"
+                            class="size-step-btn"
+                            onclick="window.enamelsStepSizeQty('{{ product.id }}', '{{ size_val | escape }}', 1)"
+                            {% unless matched_v.available %}disabled{% endunless %}
+                            aria-label="Increase quantity"
+                          >+</button>
+                        </div>
+                      </div>
+                    </div>
+                  {%- endfor -%}
+                </div>
+
+                <!-- Quick Preset Distribution Row -->
+                <div class="bulk-quick-dist-row">
+                  <span class="dist-label">Presets:</span>
+                  <button type="button" class="quick-dist-btn" onclick="window.enamelsDistributeBulkPreset('{{ product.id }}', 10)">10</button>
+                  <button type="button" class="quick-dist-btn" onclick="window.enamelsDistributeBulkPreset('{{ product.id }}', 25)">25</button>
+                  <button type="button" class="quick-dist-btn" onclick="window.enamelsDistributeBulkPreset('{{ product.id }}', 50)">50</button>
+                  <button type="button" class="quick-dist-btn is-clear" onclick="window.enamelsDistributeBulkPreset('{{ product.id }}', 0)">Clear (0)</button>
+                </div>
+
+                <!-- Live Multi-Size Matrix Summary -->
+                <div class="bulk-matrix-summary">
+                  <div class="summary-left">
+                    <span class="summary-label">Total Units:</span>
+                    <strong class="matrix-total-badge" id="bulk-matrix-total-qty-{{ product.id }}">0</strong>
+                    <span class="summary-tier" id="bulk-tier-badge-{{ product.id }}">Min. 1 unit</span>
+                  </div>
+                  <div class="summary-right">
+                    <span class="summary-label">Est. Total:</span>
+                    <strong class="matrix-subtotal-val" id="bulk-matrix-total-price-{{ product.id }}">PKR 0</strong>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <!-- ACTION BUTTON: ADD TO CART -->
-            <div class="bulk-card__action">
-              <button
-                type="button"
-                class="btn-bulk-add-cart"
-                id="bulk-add-btn-{{ product.id }}"
-                onclick="window.enamelsAddBulkProductToCart('{{ product.id }}')"
-                data-selected-variant-id="{{ first_variant.id }}"
-                data-unit-price="{{ first_variant.price }}"
-                data-min-qty="{{ min_qty }}"
-              >
-                <span class="btn-icon">🛒</span>
-                <span class="btn-text" id="bulk-btn-text-{{ product.id }}">Add {{ min_qty }} Units to Cart</span>
-                <span class="btn-spinner" style="display: none;">Adding to Cart...</span>
-              </button>
-            </div>
+              <!-- ACTION BUTTON: ADD TO CART (Multi-Size) -->
+              <div class="bulk-card__action">
+                <button
+                  type="button"
+                  class="btn-bulk-add-cart"
+                  id="bulk-add-btn-{{ product.id }}"
+                  onclick="window.enamelsAddBulkProductToCart('{{ product.id }}')"
+                  data-has-multi-size="true"
+                  data-base-price="{{ first_variant.price }}"
+                  data-min-qty="{{ min_qty }}"
+                  disabled
+                >
+                  <span class="btn-icon">🛒</span>
+                  <span class="btn-text" id="bulk-btn-text-{{ product.id }}">Select Size Quantities</span>
+                  <span class="btn-spinner" style="display: none;">Adding to Cart...</span>
+                </button>
+              </div>
+
+            {%- else -%}
+              <!-- SINGLE VARIANT / ACCESSORY FALLBACK STEPPER -->
+              <div class="bulk-card__qty-section">
+                <div class="qty-header">
+                  <span class="qty-label">Quantity:</span>
+                  <span class="qty-tier-indicator" id="bulk-tier-tag-{{ product.id }}">Tier 1 (10–24)</span>
+                </div>
+                <div class="qty-stepper-row">
+                  <div class="qty-stepper">
+                    <button type="button" class="stepper-btn" onclick="window.enamelsStepBulkQty('{{ product.id }}', -1)" aria-label="Decrease quantity">−</button>
+                    <input
+                      type="number"
+                      id="bulk-qty-input-{{ product.id }}"
+                      class="stepper-input"
+                      value="{{ min_qty }}"
+                      min="1"
+                      max="10000"
+                      step="1"
+                      oninput="window.enamelsOnBulkQtyInput('{{ product.id }}')"
+                    >
+                    <button type="button" class="stepper-btn" onclick="window.enamelsStepBulkQty('{{ product.id }}', 1)" aria-label="Increase quantity">+</button>
+                  </div>
+                  <div class="qty-subtotal-box">
+                    <span class="subtotal-label">Est. Total:</span>
+                    <strong class="subtotal-amount" id="bulk-subtotal-{{ product.id }}">
+                      {{ first_variant.price | times: min_qty | money }}
+                    </strong>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bulk-card__action">
+                <button
+                  type="button"
+                  class="btn-bulk-add-cart"
+                  id="bulk-add-btn-{{ product.id }}"
+                  onclick="window.enamelsAddBulkProductToCart('{{ product.id }}')"
+                  data-has-multi-size="false"
+                  data-selected-variant-id="{{ first_variant.id }}"
+                  data-unit-price="{{ first_variant.price }}"
+                  data-min-qty="{{ min_qty }}"
+                >
+                  <span class="btn-icon">🛒</span>
+                  <span class="btn-text" id="bulk-btn-text-{{ product.id }}">Add {{ min_qty }} Units to Cart</span>
+                  <span class="btn-spinner" style="display: none;">Adding to Cart...</span>
+                </button>
+              </div>
+            {%- endif -%}
 
           </div>
 
@@ -931,6 +1073,224 @@
     background: #102a43;
     color: #ffffff;
     border-color: #102a43;
+  }
+
+  /* MULTI-SIZE MATRIX STYLES */
+  .bulk-multi-size-container {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 8px 0 14px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+  }
+
+  .bulk-size-matrix-head {
+    display: grid;
+    grid-template-columns: 2fr 1.2fr 2.4fr;
+    align-items: center;
+    background: #f1f5f9;
+    padding: 7px 10px;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 10px;
+    font-weight: 800;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .bulk-size-rows-wrap {
+    max-height: 200px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  .bulk-size-row {
+    display: grid;
+    grid-template-columns: 2fr 1.2fr 2.4fr;
+    align-items: center;
+    padding: 6px 10px;
+    border-bottom: 1px solid #f8fafc;
+    transition: background 0.15s ease;
+  }
+
+  .bulk-size-row:last-child {
+    border-bottom: none;
+  }
+
+  .bulk-size-row.has-qty {
+    background: #f0fdfa;
+  }
+
+  .size-pill-badge {
+    display: inline-block;
+    padding: 2px 7px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #0f172a;
+    white-space: nowrap;
+  }
+
+  .stock-badge {
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .stock-badge.in-stock {
+    color: #059669;
+  }
+
+  .stock-badge.out-stock {
+    color: #ef4444;
+  }
+
+  .size-stepper {
+    display: inline-flex;
+    align-items: center;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    overflow: hidden;
+    height: 28px;
+    width: 100%;
+    max-width: 105px;
+    margin-left: auto;
+  }
+
+  .size-step-btn {
+    width: 26px;
+    height: 100%;
+    background: #f8fafc;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 700;
+    color: #334155;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.1s;
+    user-select: none;
+  }
+
+  .size-step-btn:hover:not(:disabled) {
+    background: #e2e8f0;
+  }
+
+  .size-step-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .size-qty-input {
+    width: 100%;
+    height: 100%;
+    border: none;
+    border-left: 1px solid #e2e8f0;
+    border-right: 1px solid #e2e8f0;
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #0f172a;
+    padding: 0 2px;
+    -moz-appearance: textfield;
+  }
+
+  .size-qty-input::-webkit-outer-spin-button,
+  .size-qty-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .size-qty-input:disabled {
+    background: #f1f5f9;
+    color: #94a3b8;
+  }
+
+  .bulk-quick-dist-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 10px;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    font-size: 10.5px;
+    flex-wrap: wrap;
+  }
+
+  .dist-label {
+    font-weight: 700;
+    color: #64748b;
+    margin-right: 2px;
+  }
+
+  .quick-dist-btn {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #334155;
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+
+  .quick-dist-btn:hover {
+    background: #102a43;
+    color: #ffffff;
+    border-color: #102a43;
+  }
+
+  .quick-dist-btn.is-clear {
+    color: #dc2626;
+    border-color: #fecaca;
+    background: #fef2f2;
+    margin-left: auto;
+  }
+
+  .quick-dist-btn.is-clear:hover {
+    background: #dc2626;
+    color: #ffffff;
+  }
+
+  .bulk-matrix-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 10px;
+    background: #f1f5f9;
+    border-top: 1.5px solid #cbd5e1;
+    font-size: 11px;
+  }
+
+  .matrix-total-badge {
+    font-size: 13px;
+    font-weight: 800;
+    color: #008779;
+    margin-left: 4px;
+  }
+
+  .summary-tier {
+    display: inline-block;
+    font-size: 9.5px;
+    font-weight: 800;
+    color: #0369a1;
+    background: #e0f2fe;
+    padding: 1px 5px;
+    border-radius: 3px;
+    margin-left: 6px;
+  }
+
+  .matrix-subtotal-val {
+    font-size: 13px;
+    font-weight: 800;
+    color: #0f172a;
+    margin-left: 4px;
   }
 
   /* QUANTITY */
@@ -1764,70 +2124,205 @@
         pillBtn.classList.add('is-selected');
       }
 
-      // Read current selections across all option rows in this card
-      var selectedOptions = [];
-      var allRows = card.querySelectorAll('.opt-pills-row');
-      allRows.forEach(function(row) {
-        var activePill = row.querySelector('.bulk-opt-pill.is-selected');
-        if (activePill) {
-          selectedOptions.push(activePill.getAttribute('data-value'));
-        }
-      });
+      var selectedColor = optionValue;
 
       // Parse JSON variants for this product
       var scriptData = document.getElementById('bulk-variants-data-' + productId);
       if (!scriptData) return;
       var variants = JSON.parse(scriptData.textContent || '[]');
 
-      // Find matching variant
-      var matchedVariant = variants.find(function(v) {
-        if (!v.options || v.options.length !== selectedOptions.length) return false;
-        for (var i = 0; i < selectedOptions.length; i++) {
-          if (v.options[i] !== selectedOptions[i]) return false;
+      var matrix = document.getElementById('bulk-size-matrix-' + productId);
+      if (matrix) {
+        // MULTI-SIZE MATRIX: update each size row with the variant corresponding to (selectedColor, size)
+        var rows = matrix.querySelectorAll('.bulk-size-row');
+        var colorIdx = optionPosition - 1;
+
+        rows.forEach(function(row) {
+          var sizeVal = row.getAttribute('data-size');
+          var input = row.querySelector('.size-qty-input');
+          var stockBadge = row.querySelector('.stock-badge');
+          var stepBtns = row.querySelectorAll('.size-step-btn');
+
+          var matched = variants.find(function(v) {
+            if (!v.options) return false;
+            var cMatch = v.options[colorIdx] === selectedColor;
+            var sMatch = v.options.some(function(opt, idx) {
+              return idx !== colorIdx && opt === sizeVal;
+            });
+            return cMatch && sMatch;
+          });
+
+          if (!matched) {
+            matched = variants.find(function(v) {
+              return v.options && v.options.includes(sizeVal) && (v.options.includes(selectedColor) || variants.length <= 1);
+            });
+          }
+
+          if (matched) {
+            row.setAttribute('data-variant-id', matched.id);
+            if (input) {
+              input.setAttribute('data-variant-id', matched.id);
+              input.setAttribute('data-price', matched.price);
+              input.disabled = !matched.available;
+            }
+            stepBtns.forEach(function(btn) { btn.disabled = !matched.available; });
+
+            if (stockBadge) {
+              if (matched.available) {
+                stockBadge.className = 'stock-badge in-stock';
+                stockBadge.textContent = 'In Stock';
+              } else {
+                stockBadge.className = 'stock-badge out-stock';
+                stockBadge.textContent = 'Sold Out';
+              }
+            }
+
+            var imgEl = document.getElementById('bulk-card-img-' + productId);
+            if (imgEl && matched.featured_image) {
+              imgEl.src = matched.featured_image;
+            }
+          }
+        });
+
+        window.enamelsOnMultiSizeChange(productId);
+      } else {
+        // SINGLE VARIANT FALLBACK:
+        var matchedVariant = variants.find(function(v) {
+          return v.options && v.options[optionPosition - 1] === selectedColor;
+        }) || variants[0];
+
+        if (matchedVariant) {
+          var addBtn = document.getElementById('bulk-add-btn-' + productId);
+          var priceEl = document.getElementById('bulk-price-' + productId);
+          var compareEl = document.getElementById('bulk-compare-' + productId);
+          var imgEl = document.getElementById('bulk-card-img-' + productId);
+
+          if (addBtn) {
+            addBtn.setAttribute('data-selected-variant-id', matchedVariant.id);
+            addBtn.setAttribute('data-unit-price', matchedVariant.price);
+            if (!matchedVariant.available) {
+              addBtn.disabled = true;
+              document.getElementById('bulk-btn-text-' + productId).textContent = 'Sold Out';
+            } else {
+              addBtn.disabled = false;
+              var curQty = parseInt(document.getElementById('bulk-qty-input-' + productId).value, 10) || 10;
+              document.getElementById('bulk-btn-text-' + productId).textContent = 'Add ' + curQty + ' Units to Cart';
+            }
+          }
+
+          if (priceEl) priceEl.textContent = formatMoney(matchedVariant.price);
+          if (compareEl) {
+            if (matchedVariant.compare_at_price > matchedVariant.price) {
+              compareEl.textContent = formatMoney(matchedVariant.compare_at_price);
+              compareEl.style.display = 'inline';
+            } else {
+              compareEl.style.display = 'none';
+            }
+          }
+
+          if (imgEl && matchedVariant.featured_image) {
+            imgEl.src = matchedVariant.featured_image;
+          }
+
+          window.enamelsOnBulkQtyInput(productId);
         }
-        return true;
+      }
+    };
+
+    // 2B. STEPPER FOR INDIVIDUAL SIZE IN MULTI-SIZE MATRIX
+    window.enamelsStepSizeQty = function(productId, sizeVal, delta) {
+      var matrix = document.getElementById('bulk-size-matrix-' + productId);
+      if (!matrix) return;
+
+      var input = matrix.querySelector('.size-qty-input[data-size="' + sizeVal.replace(/"/g, '\\"') + '"]');
+      if (!input || input.disabled) return;
+
+      var current = parseInt(input.value, 10) || 0;
+      var next = current + delta;
+      if (next < 0) next = 0;
+      input.value = next;
+
+      window.enamelsOnMultiSizeChange(productId);
+    };
+
+    // 2C. MULTI-SIZE CHANGE LISTENER & TOTALS CALCULATOR
+    window.enamelsOnMultiSizeChange = function(productId) {
+      var matrix = document.getElementById('bulk-size-matrix-' + productId);
+      var addBtn = document.getElementById('bulk-add-btn-' + productId);
+      if (!matrix || !addBtn) return;
+
+      var inputs = matrix.querySelectorAll('.size-qty-input');
+      var totalUnits = 0;
+      var subtotal = 0;
+
+      inputs.forEach(function(inp) {
+        var row = inp.closest('.bulk-size-row');
+        var q = parseInt(inp.value, 10);
+        if (isNaN(q) || q < 0) q = 0;
+        inp.value = q;
+
+        var price = parseInt(inp.getAttribute('data-price') || '0', 10);
+
+        if (q > 0) {
+          totalUnits += q;
+          subtotal += (price * q);
+          if (row) row.classList.remove('is-zero-qty');
+        } else {
+          if (row) row.classList.add('is-zero-qty');
+        }
       });
 
-      if (!matchedVariant && variants.length > 0) {
-        matchedVariant = variants[0];
+      var totalBadge = document.getElementById('bulk-matrix-total-qty-' + productId);
+      var tierBadge = document.getElementById('bulk-tier-badge-' + productId);
+      var subtotalBadge = document.getElementById('bulk-matrix-total-price-' + productId);
+      var btnText = document.getElementById('bulk-btn-text-' + productId);
+
+      if (totalBadge) totalBadge.textContent = totalUnits;
+      if (tierBadge) {
+        if (totalUnits > 0) {
+          tierBadge.textContent = getTierTag(totalUnits);
+          tierBadge.style.display = 'inline-block';
+        } else {
+          tierBadge.textContent = 'Min. 1 unit';
+        }
+      }
+      if (subtotalBadge) subtotalBadge.textContent = formatMoney(subtotal);
+
+      if (totalUnits > 0) {
+        addBtn.disabled = false;
+        if (btnText) btnText.textContent = 'Add ' + totalUnits + ' Units to Cart (' + formatMoney(subtotal) + ')';
+      } else {
+        addBtn.disabled = true;
+        if (btnText) btnText.textContent = 'Select Size Quantities';
+      }
+    };
+
+    // 2D. DISTRIBUTE PRESET QUANTITIES ACROSS SIZES
+    window.enamelsDistributeBulkPreset = function(productId, targetTotal) {
+      var matrix = document.getElementById('bulk-size-matrix-' + productId);
+      if (!matrix) return;
+
+      var inputs = Array.from(matrix.querySelectorAll('.size-qty-input')).filter(function(inp) {
+        return !inp.disabled;
+      });
+
+      if (inputs.length === 0) return;
+
+      if (targetTotal === 0) {
+        inputs.forEach(function(inp) { inp.value = 0; });
+        window.enamelsOnMultiSizeChange(productId);
+        return;
       }
 
-      if (matchedVariant) {
-        var addBtn = document.getElementById('bulk-add-btn-' + productId);
-        var priceEl = document.getElementById('bulk-price-' + productId);
-        var compareEl = document.getElementById('bulk-compare-' + productId);
-        var imgEl = document.getElementById('bulk-card-img-' + productId);
+      var count = inputs.length;
+      var base = Math.floor(targetTotal / count);
+      var remainder = targetTotal % count;
 
-        if (addBtn) {
-          addBtn.setAttribute('data-selected-variant-id', matchedVariant.id);
-          addBtn.setAttribute('data-unit-price', matchedVariant.price);
-          if (!matchedVariant.available) {
-            addBtn.disabled = true;
-            document.getElementById('bulk-btn-text-' + productId).textContent = 'Sold Out';
-          } else {
-            addBtn.disabled = false;
-            var curQty = parseInt(document.getElementById('bulk-qty-input-' + productId).value, 10) || 10;
-            document.getElementById('bulk-btn-text-' + productId).textContent = 'Add ' + curQty + ' Units to Cart';
-          }
-        }
+      inputs.forEach(function(inp, idx) {
+        inp.value = base + (idx < remainder ? 1 : 0);
+      });
 
-        if (priceEl) priceEl.textContent = formatMoney(matchedVariant.price);
-        if (compareEl) {
-          if (matchedVariant.compare_at_price > matchedVariant.price) {
-            compareEl.textContent = formatMoney(matchedVariant.compare_at_price);
-            compareEl.style.display = 'inline';
-          } else {
-            compareEl.style.display = 'none';
-          }
-        }
-
-        if (imgEl && matchedVariant.featured_image) {
-          imgEl.src = matchedVariant.featured_image;
-        }
-
-        // Recalculate subtotal
-        window.enamelsOnBulkQtyInput(productId);
-      }
+      window.enamelsOnMultiSizeChange(productId);
     };
 
     // 3. SET QUANTITY PRESET
@@ -1899,21 +2394,73 @@
       }
     };
 
-    // 6. ADD TO CART (Genuine Shopify API /cart/add.js)
+    // 6. ADD TO CART (Genuine Shopify API /cart/add.js - Unified Batch & Multi-Size)
     window.enamelsAddBulkProductToCart = function(productId) {
       var addBtn = document.getElementById('bulk-add-btn-' + productId);
-      var input = document.getElementById('bulk-qty-input-' + productId);
       var card = document.getElementById('bulk-card-' + productId);
-      if (!addBtn || !input || !card) return;
+      if (!addBtn || !card) return;
 
-      var variantId = parseInt(addBtn.getAttribute('data-selected-variant-id'), 10);
-      var qty = parseInt(input.value, 10) || 10;
       var cardTitle = card.querySelector('.bulk-card__title a')?.textContent?.trim() || 'Medical Apparel';
       var categoryTag = card.getAttribute('data-category') || 'scrubs';
+      var hasMultiSize = addBtn.getAttribute('data-has-multi-size') === 'true';
 
-      if (!variantId) {
-        alert('Please select an available variant.');
-        return;
+      var itemsToAdd = [];
+
+      if (hasMultiSize) {
+        var matrix = document.getElementById('bulk-size-matrix-' + productId);
+        if (!matrix) return;
+
+        var inputs = matrix.querySelectorAll('.size-qty-input');
+        var totalUnits = 0;
+
+        inputs.forEach(function(inp) {
+          var q = parseInt(inp.value, 10) || 0;
+          var vId = parseInt(inp.getAttribute('data-variant-id'), 10);
+          var sVal = inp.getAttribute('data-size');
+          if (vId && q > 0) {
+            totalUnits += q;
+            itemsToAdd.push({
+              id: vId,
+              quantity: q,
+              properties: {
+                'Order Type': 'Bulk Order',
+                'Department': categoryTag.toUpperCase(),
+                'Size': sVal,
+                'Volume Tier': getTierTag(totalUnits)
+              }
+            });
+          }
+        });
+
+        if (itemsToAdd.length === 0) {
+          alert('Please enter at least 1 unit in any size.');
+          return;
+        }
+
+        var finalTier = getTierTag(totalUnits);
+        itemsToAdd.forEach(function(item) {
+          item.properties['Volume Tier'] = finalTier;
+        });
+
+      } else {
+        var variantId = parseInt(addBtn.getAttribute('data-selected-variant-id'), 10);
+        var input = document.getElementById('bulk-qty-input-' + productId);
+        var qty = parseInt(input ? input.value : '10', 10) || 10;
+
+        if (!variantId) {
+          alert('Please select an available variant.');
+          return;
+        }
+
+        itemsToAdd.push({
+          id: variantId,
+          quantity: qty,
+          properties: {
+            'Order Type': 'Bulk Order',
+            'Department': categoryTag.toUpperCase(),
+            'Volume Tier': getTierTag(qty)
+          }
+        });
       }
 
       // UI Loading state
@@ -1923,24 +2470,14 @@
       if (btnSpinner) btnSpinner.style.display = 'inline';
       addBtn.disabled = true;
 
-      // Call genuine Shopify /cart/add.js
+      // Call genuine Shopify /cart/add.js with items array
       fetch('/cart/add.js', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json'
         },
-        body: JSON.stringify({
-          items: [{
-            id: variantId,
-            quantity: qty,
-            properties: {
-              'Order Type': 'Bulk Order',
-              'Department': categoryTag.toUpperCase(),
-              'Volume Tier': getTierTag(qty)
-            }
-          }]
-        })
+        body: JSON.stringify({ items: itemsToAdd })
       })
       .then(function(res) {
         if (!res.ok) {
@@ -1954,8 +2491,8 @@
         if (btnSpinner) btnSpinner.style.display = 'none';
         addBtn.disabled = false;
 
-        // Visual confirmation
-        showToast('Added ' + qty + ' × ' + cardTitle + ' to Cart!');
+        var totalPieces = itemsToAdd.reduce(function(acc, it) { return acc + it.quantity; }, 0);
+        showToast('Added ' + totalPieces + ' units (' + cardTitle + ') across ' + itemsToAdd.length + ' size(s) to Cart!');
 
         // Update Cart Bubble count
         fetch('/cart.js')
@@ -2132,14 +2669,27 @@
     });
 
     // Initialize first load
-    document.addEventListener('DOMContentLoaded', function() {
+    function initBulkCards() {
       var container = document.getElementById('enamels-bulk-section-{{ sec_id }}');
       if (!container) return;
       var cards = container.querySelectorAll('.enamels-bulk-card');
       cards.forEach(function(c) {
         var pId = c.getAttribute('data-product-id');
-        if (pId) window.enamelsOnBulkQtyInput(pId);
+        if (pId) {
+          var matrix = document.getElementById('bulk-size-matrix-' + pId);
+          if (matrix) {
+            window.enamelsOnMultiSizeChange(pId);
+          } else {
+            window.enamelsOnBulkQtyInput(pId);
+          }
+        }
       });
-    });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initBulkCards);
+    } else {
+      initBulkCards();
+    }
   })();
 </script>

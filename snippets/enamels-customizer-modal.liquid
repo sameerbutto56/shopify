@@ -32,6 +32,13 @@
       </button>
     </div>
 
+    {% if request.design_mode %}
+      <div class="customizer-studio-notice-bar" style="background: #102a43; color: #ffffff; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; border-bottom: 2px solid #008779;">
+        <span>🛠️ <strong>Theme Studio:</strong> To edit customizer fabrics, colors, sizes, and trouser cuts in the sidebar, open the Customizer Page.</span>
+        <a href="/pages/customizer" style="background: #008779; color: #ffffff; padding: 6px 14px; border-radius: 6px; font-weight: 700; text-decoration: none; font-size: 12px; white-space: nowrap;">Open Customizer Page in Studio →</a>
+      </div>
+    {% endif %}
+
     <div class="enamels-customizer-modal-body">
       {% render 'enamels-customization-wizard' %}
     </div>
@@ -192,6 +199,10 @@
     } catch(e) {}
 
     window.openCustomizerModal = function() {
+      if (isDesignMode) {
+        window.location.href = '/pages/customizer';
+        return;
+      }
       var modal = document.getElementById('enamels-customizer-modal-overlay');
       if (modal) {
         modal.style.display = 'flex';

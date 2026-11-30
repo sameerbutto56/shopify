@@ -201,7 +201,7 @@
           <a
             href="/pages/customizer"
             class="enamels-nav-link"
-            onclick="if (typeof window.openCustomizerModal === 'function') { window.openCustomizerModal(); return false; } else if (typeof window.navigateToView === 'function') { window.navigateToView('ready-to-wear'); return false; }"
+            onclick="if (window.Shopify && window.Shopify.designMode) { return true; } else if (typeof window.openCustomizerModal === 'function') { window.openCustomizerModal(); return false; } else if (typeof window.navigateToView === 'function') { window.navigateToView('ready-to-wear'); return false; }"
           >
             <span class="nav-link-text">Customize Your Own Scrubs</span>
             <span class="nav-badge-pill badge-studio">STUDIO</span>
@@ -347,7 +347,7 @@
 
         <!-- 3. Customize Your Own Scrubs -->
         <li class="mobile-nav-item">
-          <a href="/pages/customizer" onclick="if(typeof window.openCustomizerModal==='function'){window.openCustomizerModal();}if(typeof window.toggleMobileNavDrawer==='function') window.toggleMobileNavDrawer(); return false;" class="mobile-nav-link mobile-nav-highlight">
+          <a href="/pages/customizer" onclick="if (window.Shopify && window.Shopify.designMode) { return true; } else if(typeof window.openCustomizerModal==='function'){window.openCustomizerModal();}if(typeof window.toggleMobileNavDrawer==='function') window.toggleMobileNavDrawer(); return false;" class="mobile-nav-link mobile-nav-highlight">
             <span>CUSTOMIZE YOUR OWN SCRUBS</span>
             <span class="nav-badge-pill badge-studio">STUDIO</span>
           </a>

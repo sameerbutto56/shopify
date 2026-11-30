@@ -191,162 +191,177 @@
         {%- endif -%}
       {%- endfor -%}
 
+      {%- assign fabric_blocks_count = 0 -%}
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'fabric_card' and block.settings.visible -%}
+          {%- assign fabric_blocks_count = fabric_blocks_count | plus: 1 -%}
+        {%- endif -%}
+      {%- endfor -%}
+
       <div class="enamels-fabric-grid">
+        {%- if fabric_blocks_count > 0 -%}
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'fabric_card' and block.settings.visible -%}
+              {%- assign f_slug = block.settings.fabric_slug | default: block.id | downcase | strip -%}
+              <div
+                class="enamels-fabric-card{% if forloop.first %} active{% endif %}"
+                data-fabric-id="{{ f_slug }}"
+                data-fabric-name="{{ block.settings.title | escape }}"
+                data-fabric-fee="{{ block.settings.price | default: 0 }}"
+                onclick="window.enamelsSelectFabricAndNext('{{ f_slug }}', '{{ block.settings.title | escape }}', {{ block.settings.price | default: 0 }}, this)"
+                role="button"
+                tabindex="0"
+                style="cursor: pointer;"
+                {{ block.shopify_attributes }}
+              >
+                <div class="fabric-card-media">
+                  {% if block.settings.image != blank %}
+                    <img src="{{ block.settings.image | image_url: width: 320 }}" alt="{{ block.settings.title | escape }}" width="320" height="220" loading="lazy">
+                  {% else %}
+                    <img src="{{ 'enamels-na-blue.jpg' | asset_url }}" alt="{{ block.settings.title | escape }}" width="320" height="220" loading="lazy">
+                  {% endif %}
+                  {% if block.settings.badge != blank %}<span class="fabric-badge">{{ block.settings.badge | escape }}</span>{% endif %}
+                </div>
+                <div class="fabric-card-body">
+                  <div class="fabric-header">
+                    <h4 class="fabric-title">{{ block.settings.title | escape }}</h4>
+                    <span class="fabric-price">+PKR {{ block.settings.price | default: 0 }}</span>
+                  </div>
+                  {% if block.settings.subtitle != blank %}<div style="font-size: 12px; font-weight: 600; color: #008779; margin-bottom: 4px;">{{ block.settings.subtitle | escape }}</div>{% endif %}
+                  {% if block.settings.description != blank %}<p class="fabric-desc">{{ block.settings.description | escape }}</p>{% endif %}
+                  {% if block.settings.tags != blank %}
+                    <div class="tech-tag-row">
+                      {% assign f_tags = block.settings.tags | split: ',' %}
+                      {% for t in f_tags %}
+                        <span class="tech-tag">{{ t | strip }}</span>
+                      {% endfor %}
+                    </div>
+                  {% endif %}
+                </div>
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+        {%- else -%}
+          <!-- Default Fallback Fabrics (When no customizer blocks configured) -->
+          <!-- Fabric 1: Crown -->
+          <div class="enamels-fabric-card active" data-fabric-id="crown" data-fabric-name="Crown™ Technical Clinical Fabric" data-fabric-fee="0" onclick="window.enamelsSelectFabricAndNext('crown', 'Crown™ Technical Clinical Fabric', 0, this)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.enamelsSelectFabricAndNext('crown', 'Crown™ Technical Clinical Fabric', 0, this);}" style="cursor: pointer;">
+            <div class="fabric-card-media">
+              <img src="{{ 'enamels-na-blue.jpg' | asset_url }}" alt="Crown Technical Fabric" width="320" height="220" loading="eager">
+              <span class="fabric-badge">Crown Series</span>
+            </div>
+            <div class="fabric-card-body">
+              <div class="fabric-header">
+                <h4 class="fabric-title">Crown™ Clinical Fabric</h4>
+                <span class="fabric-price">+PKR 0</span>
+              </div>
+              <p class="fabric-desc">Signature Crown blend: 74% Poly, 20% Rayon, 6% Spandex. Highly durable, fluid-repellent, wrinkle-free weave designed for intensive hospital shifts.</p>
+              <div class="tech-tag-row">
+                <span class="tech-tag">Crown Colors</span>
+                <span class="tech-tag">4-Way Stretch</span>
+                <span class="tech-tag">Fluid Repellent</span>
+                <span class="tech-tag">Wrinkle-Free</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fabric 2: Sprinter -->
+          <div class="enamels-fabric-card" data-fabric-id="sprinter" data-fabric-name="Sprinter™ Active Performance Weave" data-fabric-fee="350" onclick="window.enamelsSelectFabricAndNext('sprinter', 'Sprinter™ Active Performance Weave', 350, this)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.enamelsSelectFabricAndNext('sprinter', 'Sprinter™ Active Performance Weave', 350, this);}" style="cursor: pointer;">
+            <div class="fabric-card-media">
+              <img src="{{ 'banner-velora.jpg' | asset_url }}" alt="Sprinter Performance Fabric" width="320" height="220" loading="lazy">
+              <span class="fabric-badge badge-pro">Sprinter Series</span>
+            </div>
+            <div class="fabric-card-body">
+              <div class="fabric-header">
+                <h4 class="fabric-title">Sprinter™ Active Weave</h4>
+                <span class="fabric-price">+PKR 350</span>
+              </div>
+              <p class="fabric-desc">High-motion athletic clinical knit: 85% Micro-Poly, 15% Spandex. Ultra-breathable, moisture-wicking and flexible for fast-paced ER and surgical teams.</p>
+              <div class="tech-tag-row">
+                <span class="tech-tag">Sprinter Colors</span>
+                <span class="tech-tag">Athletic Stretch</span>
+                <span class="tech-tag">Moisture Wicking</span>
+                <span class="tech-tag">Cooling</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fabric 3: Tender -->
+          <div class="enamels-fabric-card" data-fabric-id="tender" data-fabric-name="Tender™ Ultra-Soft Touch Microfiber" data-fabric-fee="450" onclick="window.enamelsSelectFabricAndNext('tender', 'Tender™ Ultra-Soft Touch Microfiber', 450, this)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.enamelsSelectFabricAndNext('tender', 'Tender™ Ultra-Soft Touch Microfiber', 450, this);}" style="cursor: pointer;">
+            <div class="fabric-card-media">
+              <img src="{{ 'enamels-na-seagreen.jpg' | asset_url }}" alt="Tender Ultra-Soft Touch" width="320" height="220" loading="lazy">
+              <span class="fabric-badge badge-vip">Tender Series</span>
+            </div>
+            <div class="fabric-card-body">
+              <div class="fabric-header">
+                <h4 class="fabric-title">Tender™ Ultra-Soft Touch</h4>
+                <span class="fabric-price">+PKR 450</span>
+              </div>
+              <p class="fabric-desc">Butter-soft brushed microfiber: 70% Poly-Modal, 25% Rayon, 5% Lycra. Luxurious hand feel, gentle on sensitive skin during long 24-hour pediatric & clinical rounds.</p>
+              <div class="tech-tag-row">
+                <span class="tech-tag">Tender Colors</span>
+                <span class="tech-tag">Butter-Soft</span>
+                <span class="tech-tag">Hypoallergenic</span>
+                <span class="tech-tag">Silky Drape</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fabric 4: Velora -->
+          <div class="enamels-fabric-card" data-fabric-id="velora" data-fabric-name="Velora™ 4-Way Technical Flex" data-fabric-fee="250" onclick="window.enamelsSelectFabricAndNext('velora', 'Velora™ 4-Way Technical Flex', 250, this)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.enamelsSelectFabricAndNext('velora', 'Velora™ 4-Way Technical Flex', 250, this);}" style="cursor: pointer;">
+            <div class="fabric-card-media">
+              <img src="{{ 'enamels-na-blue.jpg' | asset_url }}" alt="Velora Technical Flex" width="320" height="220" loading="lazy">
+              <span class="fabric-badge">Velora Series</span>
+            </div>
+            <div class="fabric-card-body">
+              <div class="fabric-header">
+                <h4 class="fabric-title">Velora™ Technical Flex</h4>
+                <span class="fabric-price">+PKR 250</span>
+              </div>
+              <p class="fabric-desc">72% Polyester, 21% Rayon, 7% Spandex. Lightweight, wrinkle-free, breathable weave for dynamic clinical mobility.</p>
+              <div class="tech-tag-row">
+                <span class="tech-tag">Velora Colors</span>
+                <span class="tech-tag">4-Way Stretch</span>
+                <span class="tech-tag">Anti-Static</span>
+                <span class="tech-tag">Breathable</span>
+              </div>
+            </div>
+          </div>
+        {%- endif -%}
+      </div>
+
+      <!-- Dynamic Fabric Color Mapping JSON from Admin Blocks -->
+      <script id="customizer-fabric-colors-data" type="application/json">
+      {
+        {%- assign has_f_blocks = false -%}
         {%- for block in section.blocks -%}
           {%- if block.type == 'fabric_card' and block.settings.visible -%}
-            <div class="enamels-fabric-card" data-fabric-id="{{ block.id }}" data-fabric-name="{{ block.settings.title | escape }}" data-fabric-fee="{{ block.settings.price | default: 0 }}" onclick="window.enamelsSelectFabricAndNext('{{ block.id }}', '{{ block.settings.title | escape }}', {{ block.settings.price | default: 0 }}, this)" role="button" tabindex="0" style="cursor: pointer;" {{ block.shopify_attributes }}>
-              <div class="fabric-card-media">
-                {% if block.settings.image != blank %}
-                  <img src="{{ block.settings.image | image_url: width: 320 }}" alt="{{ block.settings.title | escape }}" width="320" height="220" loading="lazy">
-                {% else %}
-                  <img src="{{ 'enamels-na-blue.jpg' | asset_url }}" alt="{{ block.settings.title | escape }}" width="320" height="220" loading="lazy">
-                {% endif %}
-                {% if block.settings.badge != blank %}<span class="fabric-badge">{{ block.settings.badge | escape }}</span>{% endif %}
-              </div>
-              <div class="fabric-card-body">
-                <div class="fabric-header">
-                  <h4 class="fabric-title">{{ block.settings.title | escape }}</h4>
-                  <span class="fabric-price">+PKR {{ block.settings.price | default: 0 }}</span>
-                </div>
-                {% if block.settings.subtitle != blank %}<div style="font-size: 12px; font-weight: 600; color: #008779; margin-bottom: 4px;">{{ block.settings.subtitle | escape }}</div>{% endif %}
-                {% if block.settings.description != blank %}<p class="fabric-desc">{{ block.settings.description | escape }}</p>{% endif %}
-                {% if block.settings.tags != blank %}
-                  <div class="tech-tag-row">
-                    {% assign f_tags = block.settings.tags | split: ',' %}
-                    {% for t in f_tags %}
-                      <span class="tech-tag">{{ t | strip }}</span>
-                    {% endfor %}
-                  </div>
-                {% endif %}
-              </div>
-            </div>
+            {%- assign f_slug = block.settings.fabric_slug | default: block.id | downcase | strip -%}
+            {%- if f_slug != blank -%}
+              {%- if has_f_blocks -%},{%- endif -%}
+              {%- assign has_f_blocks = true -%}
+              "{{ f_slug }}": [
+                {%- assign color_rows = block.settings.assigned_colors | newline_to_br | split: '<br />' -%}
+                {%- assign c_count = 0 -%}
+                {%- for row in color_rows -%}
+                  {%- assign clean_row = row | strip -%}
+                  {%- if clean_row != blank -%}
+                    {%- assign pair = clean_row | split: ':' -%}
+                    {%- assign c_name = pair[0] | strip -%}
+                    {%- assign c_hex = pair[1] | default: '#008779' | strip -%}
+                    {%- if c_count > 0 -%},{%- endif -%}
+                    {%- assign c_count = c_count | plus: 1 -%}
+                    {
+                      "name": {{ c_name | json }},
+                      "hex": {{ c_hex | json }}
+                    }
+                  {%- endif -%}
+                {%- endfor -%}
+              ]
+            {%- endif -%}
           {%- endif -%}
         {%- endfor -%}
-        <!-- Fabric 1: Crown -->
-        <div class="enamels-fabric-card active" data-fabric-id="crown" data-fabric-name="Crown™ Technical Clinical Fabric" data-fabric-fee="0" onclick="window.enamelsSelectFabricAndNext('crown', 'Crown™ Technical Clinical Fabric', 0, this)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.enamelsSelectFabricAndNext('crown', 'Crown™ Technical Clinical Fabric', 0, this);}" style="cursor: pointer;">
-          <div class="fabric-card-media">
-            <img src="{{ 'enamels-na-blue.jpg' | asset_url }}" alt="Crown Technical Fabric" width="320" height="220" loading="eager">
-            <span class="fabric-badge">Crown Series</span>
-          </div>
-          <div class="fabric-card-body">
-            <div class="fabric-header">
-              <h4 class="fabric-title">Crown™ Clinical Fabric</h4>
-              <span class="fabric-price">+PKR 0</span>
-            </div>
-            <p class="fabric-desc">Signature Crown blend: 74% Poly, 20% Rayon, 6% Spandex. Highly durable, fluid-repellent, wrinkle-free weave designed for intensive hospital shifts.</p>
-            <div class="tech-tag-row">
-              <span class="tech-tag">Crown Colors</span>
-              <span class="tech-tag">4-Way Stretch</span>
-              <span class="tech-tag">Fluid Repellent</span>
-              <span class="tech-tag">Wrinkle-Free</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Fabric 2: Sprinter -->
-        <div class="enamels-fabric-card" data-fabric-id="sprinter" data-fabric-name="Sprinter™ Active Performance Weave" data-fabric-fee="350" onclick="window.enamelsSelectFabricAndNext('sprinter', 'Sprinter™ Active Performance Weave', 350, this)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.enamelsSelectFabricAndNext('sprinter', 'Sprinter™ Active Performance Weave', 350, this);}" style="cursor: pointer;">
-          <div class="fabric-card-media">
-            <img src="{{ 'banner-velora.jpg' | asset_url }}" alt="Sprinter Performance Fabric" width="320" height="220" loading="lazy">
-            <span class="fabric-badge badge-pro">Sprinter Series</span>
-          </div>
-          <div class="fabric-card-body">
-            <div class="fabric-header">
-              <h4 class="fabric-title">Sprinter™ Active Weave</h4>
-              <span class="fabric-price">+PKR 350</span>
-            </div>
-            <p class="fabric-desc">High-motion athletic clinical knit: 85% Micro-Poly, 15% Spandex. Ultra-breathable, moisture-wicking and flexible for fast-paced ER and surgical teams.</p>
-            <div class="tech-tag-row">
-              <span class="tech-tag">Sprinter Colors</span>
-              <span class="tech-tag">Athletic Stretch</span>
-              <span class="tech-tag">Moisture Wicking</span>
-              <span class="tech-tag">Cooling</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Fabric 3: Tender -->
-        <div class="enamels-fabric-card" data-fabric-id="tender" data-fabric-name="Tender™ Ultra-Soft Touch Microfiber" data-fabric-fee="450" onclick="window.enamelsSelectFabricAndNext('tender', 'Tender™ Ultra-Soft Touch Microfiber', 450, this)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.enamelsSelectFabricAndNext('tender', 'Tender™ Ultra-Soft Touch Microfiber', 450, this);}" style="cursor: pointer;">
-          <div class="fabric-card-media">
-            <img src="{{ 'enamels-na-seagreen.jpg' | asset_url }}" alt="Tender Ultra-Soft Touch" width="320" height="220" loading="lazy">
-            <span class="fabric-badge badge-vip">Tender Series</span>
-          </div>
-          <div class="fabric-card-body">
-            <div class="fabric-header">
-              <h4 class="fabric-title">Tender™ Ultra-Soft Touch</h4>
-              <span class="fabric-price">+PKR 450</span>
-            </div>
-            <p class="fabric-desc">Butter-soft brushed microfiber: 70% Poly-Modal, 25% Rayon, 5% Lycra. Luxurious hand feel, gentle on sensitive skin during long 24-hour pediatric & clinical rounds.</p>
-            <div class="tech-tag-row">
-              <span class="tech-tag">Tender Colors</span>
-              <span class="tech-tag">Butter-Soft</span>
-              <span class="tech-tag">Hypoallergenic</span>
-              <span class="tech-tag">Silky Drape</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Fabric 4: Flex Twill -->
-        <div class="enamels-fabric-card" data-fabric-id="flex-twill" data-fabric-name="4-Way Flex Twill" data-fabric-fee="0" onclick="window.enamelsSelectFabricAndNext('flex-twill', '4-Way Flex Twill', 0, this)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.enamelsSelectFabricAndNext('flex-twill', '4-Way Flex Twill', 0, this);}" style="cursor: pointer;">
-          <div class="fabric-card-media">
-            <img src="{{ 'enamels-na-blue.jpg' | asset_url }}" alt="4-Way Flex Twill" width="320" height="220" loading="lazy">
-            <span class="fabric-badge">Standard Included</span>
-          </div>
-          <div class="fabric-card-body">
-            <div class="fabric-header">
-              <h4 class="fabric-title">4-Way Flex Twill</h4>
-              <span class="fabric-price">+PKR 0</span>
-            </div>
-            <p class="fabric-desc">72% Polyester, 21% Rayon, 7% Spandex. Lightweight, wrinkle-free, breathable weave for dynamic clinical mobility.</p>
-            <div class="tech-tag-row">
-              <span class="tech-tag">Flex Colors</span>
-              <span class="tech-tag">4-Way Stretch</span>
-              <span class="tech-tag">Anti-Static</span>
-              <span class="tech-tag">Breathable</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Fabric 5: Aerocool -->
-        <div class="enamels-fabric-card" data-fabric-id="aerocool" data-fabric-name="Aerocool™ Micro-Drape" data-fabric-fee="500" onclick="window.enamelsSelectFabricAndNext('aerocool', 'Aerocool™ Micro-Drape', 500, this)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.enamelsSelectFabricAndNext('aerocool', 'Aerocool™ Micro-Drape', 500, this);}" style="cursor: pointer;">
-          <div class="fabric-card-media">
-            <img src="{{ 'enamels-na-black.jpg' | asset_url }}" alt="Aerocool Micro-Drape" width="320" height="220" loading="lazy">
-            <span class="fabric-badge badge-pro">ICU & ER Grade</span>
-          </div>
-          <div class="fabric-card-body">
-            <div class="fabric-header">
-              <h4 class="fabric-title">Aerocool™ Micro-Drape</h4>
-              <span class="fabric-price">+PKR 500</span>
-            </div>
-            <p class="fabric-desc">88% Technical Micro-Poly, 12% Lycra with laser ventilation micropores. Antimicrobial fluid barrier, quick-dry performance.</p>
-            <div class="tech-tag-row">
-              <span class="tech-tag">Aerocool Colors</span>
-              <span class="tech-tag">Anti-Microbial</span>
-              <span class="tech-tag">Fluid Barrier</span>
-              <span class="tech-tag">Fast-Drying</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Fabric 6: Executive -->
-        <div class="enamels-fabric-card" data-fabric-id="executive" data-fabric-name="Executive Heavyweight Stretch" data-fabric-fee="750" onclick="window.enamelsSelectFabricAndNext('executive', 'Executive Heavyweight Stretch', 750, this)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.enamelsSelectFabricAndNext('executive', 'Executive Heavyweight Stretch', 750, this);}" style="cursor: pointer;">
-          <div class="fabric-card-media">
-            <img src="{{ 'enamels-na-black.jpg' | asset_url }}" alt="Executive Heavyweight Stretch" width="320" height="220" loading="lazy">
-            <span class="fabric-badge badge-vip">Consultant Edition</span>
-          </div>
-          <div class="fabric-card-body">
-            <div class="fabric-header">
-              <h4 class="fabric-title">Executive Heavyweight Stretch</h4>
-              <span class="fabric-price">+PKR 750</span>
-            </div>
-            <p class="fabric-desc">65% Poly-Rayon, 30% Long-Staple Cotton, 5% Elastane. Holds an authoritative, sharp tailored drape through 24-hour rounds.</p>
-            <div class="tech-tag-row">
-              <span class="tech-tag">Executive Colors</span>
-              <span class="tech-tag">Autoclave Safe</span>
-              <span class="tech-tag">Fade-Resistant</span>
-              <span class="tech-tag">Crisp Drape</span>
-            </div>
-          </div>
-        </div>
+      }
+      </script>
       </div>
     </div>
 
@@ -662,29 +677,57 @@
           <span style="font-size: 13px; font-weight: 700; color: #102a43;">B. Choose Trouser Cut & Hem Style:</span>
           <span style="font-size: 11px; color: #008779; font-weight: 600;">Standard in all Bespoke Sets</span>
         </label>
+        {%- assign trouser_blocks_count = 0 -%}
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'trouser_cut' and block.settings.visible -%}
+            {%- assign trouser_blocks_count = trouser_blocks_count | plus: 1 -%}
+          {%- endif -%}
+        {%- endfor -%}
+
         <div class="enamels-trouser-styles-grid">
-          <button type="button" class="trouser-style-card active" id="tstyle-jogger" onclick="window.enamelsSetTrouserStyle('jogger')">
-            <span class="ts-badge">POPULAR</span>
-            <div style="font-size: 20px; margin-bottom: 6px;">🏃‍♂️</div>
-            <strong style="display: block; font-size: 13px; color: #102a43; margin-bottom: 3px;">Jogger Cut</strong>
-            <span style="font-size: 11px; color: #64748b; line-height: 1.35;">Ribbed elastic ankle cuffs, modern athletic fit</span>
-          </button>
-          <button type="button" class="trouser-style-card" id="tstyle-cargo" onclick="window.enamelsSetTrouserStyle('cargo')">
-            <span class="ts-badge">UTILITY</span>
-            <div style="font-size: 20px; margin-bottom: 6px;">🩺</div>
-            <strong style="display: block; font-size: 13px; color: #102a43; margin-bottom: 3px;">Cargo Utility</strong>
-            <span style="font-size: 11px; color: #64748b; line-height: 1.35;">6 multi-pockets with instrument loops</span>
-          </button>
-          <button type="button" class="trouser-style-card" id="tstyle-straight" onclick="window.enamelsSetTrouserStyle('straight')">
-            <div style="font-size: 20px; margin-bottom: 6px;">👔</div>
-            <strong style="display: block; font-size: 13px; color: #102a43; margin-bottom: 3px;">Straight / Classic</strong>
-            <span style="font-size: 11px; color: #64748b; line-height: 1.35;">Traditional clean clinical drape, unbanded hem</span>
-          </button>
-          <button type="button" class="trouser-style-card" id="tstyle-slim" onclick="window.enamelsSetTrouserStyle('slim')">
-            <div style="font-size: 20px; margin-bottom: 6px;">⚡</div>
-            <strong style="display: block; font-size: 13px; color: #102a43; margin-bottom: 3px;">Slim-Fit</strong>
-            <span style="font-size: 11px; color: #64748b; line-height: 1.35;">Tapered athletic profile with ankle slit</span>
-          </button>
+          {%- if trouser_blocks_count > 0 -%}
+            {%- for block in section.blocks -%}
+              {%- if block.type == 'trouser_cut' and block.settings.visible -%}
+                {%- assign c_key = block.settings.cut_key | default: 'jogger' | downcase | strip -%}
+                <button
+                  type="button"
+                  class="trouser-style-card{% if forloop.first %} active{% endif %}"
+                  id="tstyle-{{ c_key }}"
+                  data-cut-key="{{ c_key }}"
+                  onclick="window.enamelsSetTrouserStyle('{{ c_key }}')"
+                  {{ block.shopify_attributes }}
+                >
+                  {% if block.settings.badge != blank %}<span class="ts-badge">{{ block.settings.badge | escape }}</span>{% endif %}
+                  {% if block.settings.icon != blank %}<div style="font-size: 20px; margin-bottom: 6px;">{{ block.settings.icon }}</div>{% endif %}
+                  <strong style="display: block; font-size: 13px; color: #102a43; margin-bottom: 3px;">{{ block.settings.title | escape }}</strong>
+                  {% if block.settings.description != blank %}<span style="font-size: 11px; color: #64748b; line-height: 1.35;">{{ block.settings.description | escape }}</span>{% endif %}
+                </button>
+              {%- endif -%}
+            {%- endfor -%}
+          {%- else -%}
+            <button type="button" class="trouser-style-card active" id="tstyle-jogger" onclick="window.enamelsSetTrouserStyle('jogger')">
+              <span class="ts-badge">POPULAR</span>
+              <div style="font-size: 20px; margin-bottom: 6px;">🏃‍♂️</div>
+              <strong style="display: block; font-size: 13px; color: #102a43; margin-bottom: 3px;">Jogger Cut</strong>
+              <span style="font-size: 11px; color: #64748b; line-height: 1.35;">Ribbed elastic ankle cuffs, modern athletic fit</span>
+            </button>
+            <button type="button" class="trouser-style-card" id="tstyle-cargo" onclick="window.enamelsSetTrouserStyle('cargo')">
+              <span class="ts-badge">UTILITY</span>
+              <div style="font-size: 20px; margin-bottom: 6px;">🩺</div>
+              <strong style="display: block; font-size: 13px; color: #102a43; margin-bottom: 3px;">Cargo Utility</strong>
+              <span style="font-size: 11px; color: #64748b; line-height: 1.35;">6 multi-pockets with instrument loops</span>
+            </button>
+            <button type="button" class="trouser-style-card" id="tstyle-straight" onclick="window.enamelsSetTrouserStyle('straight')">
+              <div style="font-size: 20px; margin-bottom: 6px;">👔</div>
+              <strong style="display: block; font-size: 13px; color: #102a43; margin-bottom: 3px;">Straight / Classic</strong>
+              <span style="font-size: 11px; color: #64748b; line-height: 1.35;">Traditional clean clinical drape, unbanded hem</span>
+            </button>
+            <button type="button" class="trouser-style-card" id="tstyle-slim" onclick="window.enamelsSetTrouserStyle('slim')">
+              <div style="font-size: 20px; margin-bottom: 6px;">⚡</div>
+              <strong style="display: block; font-size: 13px; color: #102a43; margin-bottom: 3px;">Slim-Fit</strong>
+              <span style="font-size: 11px; color: #64748b; line-height: 1.35;">Tapered athletic profile with ankle slit</span>
+            </button>
+          {%- endif -%}
         </div>
       </div>
 
@@ -2674,7 +2717,7 @@
     }
 
     // Fabric-to-Color Mapping (Strict Dynamic Colors per Fabric)
-    var FABRIC_COLORS = {
+    var DEFAULT_FABRIC_COLORS = {
       'crown': [
         { name: 'Crown Ceil Blue', hex: '#6ba4b8' },
         { name: 'Crown Royal Navy', hex: '#0f172a' },
@@ -2699,6 +2742,14 @@
         { name: 'Tender Soft Navy', hex: '#1e3a8a' },
         { name: 'Tender Mauve', hex: '#a21caf' }
       ],
+      'velora': [
+        { name: 'Velora Ceil Blue', hex: '#6ba4b8' },
+        { name: 'Velora Royal Navy', hex: '#0f172a' },
+        { name: 'Velora Obsidian Black', hex: '#18181b' },
+        { name: 'Velora Olive Green', hex: '#3f4e3b' },
+        { name: 'Velora Hunter Green', hex: '#14532d' },
+        { name: 'Velora Burgundy', hex: '#581c87' }
+      ],
       'flex-twill': [
         { name: 'Ceil Blue', hex: '#6ba4b8' },
         { name: 'Royal Navy', hex: '#0f172a' },
@@ -2720,6 +2771,21 @@
         { name: 'Executive Burgundy', hex: '#701a75' }
       ]
     };
+
+    var FABRIC_COLORS = Object.assign({}, DEFAULT_FABRIC_COLORS);
+    try {
+      var customColorsEl = document.getElementById('customizer-fabric-colors-data');
+      if (customColorsEl && customColorsEl.textContent.trim()) {
+        var parsedColors = JSON.parse(customColorsEl.textContent);
+        for (var fSlug in parsedColors) {
+          if (parsedColors[fSlug] && parsedColors[fSlug].length > 0) {
+            FABRIC_COLORS[fSlug] = parsedColors[fSlug];
+          }
+        }
+      }
+    } catch(e) {
+      console.warn('Error reading admin fabric colors:', e);
+    }
 
     var state = {
       currentStep: 1,
@@ -3019,22 +3085,36 @@
 
     // 1. Dynamic Fabric-Based Color Swatches Renderer
     function renderFabricColors(fabricId) {
-      var colors = FABRIC_COLORS[fabricId] || FABRIC_COLORS['crown'];
+      fabricId = (fabricId || 'crown').toLowerCase();
+      var colors = FABRIC_COLORS[fabricId] || FABRIC_COLORS['crown'] || [];
       var track = document.getElementById('cust-swatch-circles-track');
       var contextBadge = document.getElementById('active-fabric-color-context');
       var colorLabel = document.getElementById('active-main-color-label');
 
       if (contextBadge) {
-        var fLabel = state.fabric.name.split(' ')[0] || 'Crown';
+        var fLabel = (state.fabric && state.fabric.name) ? state.fabric.name.split(' ')[0] : 'Fabric';
         contextBadge.textContent = fLabel + ' Colors Only';
       }
 
       if (track) {
         track.innerHTML = '';
-        colors.forEach(function(c, idx) {
+
+        // Check if current selected color belongs to the newly selected fabric
+        var currentColorBelongs = colors.some(function(c) {
+          return c.name === state.color.name;
+        });
+
+        // If current color does not belong to the selected fabric, reset to first valid color
+        if (!currentColorBelongs && colors.length > 0) {
+          state.color.name = colors[0].name;
+          state.color.hex = colors[0].hex;
+        }
+
+        colors.forEach(function(c) {
+          var isMatch = (c.name === state.color.name);
           var btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'cust-swatch-circle' + (idx === 0 ? ' active' : '');
+          btn.className = 'cust-swatch-circle' + (isMatch ? ' active' : '');
           btn.setAttribute('data-color-name', c.name);
           btn.setAttribute('data-color-hex', c.hex);
           btn.style.setProperty('--swatch-bg', c.hex);
@@ -3054,11 +3134,8 @@
           track.appendChild(btn);
         });
 
-        // Pre-select first color belonging to the selected fabric
-        if (colors.length > 0) {
-          state.color.name = colors[0].name;
-          state.color.hex = colors[0].hex;
-          if (colorLabel) colorLabel.textContent = colors[0].name;
+        if (colorLabel && state.color.name) {
+          colorLabel.textContent = state.color.name;
         }
       }
     }
