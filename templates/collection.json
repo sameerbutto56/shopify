@@ -34,7 +34,7 @@
         "desc_heading": "",
         "auto_desc_heading": false,
         "desc_subheading": "",
-        "desc_source": "collection_description",
+        "desc_source": "custom",
         "desc_alignment": "left"
       },
       "blocks": {
