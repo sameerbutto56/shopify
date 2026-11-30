@@ -1531,87 +1531,39 @@
       singleSetCount = visibleCards.length;
       if (singleSetCount === 0) return;
 
-      var currentOrigIdx = 0;
-      var currentCards = Array.from(track.querySelectorAll('.enamels-cat-card'));
-      if (currentCards.length > 0) {
-        var firstVisible = currentCards.find(function(c) {
-          return c.offsetLeft >= carousel.scrollLeft;
-        }) || currentCards[0];
-        currentOrigIdx = parseInt(firstVisible.getAttribute('data-orig-idx'), 10) || 0;
-      }
-
-      var wasDragging = false;
       track.innerHTML = '';
-
-      var totalSets = 7;
-      var centerSetIndex = 3;
-
-      for (var s = 0; s < totalSets; s++) {
-        visibleCards.forEach(function(card) {
-          var clone = card.cloneNode(true);
-          clone.setAttribute('data-set-idx', s);
-          track.appendChild(clone);
-        });
-      }
+      visibleCards.forEach(function(card) {
+        track.appendChild(card);
+      });
 
       updatePillLinks();
-
-      requestAnimationFrame(function() {
-        var allCards = Array.from(track.querySelectorAll('.enamels-cat-card'));
-        if (allCards.length < singleSetCount * 2) return;
-
-        var firstInSet0 = allCards[0];
-        var firstInSet1 = allCards[singleSetCount];
-        setDistance = firstInSet1.offsetLeft - firstInSet0.offsetLeft;
-
-        if (setDistance <= 0) {
-          var cardW = firstInSet0.offsetWidth || 180;
-          var gap = 12;
-          try {
-            var compGap = parseFloat(window.getComputedStyle(carousel).gap);
-            if (!isNaN(compGap) && compGap > 0) gap = compGap;
-          } catch(e) {}
-          setDistance = singleSetCount * (cardW + gap);
-        }
-
-        centerPos = setDistance * centerSetIndex;
-        minBoundary = centerPos - setDistance * 0.9;
-        maxBoundary = centerPos + setDistance * 0.9;
-
-        var targetCard = allCards.find(function(c) {
-          return parseInt(c.getAttribute('data-set-idx'), 10) === centerSetIndex &&
-                 parseInt(c.getAttribute('data-orig-idx'), 10) === currentOrigIdx;
-        });
-
-        carousel.style.scrollBehavior = 'auto';
-        if (targetCard) {
-          carousel.scrollLeft = targetCard.offsetLeft;
-        } else {
-          carousel.scrollLeft = centerPos;
-        }
-      });
+      carousel.style.scrollBehavior = 'smooth';
     }
 
     function handleInfiniteWrap() {
-      if (!carousel || isWrapping || setDistance <= 0) return;
-      var current = carousel.scrollLeft;
+      if (!carousel || isWrapping) return;
+      var maxScroll = carousel.scrollWidth - carousel.clientWidth;
+      if (maxScroll <= 0) return;
 
-      if (current >= maxBoundary) {
+      var current = carousel.scrollLeft;
+      if (current >= maxScroll) {
         isWrapping = true;
-        var shift = Math.floor((current - centerPos) / setDistance) * setDistance;
-        carousel.style.scrollBehavior = 'auto';
-        carousel.scrollLeft = current - shift;
-        requestAnimationFrame(function() {
+        setTimeout(function() {
+          if (carousel.scrollLeft >= maxScroll) {
+            carousel.style.scrollBehavior = 'auto';
+            carousel.scrollLeft = 0;
+            carousel.style.scrollBehavior = 'smooth';
+          }
           isWrapping = false;
-        });
-      } else if (current <= minBoundary) {
+        }, 150);
+      } else if (current <= 0) {
         isWrapping = true;
-        var shift = Math.floor((centerPos - current) / setDistance) * setDistance;
-        carousel.style.scrollBehavior = 'auto';
-        carousel.scrollLeft = current + shift;
-        requestAnimationFrame(function() {
+        setTimeout(function() {
+          if (carousel.scrollLeft <= 0) {
+            // keep at 0 or smoothly wrap
+          }
           isWrapping = false;
-        });
+        }, 150);
       }
     }
 
@@ -1958,11 +1910,12 @@
           prevBtn.addEventListener('click', function(e) {
             e.preventDefault();
             var step = getScrollStep();
-            if (setDistance > 0 && carousel.scrollLeft <= centerPos - 0.5 * setDistance) {
-              carousel.style.scrollBehavior = 'auto';
-              carousel.scrollLeft += setDistance;
+            var maxScroll = carousel.scrollWidth - carousel.clientWidth;
+            if (carousel.scrollLeft <= 15) {
+              carousel.scrollTo({ left: maxScroll, behavior: 'smooth' });
+            } else {
+              carousel.scrollBy({ left: -step, behavior: 'smooth' });
             }
-            carousel.scrollBy({ left: -step, behavior: 'smooth' });
           });
         }
 
@@ -1970,11 +1923,12 @@
           nextBtn.addEventListener('click', function(e) {
             e.preventDefault();
             var step = getScrollStep();
-            if (setDistance > 0 && carousel.scrollLeft >= centerPos + 0.5 * setDistance) {
-              carousel.style.scrollBehavior = 'auto';
-              carousel.scrollLeft -= setDistance;
+            var maxScroll = carousel.scrollWidth - carousel.clientWidth;
+            if (carousel.scrollLeft >= maxScroll - 15) {
+              carousel.scrollTo({ left: 0, behavior: 'smooth' });
+            } else {
+              carousel.scrollBy({ left: step, behavior: 'smooth' });
             }
-            carousel.scrollBy({ left: step, behavior: 'smooth' });
           });
         }
 

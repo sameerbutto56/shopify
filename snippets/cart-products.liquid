@@ -256,11 +256,22 @@
                         if item.properties['Order Type'] contains 'Bulk' or item.properties['Bulk Order'] != blank or item.product.tags contains 'bulk'
                           assign is_bulk_item = true
                         endif
+
+                        assign is_bundle_item = false
+                        assign b_name = item.properties['_bundle_name'] | default: item.properties['Bundle']
+                        if b_name != blank
+                          assign is_bundle_item = true
+                        endif
                       -%}
                       {%- if is_bulk_item -%}
                         <div class="cart-item-bulk-tag" style="display: inline-flex; align-items: center; gap: 4px; background: #e0f2fe; color: #0284c7; border: 1px solid #bae6fd; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 4px; margin-top: 4px; margin-bottom: 2px; width: fit-content;">
                           <span>📦</span>
                           <span>BULK ORDER ITEM</span>
+                        </div>
+                      {%- elsif is_bundle_item -%}
+                        <div class="cart-item-bundle-tag" style="display: inline-flex; align-items: center; gap: 4px; background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; margin-top: 4px; margin-bottom: 2px; width: fit-content;">
+                          <span>✨</span>
+                          <span>{{ b_name }} (5% Off Bundle)</span>
                         </div>
                       {%- endif -%}
 

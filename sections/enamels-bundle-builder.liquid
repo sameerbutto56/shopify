@@ -701,13 +701,22 @@
     if (txt) txt.style.display = 'none';
     if (load) load.style.display = 'inline';
 
-    var items = list.map(function(it) {
+    var bundleId = 'bundle_' + Date.now();
+    var bundleTitleEl = sectionEl ? sectionEl.querySelector('.bundle-title') : null;
+    var bundleTitle = bundleTitleEl ? bundleTitleEl.textContent.trim() : 'Enamels Clinical Scrub Bundle';
+
+    var items = list.map(function(it, idx) {
       return {
         id: it.variantId,
         quantity: 1,
         properties: {
-          'Bundle Offer': 'Clinical Set Builder',
-          'Selected Option': it.option || 'Default'
+          '_bundle_id': bundleId,
+          '_bundle_name': bundleTitle,
+          '_bundle_discount': '5%',
+          '_bundle_item': (idx + 1) + ' of ' + list.length,
+          'Bundle': bundleTitle,
+          'Component': it.title + (it.option ? ' (' + it.option + ')' : ''),
+          'Discount': '5% Bundle Discount'
         }
       };
     });
@@ -722,7 +731,18 @@
       return res.json();
     })
     .then(function() {
-      window.location.href = redirectTarget;
+      // Refresh cart drawer or redirect
+      var drawer = document.querySelector('theme-drawer');
+      if (drawer && typeof drawer.open === 'function') {
+        drawer.open();
+        document.dispatchEvent(new CustomEvent('cart:refresh', { bubbles: true }));
+        document.dispatchEvent(new CustomEvent('cart:updated', { bubbles: true }));
+        if (btn) btn.disabled = false;
+        if (txt) txt.style.display = 'inline';
+        if (load) load.style.display = 'none';
+      } else {
+        window.location.href = redirectTarget;
+      }
     })
     .catch(function(err) {
       window.location.href = redirectTarget;
