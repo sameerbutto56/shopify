@@ -21,6 +21,37 @@
     assign target_col = collections['all']
   endif
 
+  # Fallback to populated collection if target collection has 0 products
+  assign is_men_col = false
+  assign is_women_col = false
+  if collection.handle contains 'male' or collection.handle contains 'men' or request.path contains '/men' or section.settings.gender_filter == 'men'
+    assign is_men_col = true
+  elsif collection.handle contains 'female' or collection.handle contains 'women' or request.path contains '/women' or section.settings.gender_filter == 'women'
+    assign is_women_col = true
+  endif
+
+  if target_col.all_products_count == 0 or target_col.products_count == 0 or target_col.products.size == 0
+    if is_men_col
+      if collections['male-scrubs'] != blank and collections['male-scrubs'].all_products_count > 0
+        assign target_col = collections['male-scrubs']
+      elsif collections['men-scrubs'] != blank and collections['men-scrubs'].all_products_count > 0
+        assign target_col = collections['men-scrubs']
+      else
+        assign target_col = collections['all']
+      endif
+    elsif is_women_col
+      if collections['female-scrubs'] != blank and collections['female-scrubs'].all_products_count > 0
+        assign target_col = collections['female-scrubs']
+      elsif collections['women-scrubs'] != blank and collections['women-scrubs'].all_products_count > 0
+        assign target_col = collections['women-scrubs']
+      else
+        assign target_col = collections['all']
+      endif
+    else
+      assign target_col = collections['all']
+    endif
+  endif
+
   assign is_specific_col = false
   if collection != blank and collection.handle != 'all' and collection.handle != blank
     assign is_specific_col = true
@@ -164,25 +195,31 @@
     assign show_collection_header = true
   endif
 
-  # 6. Bottom Collection Description Settings (Default: OFF / Unchecked)
+  # 6. Bottom Collection Description Settings (Default: OFF / Unchecked - strictly rendered at bottom only)
   assign show_collection_desc = false
   if section.settings.show_collection_description == true
     assign show_collection_desc = true
   endif
 
-  # Heading: Explicitly configured, not forced
-  assign desc_heading = section.settings.desc_heading | strip
-  if section.settings.auto_desc_heading and desc_heading == blank and target_col != blank and target_col.title != blank
-    assign desc_heading = target_col.title
+  # Heading & Description: strictly require Show Collection Description to be enabled
+  assign desc_heading = ''
+  assign sec_desc = ''
+  assign desc_subheading = ''
+
+  if show_collection_desc
+    assign desc_heading = section.settings.desc_heading | strip
+    if section.settings.auto_desc_heading == true and desc_heading == blank and target_col != blank and target_col.title != blank
+      assign desc_heading = target_col.title
+    endif
+
+    assign sec_desc = section.settings.custom_description | strip
+    if section.settings.desc_source == 'collection_description' and target_col != blank and target_col.description != blank
+      assign sec_desc = target_col.description | strip
+    endif
+
+    assign desc_subheading = section.settings.desc_subheading | strip
   endif
 
-  # Description Content:
-  assign sec_desc = section.settings.custom_description | strip
-  if section.settings.desc_source == 'collection_description' and target_col != blank and target_col.description != blank
-    assign sec_desc = target_col.description | strip
-  endif
-
-  assign desc_subheading = section.settings.desc_subheading | strip
   assign desc_heading_color = section.settings.desc_heading_color | default: '#102a43'
   assign desc_heading_size = section.settings.desc_heading_size | default: 22
   assign desc_alignment = section.settings.desc_alignment | default: 'left'
@@ -784,15 +821,46 @@
                   if cur_img_pos == 'inherit' or cur_img_pos == blank
                     assign cur_img_pos = section.settings.pill_image_position | default: 'center'
                   endif
+
+                  assign pill_name_lower = pill_name | downcase
+                  assign pill_article = ''
+                  if pill_name_lower contains 'sprinter'
+                    assign pill_article = 'sprinter'
+                  elsif pill_name_lower contains 'crown'
+                    assign pill_article = 'crown'
+                  elsif pill_name_lower contains 'velora' or pill_name_lower contains 'vilora'
+                    assign pill_article = 'velora'
+                  elsif pill_name_lower contains 'flexfit' or pill_name_lower contains 'flexwell'
+                    assign pill_article = 'flexfit'
+                  elsif pill_name_lower contains 'trender'
+                    assign pill_article = 'trender'
+                  elsif pill_name_lower contains 'gradient'
+                    assign pill_article = 'gradient'
+                  endif
+
+                  assign pill_cat_type = 'scrubs'
+                  if pill_name_lower contains 'lab coat' or pill_name_lower contains 'white coat' or pill_key contains 'labcoat' or pill_key contains 'white'
+                    assign pill_cat_type = 'lab-coats'
+                  elsif pill_name_lower contains 'cap' or pill_key contains 'cap'
+                    assign pill_cat_type = 'caps'
+                  elsif pill_name_lower contains 'accessories' or pill_name_lower contains 'clog' or pill_name_lower contains 'sock'
+                    assign pill_cat_type = 'accessories'
+                  endif
                 -%}
 
                 {%- if is_full_img_pill -%}
                   <a
                     href="{{ pill_dest_url }}"
                     class="enamels-cat-card enamels-cat-card--carousel enamels-cat-card--full-image{% if is_active %} is-active{% endif %}"
+                    data-pill-id="{{ cur_block.id }}"
                     data-category-target="{{ pill_key }}"
+                    data-pill-title="{{ pill_name | downcase }}"
                     data-pill-dept="{{ block_dept }}"
                     data-pill-scope="{{ cur_scope }}"
+                    data-pill-article="{{ pill_article }}"
+                    data-pill-category="{{ pill_cat_type }}"
+                    data-collection-handle="{% if pill_col != blank %}{{ pill_col.handle }}{% endif %}"
+                    data-collection-url="{% if pill_col != blank %}{{ pill_col.url }}{% endif %}"
                     data-base-href="{{ pill_dest_url }}"
                     style="{% if cur_block.settings.card_bg != blank %}background-color: {{ cur_block.settings.card_bg }} !important;{% endif %}"
                     title="{{ pill_name | escape }}"
@@ -829,9 +897,15 @@
                   <a
                     href="{{ pill_dest_url }}"
                     class="enamels-cat-card enamels-cat-card--carousel{% if is_active %} is-active{% endif %}"
+                    data-pill-id="{{ cur_block.id }}"
                     data-category-target="{{ pill_key }}"
+                    data-pill-title="{{ pill_name | downcase }}"
                     data-pill-dept="{{ block_dept }}"
                     data-pill-scope="{{ cur_scope }}"
+                    data-pill-article="{{ pill_article }}"
+                    data-pill-category="{{ pill_cat_type }}"
+                    data-collection-handle="{% if pill_col != blank %}{{ pill_col.handle }}{% endif %}"
+                    data-collection-url="{% if pill_col != blank %}{{ pill_col.url }}{% endif %}"
                     data-base-href="{{ pill_dest_url }}"
                     style="{% if cur_block.settings.card_bg != blank %}background-color: {{ cur_block.settings.card_bg }} !important;{% endif %}"
                     title="{{ pill_name | escape }}"
@@ -1011,18 +1085,38 @@
               # Article / Series Detection
               assign prod_article = 'other'
               assign prod_series_display = ''
-              for s in detected_series_list
-                if s != blank
-                  assign s_clean = s | strip
-                  assign s_h = s_clean | downcase | replace: ' ', '-'
-                  assign s_down = s_clean | downcase
-                  if prod_title_lower contains s_down or prod_tags_string contains s_down
-                    assign prod_article = s_h
-                    assign prod_series_display = s_clean | append: ' Series'
-                    break
+              if prod_title_lower contains 'sprinter' or prod_tags_string contains 'sprinter'
+                assign prod_article = 'sprinter'
+                assign prod_series_display = 'Sprinter Series'
+              elsif prod_title_lower contains 'crown' or prod_tags_string contains 'crown'
+                assign prod_article = 'crown'
+                assign prod_series_display = 'Crown Series'
+              elsif prod_title_lower contains 'velora' or prod_title_lower contains 'vilora' or prod_tags_string contains 'velora' or prod_tags_string contains 'vilora'
+                assign prod_article = 'velora'
+                assign prod_series_display = 'Velora Series'
+              elsif prod_title_lower contains 'flexfit' or prod_tags_string contains 'flexfit' or prod_title_lower contains 'flexwell' or prod_tags_string contains 'flexwell'
+                assign prod_article = 'flexfit'
+                assign prod_series_display = 'FlexFit Series'
+              elsif prod_title_lower contains 'trender' or prod_tags_string contains 'trender'
+                assign prod_article = 'trender'
+                assign prod_series_display = 'Trender Series'
+              elsif prod_title_lower contains 'gradient' or prod_tags_string contains 'gradient'
+                assign prod_article = 'gradient'
+                assign prod_series_display = 'Gradient Series'
+              else
+                for s in detected_series_list
+                  if s != blank
+                    assign s_clean = s | strip
+                    assign s_h = s_clean | downcase | replace: ' ', '-'
+                    assign s_down = s_clean | downcase
+                    if prod_title_lower contains s_down or prod_tags_string contains s_down
+                      assign prod_article = s_h
+                      assign prod_series_display = s_clean | append: ' Series'
+                      break
+                    endif
                   endif
-                endif
-              endfor
+                endfor
+              endif
 
               # Color Options & Swatches
               assign color_values = ''
@@ -1041,6 +1135,8 @@
               data-gender="{% if is_unisex %}unisex{% elsif is_men and is_women %}unisex{% elsif is_men %}men{% elsif is_women %}women{% else %}unisex{% endif %}"
               data-category="{{ prod_cat }}"
               data-article="{{ prod_article }}"
+              data-collections="{% for c in prod.collections %}{{ c.handle }} {% endfor %}"
+              data-tags="{{ prod.tags | join: ' ' | downcase | escape }}"
               data-title="{{ prod.title | escape }}"
               data-price="{{ prod.price }}"
             >
@@ -1494,6 +1590,63 @@
       updatePillLinks();
     }
 
+    var fetchedCache = {};
+
+    function fetchExternalProducts(fetchUrl) {
+      if (!fetchUrl) return;
+      var cleanUrl = fetchUrl.split('?')[0];
+      if (fetchedCache[cleanUrl]) {
+        appendFetchedCards(fetchedCache[cleanUrl]);
+        renderFilterUI();
+        return;
+      }
+
+      var grid = container.querySelector('#enamels-cat-product-grid');
+      if (!grid) return;
+      grid.style.opacity = '0.5';
+
+      var reqUrl = cleanUrl + (cleanUrl.indexOf('?') === -1 ? '?' : '&') + 'section_id={{ section.id }}';
+      fetch(reqUrl)
+        .then(function(res) {
+          if (!res.ok) throw new Error('Fetch failed');
+          return res.text();
+        })
+        .then(function(html) {
+          grid.style.opacity = '1';
+          var parser = new DOMParser();
+          var doc = parser.parseFromString(html, 'text/html');
+          var newCards = Array.from(doc.querySelectorAll('.enamels-col-card'));
+          if (newCards.length > 0) {
+            fetchedCache[cleanUrl] = newCards;
+            appendFetchedCards(newCards);
+            renderFilterUI();
+          }
+        })
+        .catch(function(err) {
+          grid.style.opacity = '1';
+          console.warn('External products fetch error:', err);
+        });
+    }
+
+    function appendFetchedCards(cardArray) {
+      var grid = container.querySelector('#enamels-cat-product-grid');
+      if (!grid) return;
+      var existingKeys = new Set();
+      grid.querySelectorAll('.enamels-col-card').forEach(function(c) {
+        var k = c.getAttribute('data-product-id') || c.getAttribute('data-title');
+        if (k) existingKeys.add(k);
+      });
+
+      cardArray.forEach(function(c) {
+        var k = c.getAttribute('data-product-id') || c.getAttribute('data-title');
+        if (!k || !existingKeys.has(k)) {
+          var clone = c.cloneNode(true);
+          grid.appendChild(clone);
+          if (k) existingKeys.add(k);
+        }
+      });
+    }
+
     function renderFilterUI() {
       // 1. Gender Tabs UI
       var genderTabs = container.querySelectorAll('.enamels-gender-tab');
@@ -1529,7 +1682,45 @@
         }
       }
 
-      // 3. Filter Product Cards across all collections
+      // 3. Highlight active category pill in carousel across all clones
+      if (carousel) {
+        var allPills = carousel.querySelectorAll('.enamels-cat-card');
+        allPills.forEach(function(p) {
+          var pArticle = (p.getAttribute('data-pill-article') || '').toLowerCase();
+          var pCategory = (p.getAttribute('data-pill-category') || '').toLowerCase();
+          var pTitle = (p.getAttribute('data-pill-title') || p.getAttribute('title') || '').toLowerCase();
+          var pKey = (p.getAttribute('data-category-target') || '').toLowerCase();
+
+          var isActive = false;
+          if (state.article && state.article !== 'all') {
+            if (pArticle === state.article || pTitle.indexOf(state.article) !== -1) {
+              isActive = true;
+            }
+          } else if (state.category && state.category !== 'all' && state.category !== 'scrubs') {
+            if (pCategory === state.category || pKey.indexOf(state.category) !== -1 || pTitle.indexOf(state.category) !== -1) {
+              isActive = true;
+            }
+          } else if (state.article === 'all' && (state.category === 'all' || state.category === 'scrubs')) {
+            if (state.gender === 'men') {
+              if (pTitle.indexOf('men') !== -1 && (pTitle.indexOf('scrub') !== -1 || pKey.indexOf('men') !== -1 || pKey.indexOf('male') !== -1)) {
+                isActive = true;
+              }
+            } else if (state.gender === 'women') {
+              if (pTitle.indexOf('women') !== -1 && (pTitle.indexOf('scrub') !== -1 || pKey.indexOf('women') !== -1 || pKey.indexOf('female') !== -1)) {
+                isActive = true;
+              }
+            }
+          }
+
+          if (isActive) {
+            p.classList.add('is-active');
+          } else {
+            p.classList.remove('is-active');
+          }
+        });
+      }
+
+      // 4. Filter Product Cards across all collections
       var isSpecificCol = (container.getAttribute('data-is-specific-collection') === 'true');
       var cards = container.querySelectorAll('.enamels-col-card');
       var visibleCount = 0;
@@ -1538,26 +1729,37 @@
         var cardGender = card.getAttribute('data-gender') || 'unisex';
         var cardCategory = card.getAttribute('data-category') || 'scrubs';
         var cardArticle = card.getAttribute('data-article') || 'other';
+        var cardCol = (card.getAttribute('data-collections') || '').toLowerCase();
+        var cardTags = (card.getAttribute('data-tags') || '').toLowerCase();
+        var cardTitle = (card.getAttribute('data-title') || '').toLowerCase();
 
         var matchGender = true;
-        if (!isSpecificCol) {
+        if (!isSpecificCol || state.gender !== 'all') {
           if (state.gender === 'men') {
             matchGender = (cardGender === 'men' || cardGender === 'unisex');
           } else if (state.gender === 'women') {
             matchGender = (cardGender === 'women' || cardGender === 'unisex');
-          } else {
-            matchGender = true;
           }
         }
 
         var matchCat = true;
-        if (state.category !== 'all' && cardCategory !== state.category) {
-          matchCat = false;
+        if (state.category !== 'all') {
+          if (state.category === 'scrubs') {
+            matchCat = (cardCategory === 'scrubs');
+          } else if (state.category === 'lab-coats' || state.category === 'white-coats') {
+            matchCat = (cardCategory === 'lab-coats' || cardCategory === 'white-coats' || cardCol.indexOf('labcoat') !== -1 || cardTitle.indexOf('coat') !== -1 || cardTags.indexOf('lab coat') !== -1);
+          } else if (state.category === 'caps') {
+            matchCat = (cardCategory === 'caps' || cardCol.indexOf('cap') !== -1 || cardTitle.indexOf('cap') !== -1 || cardTags.indexOf('cap') !== -1);
+          } else if (state.category === 'accessories') {
+            matchCat = (cardCategory === 'accessories' || cardCol.indexOf('accessories') !== -1 || cardTitle.indexOf('clog') !== -1 || cardTitle.indexOf('sock') !== -1 || cardTags.indexOf('accessories') !== -1);
+          } else {
+            matchCat = (cardCategory === state.category);
+          }
         }
 
         var matchArticle = true;
-        if (state.article !== 'all' && cardArticle !== state.article) {
-          matchArticle = false;
+        if (state.article !== 'all') {
+          matchArticle = (cardArticle === state.article || cardTags.indexOf(state.article) !== -1 || cardTitle.indexOf(state.article) !== -1);
         }
 
         if (matchGender && matchCat && matchArticle) {
@@ -1579,7 +1781,7 @@
       }
 
       var clearBtn = container.querySelector('#enamels-clear-filter-btn');
-      var hasFilter = (state.gender !== 'all' || state.category !== 'all' || state.article !== 'all');
+      var hasFilter = (state.gender !== 'all' || (state.category !== 'all' && state.category !== 'scrubs') || state.article !== 'all');
       if (clearBtn) {
         clearBtn.style.display = hasFilter ? 'inline-flex' : 'none';
       }
@@ -1773,12 +1975,72 @@
           }
         }, { passive: true });
 
-        // Suppress link navigation when user dragged or swiped
+        // Handle category pill clicks - Dynamic filtering without full-page navigation
         carousel.addEventListener('click', function(e) {
           if (hasMoved) {
             e.preventDefault();
             e.stopPropagation();
             return false;
+          }
+
+          var pill = e.target.closest('.enamels-cat-card');
+          if (!pill) return;
+
+          e.preventDefault();
+          e.stopPropagation();
+
+          var pillId = pill.getAttribute('data-pill-id') || '';
+          var pillTitle = (pill.getAttribute('data-pill-title') || pill.getAttribute('title') || '').toLowerCase();
+          var pillArticle = (pill.getAttribute('data-pill-article') || '').toLowerCase();
+          var pillCategory = (pill.getAttribute('data-pill-category') || '').toLowerCase();
+          var colHandle = pill.getAttribute('data-collection-handle') || '';
+          var colUrl = pill.getAttribute('data-collection-url') || '';
+
+          // Infer article
+          if (!pillArticle) {
+            if (pillTitle.indexOf('sprinter') !== -1) pillArticle = 'sprinter';
+            else if (pillTitle.indexOf('crown') !== -1) pillArticle = 'crown';
+            else if (pillTitle.indexOf('velora') !== -1 || pillTitle.indexOf('vilora') !== -1) pillArticle = 'velora';
+            else if (pillTitle.indexOf('flexfit') !== -1 || pillTitle.indexOf('flexwell') !== -1) pillArticle = 'flexfit';
+            else if (pillTitle.indexOf('trender') !== -1) pillArticle = 'trender';
+            else if (pillTitle.indexOf('gradient') !== -1) pillArticle = 'gradient';
+          }
+
+          // Infer category
+          if (!pillCategory) {
+            if (pillTitle.indexOf('lab coat') !== -1 || pillTitle.indexOf('white coat') !== -1 || colHandle === 'labcoat' || colHandle === 'lab-coats') {
+              pillCategory = 'lab-coats';
+            } else if (pillTitle.indexOf('cap') !== -1 || colHandle === 'surgical-caps' || colHandle === 'caps') {
+              pillCategory = 'caps';
+            } else if (pillTitle.indexOf('accessories') !== -1 || pillTitle.indexOf('clog') !== -1 || colHandle === 'accessories') {
+              pillCategory = 'accessories';
+            } else {
+              pillCategory = 'scrubs';
+            }
+          }
+
+          // If this pill is an article/series (e.g. Sprinter, Crown, Velora, FlexFit, Trender, Gradient)
+          if (pillArticle) {
+            state.article = pillArticle;
+            state.category = 'scrubs';
+          } else {
+            state.article = 'all';
+            state.category = pillCategory || 'all';
+          }
+
+          updateUrlState();
+          renderFilterUI();
+
+          // Check if any products are visible; if not and external collection is mapped, fetch them
+          var cards = container.querySelectorAll('.enamels-col-card');
+          var visibleCount = 0;
+          cards.forEach(function(c) {
+            if (c.style.display !== 'none') visibleCount++;
+          });
+
+          if (visibleCount === 0 && (colUrl || colHandle)) {
+            var targetFetchUrl = colUrl || ('/collections/' + colHandle);
+            fetchExternalProducts(targetFetchUrl);
           }
         }, true);
 
@@ -3561,7 +3823,7 @@
           "label": "Use Custom Description Below"
         }
       ],
-      "default": "collection_description"
+      "default": "custom"
     },
     {
       "type": "richtext",
