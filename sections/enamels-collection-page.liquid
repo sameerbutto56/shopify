@@ -1369,12 +1369,23 @@
         aliases.push('mustard', 'rust', 'yellow', 'orange');
       }
 
-      var colorsStr = cardColors.toLowerCase();
+      // Check explicit variant color tokens first
+      var colorsList = cardColors.toLowerCase().split('|||');
       for (var i = 0; i < aliases.length; i++) {
         var a = aliases[i];
-        if (colorsStr.indexOf(a) !== -1 || cardTags.indexOf(a) !== -1 || cardTitle.indexOf(a) !== -1) {
-          return true;
+        for (var c = 0; c < colorsList.length; c++) {
+          var item = colorsList[c].trim();
+          if (item && (item === a || (a.length > 3 && item.indexOf(a) !== -1) || (item.length > 3 && a.indexOf(item) !== -1))) {
+            return true;
+          }
         }
+        // Check title and tags using strict word boundaries to avoid false positives (e.g. "tailored" matching "red")
+        try {
+          var wordRegex = new RegExp('(?:^|[^a-zA-Z0-9])' + a.replace(/[-\/\^+?.()|[\]{}]/g, '\$&') + '(?:$|[^a-zA-Z0-9])', 'i');
+          if (wordRegex.test(cardTags) || wordRegex.test(cardTitle)) {
+            return true;
+          }
+        } catch(e) {}
       }
       return false;
     }
