@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "type": "header",
   "name": "Header",
@@ -5,7 +14,34 @@
     "enamels_header": {
       "type": "enamels-header",
       "settings": {
-        "logo_max_width": 105,
+        "logo": "shopify://shop_images/Enamels_Online_logo.jpg",
+        "logo_max_width": 80,
+        "enable_sticky_header": true,
+        "show_nav_men": true,
+        "show_nav_women": true,
+        "show_nav_ready_to_wear": true,
+        "show_nav_bulk_orders": true,
+        "show_nav_scrubs": true,
+        "show_nav_lab_coats": false,
+        "show_nav_caps": false,
+        "show_nav_sleeves": false,
+        "show_nav_accessories": false,
+        "show_nav_home_service": false,
+        "nav_men_label": "Men",
+        "nav_women_label": "Women",
+        "nav_studio_label": "Customize your own scrub",
+        "nav_studio_badge": "",
+        "nav_bulk_orders_label": "Bulk Orders",
+        "nav_bulk_orders_badge": "",
+        "nav_scrubs_label": "Scrubs",
+        "nav_lab_coats_label": "Lab Coats",
+        "nav_caps_label": "Caps",
+        "nav_sleeves_label": "Sleeves",
+        "nav_accessories_label": "Essentials",
+        "nav_home_fitting_label": "",
+        "nav_home_fitting_badge": "",
+        "use_custom_shopify_menu": false,
+        "custom_menu": "",
         "show_search": true,
         "search_placeholder": "Search scrubs, lab coats, surgical caps, sleeves...",
         "show_phone": true,
@@ -13,22 +49,6 @@
         "phone_tel": "+923011331133",
         "show_account": true,
         "show_wishlist": true,
-        "enable_sticky_header": true,
-        "show_nav_home": true,
-        "nav_home_label": "Home",
-        "show_nav_scrubs": true,
-        "show_nav_men": true,
-        "show_nav_women": true,
-        "show_nav_lab_coats": true,
-        "show_nav_caps": true,
-        "show_nav_sleeves": true,
-        "show_nav_accessories": true,
-        "show_nav_ready_to_wear": true,
-        "show_nav_home_service": true,
-        "nav_studio_label": "Design Studio",
-        "nav_studio_badge": "BESPOKE",
-        "nav_home_fitting_label": "Home Fitting",
-        "nav_home_fitting_badge": "LAHORE",
         "header_bg": "#ffffff",
         "nav_bg": "#ffffff",
         "nav_text_color": "#102a43"

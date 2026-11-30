@@ -2,12 +2,167 @@
   "sections": {
     "collection_page": {
       "type": "enamels-collection-page",
+      "blocks": {
+        "category_pill_R7xjJ8": {
+          "type": "category_pill",
+          "settings": {
+            "show_pill": true,
+            "collection_scope": "auto",
+            "specific_collection_handle": "",
+            "collection": "labcoat",
+            "image": "shopify://shop_images/PHOTO-2026-11-24-15-43-12.jpg",
+            "display_mode": "default",
+            "title": "",
+            "subtitle": "",
+            "link": "",
+            "display_order": 6,
+            "badge_text": "",
+            "show_advance_tag": false,
+            "advance_payment_tag_text": "100% ADVANCE PAYMENT REQUIRED",
+            "image_fit": "inherit",
+            "image_position": "inherit",
+            "card_bg": ""
+          }
+        },
+        "cp_men": {
+          "type": "category_pill",
+          "settings": {
+            "show_pill": true,
+            "collection_scope": "men_only",
+            "specific_collection_handle": "",
+            "collection": "sprinter-collection",
+            "image": "shopify://shop_images/PHOTO-2026-11-24-15-43-11_a448df34-1f6a-4cc6-8907-947ace0f8f09.jpg",
+            "display_mode": "default",
+            "title": "",
+            "subtitle": "",
+            "link": "shopify://collections/sprinter-collection",
+            "display_order": 1,
+            "badge_text": "",
+            "show_advance_tag": false,
+            "advance_payment_tag_text": "100% ADVANCE PAYMENT REQUIRED",
+            "image_fit": "inherit",
+            "image_position": "inherit",
+            "card_bg": ""
+          }
+        },
+        "cp_women": {
+          "type": "category_pill",
+          "settings": {
+            "show_pill": true,
+            "collection_scope": "women_only",
+            "specific_collection_handle": "",
+            "collection": "female-scrubs",
+            "image": "shopify://shop_images/women_Scrubs.jpg",
+            "display_mode": "default",
+            "title": "Women Scrubs",
+            "subtitle": "Tailored & FlexFit",
+            "link": "/collections/female-scrubs",
+            "display_order": 2,
+            "badge_text": "",
+            "show_advance_tag": false,
+            "advance_payment_tag_text": "100% ADVANCE PAYMENT REQUIRED",
+            "image_fit": "inherit",
+            "image_position": "inherit",
+            "card_bg": ""
+          }
+        },
+        "cp_labcoats": {
+          "type": "category_pill",
+          "settings": {
+            "show_pill": true,
+            "collection_scope": "all",
+            "specific_collection_handle": "",
+            "collection": "crown",
+            "image": "shopify://shop_images/PHOTO-2026-11-24-15-43-10.jpg",
+            "display_mode": "default",
+            "title": "",
+            "subtitle": "",
+            "link": "shopify://collections/crown-women-copy",
+            "display_order": 2,
+            "badge_text": "",
+            "show_advance_tag": false,
+            "advance_payment_tag_text": "100% ADVANCE PAYMENT REQUIRED",
+            "image_fit": "inherit",
+            "image_position": "inherit",
+            "card_bg": ""
+          }
+        },
+        "cp_caps": {
+          "type": "category_pill",
+          "settings": {
+            "show_pill": true,
+            "collection_scope": "all",
+            "specific_collection_handle": "",
+            "collection": "crown-men-copy",
+            "image": "shopify://shop_images/PHOTO-2026-11-24-15-43-10_87a71aad-9711-4913-bc5a-2ab22485a530.jpg",
+            "display_mode": "default",
+            "title": "",
+            "subtitle": "",
+            "link": "shopify://collections/crown-men-copy",
+            "display_order": 3,
+            "badge_text": "",
+            "show_advance_tag": false,
+            "advance_payment_tag_text": "100% ADVANCE PAYMENT REQUIRED",
+            "image_fit": "inherit",
+            "image_position": "inherit",
+            "card_bg": ""
+          }
+        },
+        "cp_clogs": {
+          "type": "category_pill",
+          "settings": {
+            "show_pill": true,
+            "collection_scope": "all",
+            "specific_collection_handle": "",
+            "collection": "trender-men",
+            "image": "shopify://shop_images/PHOTO-2026-11-24-15-43-11_2a78adc8-b211-4f38-ba2c-d478e279eb3b.jpg",
+            "display_mode": "default",
+            "title": "",
+            "subtitle": "",
+            "link": "shopify://collections/trender-men",
+            "display_order": 3,
+            "badge_text": "",
+            "show_advance_tag": false,
+            "advance_payment_tag_text": "100% ADVANCE PAYMENT REQUIRED",
+            "image_fit": "inherit",
+            "image_position": "inherit",
+            "card_bg": ""
+          }
+        },
+        "cp_accessories": {
+          "type": "category_pill",
+          "settings": {
+            "show_pill": true,
+            "collection_scope": "all",
+            "specific_collection_handle": "",
+            "collection": "gradient-collection",
+            "image": "shopify://shop_images/PHOTO-2026-11-24-15-43-10_25c49379-f7bd-4d8e-a2cc-2c70f852d469.jpg",
+            "display_mode": "default",
+            "title": "",
+            "subtitle": "",
+            "link": "shopify://collections/gradient-collection",
+            "display_order": 5,
+            "badge_text": "",
+            "show_advance_tag": false,
+            "advance_payment_tag_text": "100% ADVANCE PAYMENT REQUIRED",
+            "image_fit": "inherit",
+            "image_position": "inherit",
+            "card_bg": ""
+          }
+        }
+      },
+      "block_order": [
+        "category_pill_R7xjJ8",
+        "cp_men",
+        "cp_women",
+        "cp_labcoats",
+        "cp_caps",
+        "cp_clogs",
+        "cp_accessories"
+      ],
       "settings": {
-        "title": "New Arrivals",
-        "gender_filter": "auto",
-        "show_category_carousel": true,
-        "show_article_filter": true,
-        "show_color_swatches": true,
+        "show_banner": false,
+        "use_collection_image": true,
         "banner_width": "container",
         "banner_sizing_mode": "aspect_ratio",
         "banner_aspect_ratio": "2000 / 767",
@@ -20,195 +175,96 @@
         "banner_bg": "#e8e8e8",
         "banner_img_fit": "contain",
         "banner_img_pos": "center",
+        "banner_overlay_color": "#000000",
+        "banner_overlay_opacity": 0,
         "show_banner_text": false,
         "banner_heading": "",
         "banner_description": "",
+        "auto_collection_title": false,
+        "auto_collection_description": false,
+        "banner_eyebrow": "",
+        "banner_eyebrow_bg": "#ffffff33",
+        "banner_eyebrow_color": "#ffffff",
+        "banner_heading_color": "#ffffff",
+        "banner_heading_size_desk": 32,
+        "banner_heading_size_mob": 22,
+        "banner_heading_weight": "800",
+        "banner_desc_color": "#f1f5f9",
+        "banner_desc_size": 15,
+        "banner_text_align": "center",
+        "banner_text_valign": "center",
+        "banner_button_text": "",
+        "banner_button_link": "",
+        "banner_button_bg": "#ffffff",
+        "banner_button_color": "#0f172a",
+        "banner_button_radius": 8,
+        "show_category_carousel": true,
+        "show_carousel_heading": true,
         "carousel_title": "Explore Categories",
+        "carousel_subtitle": "",
+        "carousel_head_align": "left",
+        "carousel_title_size_desk": 20,
+        "carousel_title_size_mob": 16,
+        "carousel_title_color": "#111111",
+        "carousel_title_weight": "700",
         "pill_display_mode": "image_cover",
+        "pill_width": 170,
+        "pill_width_mobile": 150,
+        "pill_height": 56,
+        "pill_height_mobile": 52,
         "show_view_all_pill": false,
-        "show_article_heading": true,
+        "pill_radius": 8,
+        "pill_bg": "#dfdfdf",
+        "pill_active_bg": "#ffffff",
+        "pill_active_border": "#102a43",
+        "pill_image_fit": "cover",
+        "pill_image_position": "center",
+        "category_collections": [],
+        "show_gender_tabs": true,
+        "show_article_filter": false,
+        "show_article_heading": false,
         "article_heading_text": "SERIES / ARTICLE:",
         "article_all_label": "All Scrubs",
         "article_filter_style": "boxed",
+        "show_collection_header": true,
+        "heading_source": "collection_title",
+        "title": "New Arrivals",
+        "heading_color": "#0f172a",
+        "heading_size_desktop": 22,
+        "heading_size_mobile": 18,
+        "heading_alignment": "left",
         "show_collection_description": false,
-        "desc_heading": "",
-        "auto_desc_heading": false,
-        "desc_subheading": "",
-        "desc_source": "custom",
-        "desc_alignment": "left"
-      },
-      "blocks": {
-        "cp_men": {
-          "type": "category_pill_men",
-          "settings": {
-            "show_pill": true,
-            "collection_scope": "men_only",
-            "collection": "male-scrubs",
-            "image": "shopify://shop_images/Men_s_Scrubs.jpg",
-            "title": "Men Scrubs",
-            "subtitle": "Clinical Stretch",
-            "link": "/collections/male-scrubs",
-            "display_order": 1
-          }
-        },
-        "cp_women": {
-          "type": "category_pill_women",
-          "settings": {
-            "show_pill": true,
-            "collection_scope": "women_only",
-            "collection": "female-scrubs",
-            "image": "shopify://shop_images/women_Scrubs.jpg",
-            "title": "Women Scrubs",
-            "subtitle": "Tailored & FlexFit",
-            "link": "/collections/female-scrubs",
-            "display_order": 2
-          }
-        },
-        "cp_labcoats": {
-          "type": "category_pill_labcoats",
-          "settings": {
-            "show_pill": true,
-            "collection_scope": "all",
-            "collection": "labcoat",
-            "image": "shopify://shop_images/Lab_Coat.webp",
-            "title": "Lab Coats",
-            "subtitle": "Helium Coats",
-            "link": "/collections/labcoat",
-            "display_order": 3
-          }
-        },
-        "cp_caps": {
-          "type": "category_pill_caps",
-          "settings": {
-            "show_pill": true,
-            "collection_scope": "all",
-            "collection": "surgical-caps",
-            "image": "shopify://shop_images/thumbnail-500x500-cap_jpg.jpg",
-            "title": "Surgical Caps",
-            "subtitle": "BunFit Caps",
-            "link": "/collections/surgical-caps",
-            "display_order": 4
-          }
-        },
-        "cp_clogs": {
-          "type": "category_pill_accessories",
-          "settings": {
-            "show_pill": true,
-            "collection_scope": "all",
-            "collection": "accessories",
-            "image": "shopify://shop_images/IMG_2597.jpg",
-            "title": "Clinical Clogs",
-            "subtitle": "Footwear",
-            "link": "/collections/accessories",
-            "display_order": 5
-          }
-        },
-        "cp_accessories": {
-          "type": "category_pill_accessories",
-          "settings": {
-            "show_pill": true,
-            "collection_scope": "all",
-            "collection": "accessories",
-            "image": "shopify://shop_images/thumbnail-500x500-socks_jpg_05ca5a98-624d-4e80-b5cc-de0301a18750.jpg",
-            "title": "Accessories",
-            "subtitle": "Socks & Sleeves",
-            "link": "/collections/accessories",
-            "display_order": 6
-          }
-        },
-        "cp_sprinter": {
-          "type": "category_pill_men",
-          "settings": {
-            "show_pill": true,
-            "collection_scope": "all",
-            "collection": "all",
-            "image": "shopify://shop_images/cat-sprinter.jpg",
-            "title": "Sprinter",
-            "subtitle": "Athletic FlexFit",
-            "link": "/collections/all?category=scrubs&article=sprinter",
-            "display_order": 1
-          }
-        },
-        "cp_crown": {
-          "type": "category_pill_men",
-          "settings": {
-            "show_pill": true,
-            "collection_scope": "all",
-            "collection": "all",
-            "image": "shopify://shop_images/cat-crown.jpg",
-            "title": "Crown",
-            "subtitle": "PTTF Certified",
-            "link": "/collections/all?category=scrubs&article=crown",
-            "display_order": 2
-          }
-        },
-        "cp_flexfit": {
-          "type": "category_pill_men",
-          "settings": {
-            "show_pill": true,
-            "collection_scope": "all",
-            "collection": "all",
-            "image": "shopify://shop_images/thumbnail-500x500-flexfit.jpg",
-            "title": "FlexFit",
-            "subtitle": "4-Way Stretch",
-            "link": "/collections/all?category=scrubs&article=flexfit",
-            "display_order": 3
-          }
-        },
-        "cp_trender": {
-          "type": "category_pill_men",
-          "settings": {
-            "show_pill": true,
-            "collection_scope": "all",
-            "collection": "all",
-            "image": "shopify://shop_images/thumbnail-500x500-trender.jpg",
-            "title": "Trender",
-            "subtitle": "Men's Wide-Leg",
-            "link": "/collections/all?category=scrubs&article=trender",
-            "display_order": 4
-          }
-        },
-        "cp_gradient": {
-          "type": "category_pill_men",
-          "settings": {
-            "show_pill": true,
-            "collection_scope": "all",
-            "collection": "all",
-            "image": "shopify://shop_images/thumbnail-500x500-gradient.jpg",
-            "title": "Gradient",
-            "subtitle": "Dual-Tone Medical",
-            "link": "/collections/all?category=scrubs&article=gradient",
-            "display_order": 5
-          }
-        },
-        "cp_whitecoats": {
-          "type": "category_pill_men",
-          "settings": {
-            "show_pill": true,
-            "collection_scope": "all",
-            "collection": "labcoat",
-            "image": "shopify://shop_images/Lab_Coat.webp",
-            "title": "White Coats",
-            "subtitle": "Lab & Doctor Coats",
-            "link": "/collections/labcoat",
-            "display_order": 6
-          }
-        }
-      },
-      "block_order": [
-        "cp_men",
-        "cp_women",
-        "cp_labcoats",
-        "cp_caps",
-        "cp_clogs",
-        "cp_accessories",
-        "cp_sprinter",
-        "cp_crown",
-        "cp_flexfit",
-        "cp_trender",
-        "cp_gradient",
-        "cp_whitecoats"
-      ]
+        "desc_source": "collection_description",
+        "custom_description": "",
+        "show_product_count": true,
+        "products_per_page": 48,
+        "grid_cols_desktop": 6,
+        "grid_cols_tablet": 3,
+        "grid_cols_mobile": 2,
+        "grid_gap_desktop": 12,
+        "grid_gap_mobile": 10,
+        "card_aspect_ratio": "inherit",
+        "card_image_fit": "inherit",
+        "card_image_position": "inherit",
+        "card_image_bg": "#f8fafc",
+        "card_radius": 8,
+        "show_secondary_image": true,
+        "show_product_title": true,
+        "card_title_size_desktop": 12,
+        "card_title_size_mobile": 11,
+        "show_product_price": true,
+        "card_price_size_desktop": 12,
+        "card_price_size_mobile": 11,
+        "show_sale_badges": true,
+        "show_color_swatches": true,
+        "container_max_width": 1320,
+        "padding_top_desktop": 16,
+        "padding_top_mobile": 12,
+        "padding_bottom_desktop": 48,
+        "padding_bottom_mobile": 30,
+        "gender_filter": "auto",
+        "collection": ""
+      }
     }
   },
   "order": [
