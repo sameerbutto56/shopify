@@ -26,16 +26,9 @@
   {% render 'enamels-customization-wizard' %}
 </div>
 
-<!-- Bulk Orders Institutional Portal -->
-<div id="enamels-portal-bulk" class="enamels-portal-view" style="display: none; width: 100%; max-width: 1200px; margin: 30px auto; padding: 0 16px;">
-  <div style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px;">
-    <div>
-      <span style="font-size: 11px; font-weight: 800; letter-spacing: 0.08em; color: #0284c7; text-transform: uppercase;">Institutional Procurement</span>
-      <h1 style="font-size: 24px; font-weight: 800; color: #0f172a; margin: 4px 0 0 0;">Bulk Orders & Institutional Quotation (10+ Units)</h1>
-    </div>
-    <a href="/collections/all" style="font-size: 12px; font-weight: 600; color: #64748b; text-decoration: none;">← Back to Catalog</a>
-  </div>
-  {% render 'enamels-bulk-orders-workflow' %}
+<!-- Bulk Orders Institutional Portal (Unified Shop & Direct Add-to-Cart) -->
+<div id="enamels-portal-bulk" class="enamels-portal-view" style="display: none; width: 100%; margin: 0 auto; padding: 0;">
+  {% render 'enamels-bulk-orders-content' %}
 </div>
 
 <!-- Order Confirmation & Verification Portal -->
