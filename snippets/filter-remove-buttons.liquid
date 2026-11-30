@@ -45,6 +45,9 @@
       </facet-remove-component>
     {% else %}
       {%- for value in filter.active_values -%}
+        {%- if filter.param_name contains 'option.color' or filter.param_name contains 'option.colour' or filter.label == 'Color' or filter.label == 'Colour' -%}
+          {%- continue -%}
+        {%- endif -%}
         {%- liquid
           assign is_active = true
         -%}

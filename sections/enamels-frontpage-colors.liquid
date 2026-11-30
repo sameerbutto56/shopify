@@ -150,11 +150,11 @@
                     endif
                   endif
 
-                  if swatch_title != blank
+                  if has_assigned_col == false and swatch_title != blank
                     if swatch_link contains '?'
-                      assign swatch_link = swatch_link | append: '&color=' | append: swatch_title | append: '&filter.v.option.color=' | append: swatch_title
+                      assign swatch_link = swatch_link | append: '&color=' | append: swatch_title
                     else
-                      assign swatch_link = swatch_link | append: '?color=' | append: swatch_title | append: '&filter.v.option.color=' | append: swatch_title
+                      assign swatch_link = swatch_link | append: '?color=' | append: swatch_title
                     endif
                   endif
                 -%}
@@ -262,11 +262,11 @@
                     endif
                   endif
 
-                  if swatch_title != blank
+                  if has_assigned_col == false and swatch_title != blank
                     if swatch_link contains '?'
-                      assign swatch_link = swatch_link | append: '&color=' | append: swatch_title | append: '&filter.v.option.color=' | append: swatch_title
+                      assign swatch_link = swatch_link | append: '&color=' | append: swatch_title
                     else
-                      assign swatch_link = swatch_link | append: '?color=' | append: swatch_title | append: '&filter.v.option.color=' | append: swatch_title
+                      assign swatch_link = swatch_link | append: '?color=' | append: swatch_title
                     endif
                   endif
                 -%}

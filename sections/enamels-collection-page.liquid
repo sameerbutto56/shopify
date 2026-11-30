@@ -24,10 +24,10 @@
   # Fallback to populated collection if target collection has 0 products
   assign is_men_col = false
   assign is_women_col = false
-  if collection.handle contains 'male' or collection.handle contains 'men' or request.path contains '/men' or section.settings.gender_filter == 'men'
-    assign is_men_col = true
-  elsif collection.handle contains 'female' or collection.handle contains 'women' or request.path contains '/women' or section.settings.gender_filter == 'women'
+  if collection.handle contains 'female' or collection.handle contains 'women' or request.path contains '/women' or section.settings.gender_filter == 'women'
     assign is_women_col = true
+  elsif collection.handle contains 'male' or collection.handle contains 'men' or request.path contains '/men' or section.settings.gender_filter == 'men'
+    assign is_men_col = true
   endif
 
   if target_col.all_products_count == 0 or target_col.products_count == 0 or target_col.products.size == 0
@@ -62,10 +62,10 @@
   assign query_str = request.path | append: '?' | append: request.query_string | downcase
 
   if initial_gender == 'auto'
-    if query_str contains 'gender=men' or query_str contains 'category=men' or collection.handle contains 'male' or collection.handle contains 'men' or request.path contains '/men' or request.path contains '/male-scrubs'
-      assign current_gender = 'men'
-    elsif query_str contains 'gender=women' or query_str contains 'category=women' or collection.handle contains 'female' or collection.handle contains 'women' or request.path contains '/women' or request.path contains '/female-scrubs'
+    if query_str contains 'gender=women' or query_str contains 'category=women' or collection.handle contains 'female' or collection.handle contains 'women' or request.path contains '/women' or request.path contains '/female-scrubs'
       assign current_gender = 'women'
+    elsif query_str contains 'gender=men' or query_str contains 'category=men' or collection.handle contains 'male' or collection.handle contains 'men' or request.path contains '/men' or request.path contains '/male-scrubs'
+      assign current_gender = 'men'
     else
       assign current_gender = 'all'
     endif
@@ -1006,7 +1006,6 @@
       <div class="enamels-cat-page__head-row" style="margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
           <p class="enamels-cat-page__counter" id="enamels-cat-product-counter" style="margin: 0; font-size: 13px; font-weight: 600; color: #64748b;">Showing products</p>
-          <span id="enamels-active-filter-chips" style="display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap;"></span>
         </div>
         <button type="button" class="enamels-cat-clear-btn" id="enamels-clear-filter-btn" style="display: none;">
           Clear Filters ✕
@@ -1033,41 +1032,50 @@
               assign is_women = false
               assign is_unisex = false
 
+              # 1. Collection Membership (prioritizing female/women to avoid substring collision with male/men)
               for col_item in prod.collections
-                if col_item.handle contains 'male' or col_item.handle contains 'men'
-                  assign is_men = true
-                elsif col_item.handle contains 'female' or col_item.handle contains 'women'
+                assign col_h = col_item.handle | downcase
+                if col_h contains 'female' or col_h contains 'women' or col_h contains 'ladies'
                   assign is_women = true
+                else
+                  if col_h contains 'male' or col_h contains 'men'
+                    assign is_men = true
+                  endif
                 endif
               endfor
 
-              if prod_tags_string contains 'unisex' or prod_title_lower contains 'unisex'
-                assign is_unisex = true
+              # 2. Tag & Title Cleaned Analysis
+              assign cleaned_tags_men = prod_tags_string | replace: 'female', ' ' | replace: 'women', ' ' | replace: 'ladies', ' '
+              assign cleaned_title_men = prod_title_lower | replace: 'female', ' ' | replace: 'women', ' ' | replace: 'ladies', ' '
+
+              if prod_tags_string contains 'female' or prod_tags_string contains 'women' or prod_tags_string contains 'ladies' or prod_tags_string contains 'designer women' or prod_tags_string contains 'women gradient'
+                assign is_women = true
               endif
 
-              if is_men == false
-                assign cleaned_tags_men = prod_tags_string | replace: 'women', ''
-                assign cleaned_title_men = prod_title_lower | replace: 'women', ''
-                if cleaned_tags_men contains 'men' or cleaned_title_men contains 'men' or prod_tags_string contains 'male' or prod_title_lower contains 'male'
-                  assign is_men = true
-                endif
-              endif
-
-              if is_women == false
-                if prod_tags_string contains 'women' or prod_title_lower contains 'women' or prod_tags_string contains 'female' or prod_title_lower contains 'female' or prod_tags_string contains 'ladies' or prod_title_lower contains 'ladies'
-                  assign is_women = true
-                endif
-              endif
-
-              if collection.handle contains 'male' or collection.handle contains 'men'
+              if cleaned_tags_men contains 'designer men' or cleaned_tags_men contains 'men gradient' or cleaned_tags_men contains 'male scrubs' or cleaned_tags_men contains ' male' or cleaned_tags_men contains 'male ' or cleaned_tags_men contains ' men' or cleaned_tags_men contains 'men ' or cleaned_tags_men == 'men' or cleaned_tags_men == 'male'
                 assign is_men = true
-                assign is_women = false
-                assign is_unisex = false
-              elsif collection.handle contains 'female' or collection.handle contains 'women'
+              endif
+
+              # 3. Product Title is Absolute Authority (explicit - Men vs - Women)
+              if prod_title_lower contains 'women' or prod_title_lower contains 'female' or prod_title_lower contains 'ladies'
                 assign is_women = true
                 assign is_men = false
-                assign is_unisex = false
-              elsif is_men == false and is_women == false
+              elsif cleaned_title_men contains ' men' or cleaned_title_men contains '- men' or cleaned_title_men contains '/ men' or cleaned_title_men contains 'male' or cleaned_title_men contains "men's"
+                assign is_men = true
+                assign is_women = false
+              endif
+
+              # 4. Contextual Collection Override
+              assign cur_handle = collection.handle | downcase
+              if cur_handle contains 'female' or cur_handle contains 'women'
+                assign is_women = true
+                assign is_men = false
+              elsif cur_handle contains 'male' or cur_handle contains 'men'
+                assign is_men = true
+                assign is_women = false
+              endif
+
+              if is_men == false and is_women == false
                 assign is_unisex = true
               endif
 
@@ -1157,7 +1165,7 @@
             <div
               class="enamels-col-card"
               data-product-id="{{ prod.id }}"
-              data-gender="{% if is_unisex %}unisex{% elsif is_men and is_women %}unisex{% elsif is_men %}men{% elsif is_women %}women{% else %}unisex{% endif %}"
+              data-gender="{% if is_women %}women{% elsif is_men %}men{% else %}unisex{% endif %}"
               data-category="{{ prod_cat }}"
               data-article="{{ prod_article }}"
               data-colors="{{ prod_all_colors | escape }}"
@@ -1395,37 +1403,25 @@
         var params = new URLSearchParams(window.location.search);
 
         // 1. Color filter
-        var c = params.get('color') || params.get('colour') || params.get('filter.v.option.color') || params.get('filter.v.option.colour');
+        var c = params.get('color') || params.get('colour');
         if (c && c !== 'all') {
           state.color = c.trim().toLowerCase();
         } else {
           state.color = 'all';
         }
 
-        // 2. Gender filter
+        // 2. Gender filter: Clean per-page resolution without cross-collection pollution
         var g = params.get('gender');
         if (g && (g === 'men' || g === 'women' || g === 'all')) {
           state.gender = g;
-        } else if (window.location.pathname.indexOf('male-scrubs') !== -1 || (window.location.pathname.indexOf('men') !== -1 && window.location.pathname.indexOf('women') === -1)) {
-          state.gender = 'men';
-        } else if (window.location.pathname.indexOf('female-scrubs') !== -1 || window.location.pathname.indexOf('women') !== -1) {
+        } else if (window.location.pathname.indexOf('female-scrubs') !== -1 || window.location.pathname.indexOf('designer-scrubs-women') !== -1 || (window.location.pathname.indexOf('women') !== -1 && window.location.pathname.indexOf('men') === -1)) {
           state.gender = 'women';
+        } else if (window.location.pathname.indexOf('male-scrubs') !== -1 || window.location.pathname.indexOf('designer-scrubs-men') !== -1 || (window.location.pathname.indexOf('men') !== -1 && window.location.pathname.indexOf('women') === -1)) {
+          state.gender = 'men';
         } else {
-          var storedGender = null;
-          try {
-            storedGender = sessionStorage.getItem('enamels_gender') || localStorage.getItem('enamels_gender');
-          } catch(err) {}
-          if (storedGender && (storedGender === 'men' || storedGender === 'women' || storedGender === 'all')) {
-            state.gender = storedGender;
-          } else {
-            var initG = container.getAttribute('data-initial-gender') || 'all';
-            state.gender = (initG === 'men' || initG === 'women') ? initG : 'all';
-          }
+          var initG = container.getAttribute('data-initial-gender') || 'all';
+          state.gender = (initG === 'men' || initG === 'women') ? initG : 'all';
         }
-        try {
-          sessionStorage.setItem('enamels_gender', state.gender);
-          localStorage.setItem('enamels_gender', state.gender);
-        } catch(err) {}
 
         // 3. Category & Article filter
         var cat = params.get('cat') || params.get('category');
@@ -1456,13 +1452,12 @@
 
         if (state.color && state.color !== 'all') {
           params.set('color', state.color);
-          params.set('filter.v.option.color', state.color);
         } else {
           params.delete('color');
           params.delete('colour');
-          params.delete('filter.v.option.color');
-          params.delete('filter.v.option.colour');
         }
+        params.delete('filter.v.option.color');
+        params.delete('filter.v.option.colour');
 
         if (state.category && state.category !== 'all') {
           params.set('cat', state.category);
@@ -1791,12 +1786,12 @@
         var cardTags = (card.getAttribute('data-tags') || '').toLowerCase();
         var cardTitle = (card.getAttribute('data-title') || '').toLowerCase();
 
-        // 1. Gender Filter
+        // 1. Gender Filter: Strict Men / Women separation
         var matchGender = true;
         if (state.gender === 'men') {
-          matchGender = (cardGender === 'men' || cardGender === 'unisex');
+          matchGender = (cardGender === 'men');
         } else if (state.gender === 'women') {
-          matchGender = (cardGender === 'women' || cardGender === 'unisex');
+          matchGender = (cardGender === 'women');
         } else if (state.gender === 'all') {
           matchGender = true;
         }
@@ -1847,20 +1842,7 @@
 
       var chipsContainer = container.querySelector('#enamels-active-filter-chips');
       if (chipsContainer) {
-        if (state.color && state.color !== 'all') {
-          chipsContainer.innerHTML = '<button type="button" class="enamels-active-color-chip" id="enamels-clear-color-chip" style="display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; border-radius: 9999px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s ease;" title="Clear color filter">Color: <span style="text-transform: capitalize;">' + state.color + '</span> <span style="font-size: 13px; line-height: 1; margin-left: 2px;">✕</span></button>';
-          var chipBtn = chipsContainer.querySelector('#enamels-clear-color-chip');
-          if (chipBtn) {
-            chipBtn.addEventListener('click', function(e) {
-              e.preventDefault();
-              state.color = 'all';
-              updateUrlState();
-              renderFilterUI();
-            });
-          }
-        } else {
-          chipsContainer.innerHTML = '';
-        }
+        chipsContainer.innerHTML = '';
       }
 
       var emptyEl = container.querySelector('#enamels-cat-empty-notice');
@@ -1884,10 +1866,6 @@
           var targetGender = tab.getAttribute('data-gender-target') || 'all';
 
           state.gender = targetGender;
-          try {
-            sessionStorage.setItem('enamels_gender', targetGender);
-            localStorage.setItem('enamels_gender', targetGender);
-          } catch(err) {}
 
           // Compatible series (Crown, Sprinter, FlexFit) remain active across genders!
           if (state.gender === 'women' && state.article === 'trender') {
@@ -1935,10 +1913,6 @@
         state.category = 'all';
         state.article = 'all';
         state.color = 'all';
-        try {
-          sessionStorage.setItem('enamels_gender', 'all');
-          localStorage.setItem('enamels_gender', 'all');
-        } catch(err) {}
         updateUrlState();
         renderFilterUI();
       }
