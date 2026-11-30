@@ -115,10 +115,94 @@
             "link": "/collections/all",
             "display_order": 6
           }
+        },
+        "men_sprinter": {
+          "type": "category_pill_men",
+          "settings": {
+            "show_pill": true,
+            "collection_scope": "all",
+            "collection": "male-scrubs",
+            "image": "shopify://shop_images/cat-sprinter.jpg",
+            "title": "Sprinter",
+            "subtitle": "Athletic FlexFit",
+            "link": "/collections/all?category=scrubs&article=sprinter",
+            "display_order": 2
+          }
+        },
+        "men_crown": {
+          "type": "category_pill_men",
+          "settings": {
+            "show_pill": true,
+            "collection_scope": "all",
+            "collection": "male-scrubs",
+            "image": "shopify://shop_images/cat-crown.jpg",
+            "title": "Crown",
+            "subtitle": "PTTF Certified",
+            "link": "/collections/all?category=scrubs&article=crown",
+            "display_order": 3
+          }
+        },
+        "men_velora": {
+          "type": "category_pill_men",
+          "settings": {
+            "show_pill": true,
+            "collection_scope": "all",
+            "collection": "male-scrubs",
+            "image": "shopify://shop_images/thumbnail-500x500-vILORA.jpg",
+            "title": "Velora",
+            "subtitle": "Micro-Drape",
+            "link": "/collections/all?category=scrubs&article=velora",
+            "display_order": 4
+          }
+        },
+        "men_flexfit": {
+          "type": "category_pill_men",
+          "settings": {
+            "show_pill": true,
+            "collection_scope": "all",
+            "collection": "male-scrubs",
+            "image": "shopify://shop_images/thumbnail-500x500-flexfit.jpg",
+            "title": "FlexFit",
+            "subtitle": "4-Way Stretch",
+            "link": "/collections/all?category=scrubs&article=flexfit",
+            "display_order": 5
+          }
+        },
+        "men_trender": {
+          "type": "category_pill_men",
+          "settings": {
+            "show_pill": true,
+            "collection_scope": "men_only",
+            "collection": "male-scrubs",
+            "image": "shopify://shop_images/thumbnail-500x500-trender.jpg",
+            "title": "Trender",
+            "subtitle": "Men's Wide-Leg",
+            "link": "/collections/all?category=scrubs&article=trender",
+            "display_order": 6
+          }
+        },
+        "men_gradient": {
+          "type": "category_pill_men",
+          "settings": {
+            "show_pill": true,
+            "collection_scope": "all",
+            "collection": "male-scrubs",
+            "image": "shopify://shop_images/thumbnail-500x500-gradient.jpg",
+            "title": "Gradient",
+            "subtitle": "Dual-Tone",
+            "link": "/collections/all?category=scrubs&article=gradient",
+            "display_order": 7
+          }
         }
       },
       "block_order": [
         "men_scrubs",
+        "men_sprinter",
+        "men_crown",
+        "men_velora",
+        "men_flexfit",
+        "men_trender",
+        "men_gradient",
         "men_labcoats",
         "men_caps",
         "men_clogs",

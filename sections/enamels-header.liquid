@@ -116,7 +116,7 @@
   <div class="page-container">
     <div class="header-top-row">
       <!-- 1. Enamels Logo -->
-      <a href="{{ routes.root_url }}" class="header-logo-wrap" onclick="if (typeof window.navigateToView === 'function') { window.navigateToView('home'); return false; }" title="{{ shop.name }}">
+      <a href="{{ routes.root_url }}" class="header-logo-wrap" title="{{ shop.name }}">
         {% if section.settings.logo != blank %}
           <img
             src="{{ section.settings.logo | image_url: width: 300 }}"
@@ -286,7 +286,6 @@
             <a
               href="{{ routes.root_url }}"
               class="enamels-nav-link"
-              onclick="if (typeof window.navigateToView === 'function') { window.navigateToView('home'); return false; }"
             >
               <span class="nav-link-text">{{ nav_home_label | escape }}</span>
             </a>
@@ -505,7 +504,7 @@
           <!-- 0. Home -->
           {% if show_home %}
           <li class="mobile-nav-item {% if request.page_type == 'index' %}active{% endif %}">
-            <a href="{{ routes.root_url }}" onclick="if(typeof window.navigateToView==='function'){window.navigateToView('home');}if(typeof window.toggleMobileNavDrawer==='function') window.toggleMobileNavDrawer();" class="mobile-nav-link">
+            <a href="{{ routes.root_url }}" onclick="if(typeof window.toggleMobileNavDrawer==='function') window.toggleMobileNavDrawer();" class="mobile-nav-link">
               <span>{{ nav_home_label | escape }}</span>
             </a>
           </li>

@@ -146,7 +146,15 @@
                       assign swatch_link = collections[col_slug].url
                       assign has_assigned_col = true
                     else
-                      assign swatch_link = routes.all_products_collection_url | append: '?filter.v.option.color=' | append: swatch_title
+                      assign swatch_link = routes.all_products_collection_url
+                    endif
+                  endif
+
+                  if swatch_title != blank
+                    if swatch_link contains '?'
+                      assign swatch_link = swatch_link | append: '&color=' | append: swatch_title | append: '&filter.v.option.color=' | append: swatch_title
+                    else
+                      assign swatch_link = swatch_link | append: '?color=' | append: swatch_title | append: '&filter.v.option.color=' | append: swatch_title
                     endif
                   endif
                 -%}
@@ -250,7 +258,15 @@
                       assign swatch_link = collections[col_slug].url
                       assign has_assigned_col = true
                     else
-                      assign swatch_link = routes.all_products_collection_url | append: '?filter.v.option.color=' | append: swatch_title
+                      assign swatch_link = routes.all_products_collection_url
+                    endif
+                  endif
+
+                  if swatch_title != blank
+                    if swatch_link contains '?'
+                      assign swatch_link = swatch_link | append: '&color=' | append: swatch_title | append: '&filter.v.option.color=' | append: swatch_title
+                    else
+                      assign swatch_link = swatch_link | append: '?color=' | append: swatch_title | append: '&filter.v.option.color=' | append: swatch_title
                     endif
                   endif
                 -%}

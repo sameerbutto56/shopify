@@ -115,10 +115,66 @@
             "link": "/collections/all",
             "display_order": 6
           }
+        },
+        "women_sprinter": {
+          "type": "category_pill_men",
+          "settings": {
+            "show_pill": true,
+            "collection_scope": "all",
+            "collection": "female-scrubs",
+            "image": "shopify://shop_images/cat-sprinter.jpg",
+            "title": "Sprinter",
+            "subtitle": "Athletic FlexFit",
+            "link": "/collections/all?category=scrubs&article=sprinter",
+            "display_order": 2
+          }
+        },
+        "women_crown": {
+          "type": "category_pill_men",
+          "settings": {
+            "show_pill": true,
+            "collection_scope": "all",
+            "collection": "female-scrubs",
+            "image": "shopify://shop_images/cat-crown.jpg",
+            "title": "Crown",
+            "subtitle": "PTTF Certified",
+            "link": "/collections/all?category=scrubs&article=crown",
+            "display_order": 3
+          }
+        },
+        "women_velora": {
+          "type": "category_pill_men",
+          "settings": {
+            "show_pill": true,
+            "collection_scope": "all",
+            "collection": "female-scrubs",
+            "image": "shopify://shop_images/thumbnail-500x500-vILORA.jpg",
+            "title": "Velora",
+            "subtitle": "Micro-Drape",
+            "link": "/collections/all?category=scrubs&article=velora",
+            "display_order": 4
+          }
+        },
+        "women_flexfit": {
+          "type": "category_pill_men",
+          "settings": {
+            "show_pill": true,
+            "collection_scope": "all",
+            "collection": "female-scrubs",
+            "image": "shopify://shop_images/thumbnail-500x500-flexfit.jpg",
+            "title": "FlexFit",
+            "subtitle": "4-Way Stretch",
+            "link": "/collections/all?category=scrubs&article=flexfit",
+            "display_order": 5
+          }
         }
       },
       "block_order": [
         "women_scrubs",
+        "women_sprinter",
+        "women_crown",
+        "women_velora",
+        "women_flexfit",
         "women_labcoats",
         "women_caps",
         "women_clogs",
