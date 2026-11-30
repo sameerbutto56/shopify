@@ -37,9 +37,10 @@
         id="bcard-{{ section_id }}-{{ product.id }}"
         data-product-id="{{ product.id }}"
         data-active-variant-id="{{ first_variant.id }}"
+        data-active-variant-title="{{ first_variant.title | escape }}"
         data-product-title="{{ product.title | escape }}"
         data-product-price="{{ first_variant.price | divided_by: 100.0 }}"
-        data-product-img="{{ card_img | image_url: width: 120 }}"
+        data-product-img="{% if first_variant.featured_image %}{{ first_variant.featured_image | image_url: width: 140 }}{% elsif card_img != blank %}{{ card_img | image_url: width: 140 }}{% endif %}"
         data-category="{{ category_key }}"
       >
         <div class="bundle-card-img-wrap">

@@ -270,46 +270,83 @@
 
   </div>
 
-  <!-- Sticky Bottom Bundle Summary Bar -->
-  {% if show_sticky_bar %}
-    <div class="enamels-sticky-bundle-bar" id="sticky-bundle-bar-{{ section.id }}">
-      <div class="page-container" style="max-width: {{ max_w }}px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;">
-        
-        <!-- Selected Items Mini Previews -->
-        <div class="bundle-bar-left" style="display: flex; align-items: center; gap: 14px;">
-          <div class="bundle-bar-items-tray" id="bundle-tray-{{ section.id }}">
-            <div class="tray-empty-hint">{{ empty_tray_hint | escape }}</div>
-          </div>
-          <div class="bundle-bar-meta">
-            <div class="bundle-count-line"><strong id="bundle-total-count-{{ section.id }}">0</strong> items selected</div>
-            <div class="bundle-discount-badge" id="bundle-tier-badge-{{ section.id }}">
-              Add {{ tier1_count }} items for {{ tier1_discount }}% off
-            </div>
-          </div>
-        </div>
+  <!-- Side Drawer Bundle Builder -->
+  <div class="enamels-bundle-drawer-overlay" id="bundle-drawer-overlay-{{ section.id }}" onclick="window.enamelsCloseBundleDrawer('{{ section.id }}')"></div>
+  <aside class="enamels-bundle-drawer" id="bundle-drawer-{{ section.id }}" role="dialog" aria-modal="true" aria-label="Bundle Builder Drawer">
+    <div class="bundle-drawer-header">
+      <div class="bundle-drawer-title-group">
+        <h3 class="bundle-drawer-title">{{ title | default: 'Your Custom Bundle' | escape }}</h3>
+        <span class="bundle-drawer-count" id="bundle-drawer-count-{{ section.id }}">0 items</span>
+      </div>
+      <button type="button" class="bundle-drawer-close" onclick="window.enamelsCloseBundleDrawer('{{ section.id }}')" aria-label="Close Bundle Drawer">✕</button>
+    </div>
 
-        <!-- Price & Checkout CTA -->
-        <div class="bundle-bar-right" style="display: flex; align-items: center; gap: 16px;">
-          <div class="bundle-price-box" style="text-align: right;">
-            <div class="bundle-original-price" id="bundle-original-price-{{ section.id }}" style="display: none;">PKR 0</div>
-            <div class="bundle-final-price" id="bundle-final-price-{{ section.id }}">PKR 0</div>
-          </div>
-          <button
-            type="button"
-            class="btn-add-bundle-cart"
-            id="btn-add-bundle-{{ section.id }}"
-            disabled
-            onclick="window.enamelsSubmitBundleToCart('{{ section.id }}')"
-            style="background-color: {{ btn_cart_bg }}; color: {{ btn_cart_text_color }};"
-          >
-            <span class="btn-text">{{ btn_cart_label | escape }}</span>
-            <span class="btn-loading" style="display: none;">Adding to Cart...</span>
-          </button>
-        </div>
-
+    <!-- Minimum Products Progress Requirement Alert -->
+    <div class="bundle-drawer-requirement" id="bundle-drawer-req-{{ section.id }}">
+      <div class="bundle-req-badge req-unmet" id="bundle-req-badge-{{ section.id }}">
+        ⚠️ Select at least 2 products to create your bundle (0/2 selected)
       </div>
     </div>
-  {% endif %}
+
+    <!-- Selected Products Scrollable List -->
+    <div class="bundle-drawer-body" id="bundle-drawer-body-{{ section.id }}">
+      <div class="bundle-drawer-items" id="bundle-drawer-items-{{ section.id }}">
+        <!-- Dynamically rendered via JS -->
+      </div>
+    </div>
+
+    <!-- Drawer Summary & Pricing Footer -->
+    <div class="bundle-drawer-footer" id="bundle-drawer-footer-{{ section.id }}">
+      <div class="bundle-drawer-pricing-card">
+        <div class="pricing-row original-row">
+          <span>Combined Total:</span>
+          <span class="val-orig" id="bundle-val-orig-{{ section.id }}">PKR 0</span>
+        </div>
+        <div class="pricing-row discount-row" id="bundle-row-discount-{{ section.id }}" style="display: none;">
+          <span>5% Bundle Savings:</span>
+          <span class="val-discount" id="bundle-val-discount-{{ section.id }}">-PKR 0</span>
+        </div>
+        <div class="pricing-row final-row">
+          <span>Final Bundle Price:</span>
+          <span class="val-final" id="bundle-val-final-{{ section.id }}">PKR 0</span>
+        </div>
+      </div>
+
+      <div class="bundle-drawer-actions">
+        <button
+          type="button"
+          class="btn-bundle-drawer-cart"
+          id="btn-bundle-drawer-cart-{{ section.id }}"
+          disabled
+          onclick="window.enamelsSubmitBundleToCart('{{ section.id }}')"
+          style="background-color: {{ btn_cart_bg }}; color: {{ btn_cart_text_color }};"
+        >
+          <span class="btn-text">Select at least 2 products</span>
+          <span class="btn-loading" style="display: none;">Adding to Cart...</span>
+        </button>
+        <button
+          type="button"
+          class="btn-bundle-drawer-clear"
+          onclick="window.enamelsClearBundle('{{ section.id }}')"
+        >
+          Clear Bundle
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Floating Side Trigger Button -->
+  <button
+    type="button"
+    class="enamels-bundle-floating-trigger"
+    id="bundle-floating-trigger-{{ section.id }}"
+    onclick="window.enamelsOpenBundleDrawer('{{ section.id }}')"
+    aria-label="Open Bundle Builder Drawer"
+    style="display: none;"
+  >
+    <span class="trigger-icon">🛍️</span>
+    <span class="trigger-label">Bundle (<strong id="bundle-float-count-{{ section.id }}">0</strong>)</span>
+  </button>
 </section>
 
 <style>
@@ -446,75 +483,358 @@
     color: #ffffff;
   }
 
-  /* Sticky Summary Bar */
-  .enamels-sticky-bundle-bar {
+  /* Side Drawer Bundle Builder Styling */
+  .enamels-bundle-drawer-overlay {
     position: fixed;
-    bottom: 0;
+    top: 0;
     left: 0;
-    right: 0;
-    background: #ffffff;
-    border-top: 2px solid #008779;
-    box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.12);
-    z-index: 99;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(3px);
+    z-index: 99998;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
   }
-  .bundle-bar-items-tray {
+  .enamels-bundle-drawer-overlay.is-open {
+    opacity: 1;
+    visibility: visible;
+  }
+  .enamels-bundle-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 440px;
+    max-width: 95vw;
+    background: #ffffff;
+    z-index: 99999;
+    box-shadow: -8px 0 32px rgba(15, 23, 42, 0.2);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .enamels-bundle-drawer.is-open {
+    transform: translateX(0);
+  }
+  .bundle-drawer-header {
     display: flex;
     align-items: center;
-    gap: 8px;
+    justify-content: space-between;
+    padding: 20px;
+    border-bottom: 1.5px solid #e2e8f0;
+    background: #ffffff;
   }
-  .tray-empty-hint {
+  .bundle-drawer-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0;
+  }
+  .bundle-drawer-count {
+    display: inline-block;
     font-size: 12px;
-    color: #64748b;
-    font-style: italic;
+    font-weight: 700;
+    color: #008779;
+    background: #e6fffa;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-top: 4px;
   }
-  .tray-item-thumb {
-    width: 42px;
-    height: 42px;
-    border-radius: 8px;
-    border: 1.5px solid #008779;
-    object-fit: cover;
+  .bundle-drawer-close {
+    background: transparent;
+    border: none;
+    font-size: 20px;
+    color: #64748b;
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+  }
+  .bundle-drawer-close:hover {
+    color: #0f172a;
+    background: #f1f5f9;
+  }
+
+  /* Requirement Progress Indicator */
+  .bundle-drawer-requirement {
+    padding: 12px 20px;
+    border-bottom: 1px solid #e2e8f0;
     background: #f8fafc;
   }
-  .bundle-bar-meta {
-    font-size: 13px;
+  .bundle-req-badge {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 8px 12px;
+    border-radius: 8px;
+    text-align: center;
+    line-height: 1.4;
   }
-  .bundle-count-line {
+  .bundle-req-badge.req-unmet {
+    background: #fffbeb;
+    color: #92400e;
+    border: 1px solid #fde68a;
+  }
+  .bundle-req-badge.req-met {
+    background: #f0fdf4;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
+  }
+
+  /* Drawer Body & Items */
+  .bundle-drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px;
+  }
+  .bundle-drawer-empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: #64748b;
+  }
+  .bundle-drawer-empty .empty-icon {
+    font-size: 40px;
+    margin-bottom: 12px;
+  }
+  .bundle-drawer-empty h4 {
+    font-size: 15px;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0 0 6px;
+  }
+  .bundle-drawer-empty p {
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  .bundle-drawer-item {
+    display: flex;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid #f1f5f9;
+    align-items: flex-start;
+  }
+  .item-img-box {
+    width: 64px;
+    height: 64px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    overflow: hidden;
+    background: #f8fafc;
+    flex-shrink: 0;
+  }
+  .drawer-thumb {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .thumb-ph {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+  }
+  .item-details {
+    flex: 1;
+    min-width: 0;
+  }
+  .item-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .item-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .item-remove-btn {
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    cursor: pointer;
+    font-size: 14px;
+    padding: 2px 4px;
+    transition: color 0.2s;
+  }
+  .item-remove-btn:hover {
+    color: #ef4444;
+  }
+  .item-variant-chip {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    color: #475569;
+    background: #f1f5f9;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .item-bottom-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .item-qty-stepper {
+    display: inline-flex;
+    align-items: center;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 6px;
+    background: #ffffff;
+    overflow: hidden;
+  }
+  .qty-btn {
+    background: transparent;
+    border: none;
+    padding: 4px 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 700;
+    color: #334155;
+    transition: background 0.15s;
+  }
+  .qty-btn:hover {
+    background: #f1f5f9;
+  }
+  .qty-num {
+    padding: 0 8px;
+    font-size: 12px;
     font-weight: 700;
     color: #0f172a;
   }
-  .bundle-discount-badge {
-    font-size: 11px;
-    font-weight: 700;
+  .item-price-col {
+    text-align: right;
+  }
+  .item-unit-price {
+    display: block;
+    font-size: 10px;
+    color: #64748b;
+  }
+  .item-line-total {
+    display: block;
+    font-size: 13px;
+    font-weight: 800;
     color: #008779;
   }
-  .bundle-original-price {
-    font-size: 12px;
-    color: #94a3b8;
-    text-decoration: line-through;
+
+  /* Drawer Footer */
+  .bundle-drawer-footer {
+    padding: 20px;
+    border-top: 1.5px solid #e2e8f0;
+    background: #ffffff;
   }
-  .bundle-final-price {
-    font-size: 18px;
+  .bundle-drawer-pricing-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+  }
+  .pricing-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    margin-bottom: 6px;
+    color: #475569;
+  }
+  .pricing-row:last-child {
+    margin-bottom: 0;
+  }
+  .pricing-row.discount-row {
+    color: #15803d;
+    font-weight: 700;
+  }
+  .pricing-row.final-row {
+    border-top: 1px solid #e2e8f0;
+    padding-top: 8px;
+    margin-top: 6px;
+    font-size: 15px;
     font-weight: 800;
     color: #0f172a;
   }
-  .btn-add-bundle-cart {
-    padding: 14px 28px;
+  .pricing-row.final-row .val-final {
+    color: #008779;
+  }
+
+  .bundle-drawer-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .btn-bundle-drawer-cart {
+    width: 100%;
+    padding: 14px 20px;
     font-size: 14px;
-    font-weight: 700;
+    font-weight: 800;
     border: none;
     border-radius: 8px;
     cursor: pointer;
     transition: all 0.2s ease;
+    text-align: center;
   }
-  .btn-add-bundle-cart:hover:not(:disabled) {
-    opacity: 0.9;
+  .btn-bundle-drawer-cart:hover:not(:disabled) {
+    opacity: 0.92;
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(0, 135, 121, 0.25);
+    box-shadow: 0 4px 14px rgba(0, 135, 121, 0.3);
   }
-  .btn-add-bundle-cart:disabled {
+  .btn-bundle-drawer-cart:disabled {
     background: #cbd5e1 !important;
     color: #94a3b8 !important;
     cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+  .btn-bundle-drawer-clear {
+    width: 100%;
+    padding: 8px;
+    background: transparent;
+    border: none;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: color 0.15s;
+  }
+  .btn-bundle-drawer-clear:hover {
+    color: #ef4444;
+  }
+
+  /* Floating Side Trigger */
+  .enamels-bundle-floating-trigger {
+    position: fixed;
+    bottom: 30px;
+    right: 24px;
+    z-index: 9999;
+    background: #008779;
+    color: #ffffff;
+    padding: 12px 20px;
+    border-radius: 999px;
+    box-shadow: 0 6px 20px rgba(0, 135, 121, 0.35);
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    font-size: 13px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .enamels-bundle-floating-trigger:hover {
+    transform: scale(1.05);
+    box-shadow: 0 8px 24px rgba(0, 135, 121, 0.45);
   }
 </style>
 
@@ -546,54 +866,157 @@
     }
   };
 
-  window.enamelsToggleBundleItem = function(sectionId, itemData) {
+  window.enamelsOpenBundleDrawer = function(sectionId) {
+    var overlay = document.getElementById('bundle-drawer-overlay-' + sectionId);
+    var drawer = document.getElementById('bundle-drawer-' + sectionId);
+    if (overlay) overlay.classList.add('is-open');
+    if (drawer) drawer.classList.add('is-open');
+    document.body.style.overflow = 'hidden';
+  };
+
+  window.enamelsCloseBundleDrawer = function(sectionId) {
+    var overlay = document.getElementById('bundle-drawer-overlay-' + sectionId);
+    var drawer = document.getElementById('bundle-drawer-' + sectionId);
+    if (overlay) overlay.classList.remove('is-open');
+    if (drawer) drawer.classList.remove('is-open');
+    document.body.style.overflow = '';
+  };
+
+  window.enamelsOnBundleVariantChange = function(sectionId, productId, selectEl) {
+    var card = document.getElementById('bcard-' + sectionId + '-' + productId);
+    if (!card || !selectEl) return;
+    var opt = selectEl.options[selectEl.selectedIndex];
+    if (!opt) return;
+    var vId = opt.value;
+    var price = parseFloat(opt.getAttribute('data-price')) || 0;
+    var priceFormatted = opt.getAttribute('data-price-formatted') || ('PKR ' + Math.round(price));
+    var img = opt.getAttribute('data-img');
+    var vTitle = opt.text.replace(/\s*\(Sold Out\)\s*/i, '').trim();
+
+    card.setAttribute('data-active-variant-id', vId);
+    card.setAttribute('data-active-variant-title', vTitle);
+    card.setAttribute('data-product-price', price);
+    if (img) card.setAttribute('data-product-img', img);
+
+    var priceEl = document.getElementById('bcard-price-' + sectionId + '-' + productId);
+    if (priceEl) priceEl.textContent = priceFormatted;
+
+    var imgEl = document.getElementById('bcard-img-' + sectionId + '-' + productId);
+    if (imgEl && img) imgEl.src = img;
+  };
+
+  window.enamelsTriggerCardToggle = function(sectionId, productId) {
+    var card = document.getElementById('bcard-' + sectionId + '-' + productId);
+    if (!card) return;
+    var vId = card.getAttribute('data-active-variant-id');
+    var vTitle = card.getAttribute('data-active-variant-title') || 'Standard';
+    var pTitle = card.getAttribute('data-product-title') || 'Clinical Apparel';
+    var price = parseFloat(card.getAttribute('data-product-price')) || 0;
+    var img = card.getAttribute('data-product-img') || '';
+    var cat = card.getAttribute('data-category') || 'general';
+
     if (!bundleState[sectionId]) bundleState[sectionId] = [];
     var list = bundleState[sectionId];
-    
-    var existingIndex = -1;
+
+    var found = false;
     for (var i = 0; i < list.length; i++) {
-      if (list[i].variantId === itemData.variantId) {
-        existingIndex = i;
+      if (list[i].variantId === vId) {
+        list[i].quantity += 1;
+        found = true;
         break;
       }
     }
-
-    if (existingIndex !== -1) {
-      list.splice(existingIndex, 1);
-    } else {
-      list.push(itemData);
+    if (!found) {
+      list.push({
+        productId: productId,
+        variantId: vId,
+        title: pTitle,
+        variantTitle: vTitle,
+        price: price,
+        img: img,
+        category: cat,
+        quantity: 1
+      });
     }
 
-    renderBundleSummary(sectionId);
+    renderBundleDrawer(sectionId);
+    window.enamelsOpenBundleDrawer(sectionId);
   };
 
-  function renderBundleSummary(sectionId) {
-    var sectionEl = document.getElementById('enamels-bundle-builder-' + sectionId);
-    if (!sectionEl) return;
-
-    var t1Count = parseInt(sectionEl.getAttribute('data-tier1-count')) || 2;
-    var t1Disc = parseInt(sectionEl.getAttribute('data-tier1-discount')) || 5;
-    var t2Count = parseInt(sectionEl.getAttribute('data-tier2-count')) || 3;
-    var t2Disc = parseInt(sectionEl.getAttribute('data-tier2-discount')) || 10;
-    var btnAddTxt = sectionEl.getAttribute('data-btn-add-label') || '+ Add to Bundle';
-    var btnAddedTxt = sectionEl.getAttribute('data-btn-added-label') || '✓ Added in Bundle';
-
+  window.enamelsChangeBundleItemQty = function(sectionId, variantId, delta) {
     var list = bundleState[sectionId] || [];
-    var totalCount = list.length;
-    var subtotal = 0;
-    var trayEl = document.getElementById('bundle-tray-' + sectionId);
-    var countEl = document.getElementById('bundle-total-count-' + sectionId);
-    var origPriceEl = document.getElementById('bundle-original-price-' + sectionId);
-    var finalPriceEl = document.getElementById('bundle-final-price-' + sectionId);
-    var badgeEl = document.getElementById('bundle-tier-badge-' + sectionId);
-    var btn = document.getElementById('btn-add-bundle-' + sectionId);
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].variantId === variantId) {
+        list[i].quantity += delta;
+        if (list[i].quantity <= 0) {
+          list.splice(i, 1);
+        }
+        break;
+      }
+    }
+    renderBundleDrawer(sectionId);
+  };
 
-    // Update Category Badges
+  window.enamelsRemoveBundleItem = function(sectionId, variantId) {
+    var list = bundleState[sectionId] || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].variantId === variantId) {
+        list.splice(i, 1);
+        break;
+      }
+    }
+    renderBundleDrawer(sectionId);
+  };
+
+  window.enamelsClearBundle = function(sectionId) {
+    bundleState[sectionId] = [];
+    renderBundleDrawer(sectionId);
+  };
+
+  function renderBundleDrawer(sectionId) {
+    var list = bundleState[sectionId] || [];
+    var itemsEl = document.getElementById('bundle-drawer-items-' + sectionId);
+    var countEl = document.getElementById('bundle-drawer-count-' + sectionId);
+    var floatCountEl = document.getElementById('bundle-float-count-' + sectionId);
+    var reqBadge = document.getElementById('bundle-req-badge-' + sectionId);
+    var valOrig = document.getElementById('bundle-val-orig-' + sectionId);
+    var rowDiscount = document.getElementById('bundle-row-discount-' + sectionId);
+    var valDiscount = document.getElementById('bundle-val-discount-' + sectionId);
+    var valFinal = document.getElementById('bundle-val-final-' + sectionId);
+    var btnCart = document.getElementById('btn-bundle-drawer-cart-' + sectionId);
+    var floatTrigger = document.getElementById('bundle-floating-trigger-' + sectionId);
+
+    // Count distinct products
+    var distinctProductIds = new Set(list.map(function(it) { return it.productId; }));
+    var numDistinct = distinctProductIds.size;
+    var totalQuantity = list.reduce(function(acc, it) { return acc + it.quantity; }, 0);
+
+    if (countEl) countEl.textContent = totalQuantity + ' item' + (totalQuantity === 1 ? '' : 's');
+    if (floatCountEl) floatCountEl.textContent = totalQuantity;
+    if (floatTrigger) floatTrigger.style.display = totalQuantity > 0 ? 'flex' : 'none';
+
+    // Requirement Check: Minimum 2 Products required!
+    var meetsRequirement = (numDistinct >= 2 || totalQuantity >= 2);
+    if (reqBadge) {
+      if (list.length === 0) {
+        reqBadge.className = 'bundle-req-badge req-unmet';
+        reqBadge.textContent = '⚠️ Select at least 2 products to create your bundle (0/2 selected)';
+      } else if (!meetsRequirement) {
+        reqBadge.className = 'bundle-req-badge req-unmet';
+        reqBadge.textContent = '⚠️ Select at least 2 products to create your bundle (' + numDistinct + '/2 selected)';
+      } else {
+        reqBadge.className = 'bundle-req-badge req-met';
+        reqBadge.textContent = '🎉 Bundle Eligible: 5% Discount Applied!';
+      }
+    }
+
+    // Tab counts
     var catCounts = { tops: 0, trousers: 0, labcoats: 0, caps: 0, accessories: 0 };
-    list.forEach(function(item) {
-      subtotal += item.price;
-      if (item.category && catCounts[item.category] !== undefined) {
-        catCounts[item.category]++;
+    var subtotal = 0;
+    list.forEach(function(it) {
+      subtotal += (it.price * it.quantity);
+      if (it.category && catCounts[it.category] !== undefined) {
+        catCounts[it.category] += it.quantity;
       }
     });
 
@@ -602,68 +1025,70 @@
       if (el) el.textContent = catCounts[c];
     });
 
-    if (countEl) countEl.textContent = totalCount;
+    // 5% Discount
+    var discountAmount = meetsRequirement ? Math.round(subtotal * 0.05) : 0;
+    var finalPrice = subtotal - discountAmount;
 
-    // Render Tray Thumbs
-    if (trayEl) {
-      if (totalCount === 0) {
-        var emptyHint = sectionEl.querySelector('.tray-empty-hint');
-        trayEl.innerHTML = '<div class="tray-empty-hint">' + (emptyHint ? emptyHint.textContent : 'Select items to start your bundle') + '</div>';
+    if (valOrig) valOrig.textContent = 'PKR ' + Math.round(subtotal).toLocaleString();
+    if (rowDiscount) rowDiscount.style.display = discountAmount > 0 ? 'flex' : 'none';
+    if (valDiscount) valDiscount.textContent = '-PKR ' + discountAmount.toLocaleString();
+    if (valFinal) valFinal.textContent = 'PKR ' + Math.round(finalPrice).toLocaleString();
+
+    // Add to Cart Button Logic:
+    // Disabled if < 2 products selected, enabled if >= 2 products selected
+    if (btnCart) {
+      btnCart.disabled = !meetsRequirement;
+      var btnTextSpan = btnCart.querySelector('.btn-text');
+      if (btnTextSpan) {
+        if (!meetsRequirement) {
+          btnTextSpan.textContent = 'Select at least 2 products';
+        } else {
+          btnTextSpan.textContent = 'Add Bundle to Cart (Save 5%)';
+        }
+      }
+    }
+
+    // Render items list
+    if (itemsEl) {
+      if (list.length === 0) {
+        itemsEl.innerHTML = '<div class="bundle-drawer-empty">' +
+          '<div class="empty-icon">🧺</div>' +
+          '<h4>Your bundle is currently empty</h4>' +
+          '<p>Select any 2 or more products from the categories above to build your bundle with an instant 5% discount.</p>' +
+        '</div>';
       } else {
         var html = '';
         list.forEach(function(it) {
-          html += '<img src="' + it.img + '" alt="' + it.title.replace(/"/g, '&quot;') + '" class="tray-item-thumb" title="' + it.title.replace(/"/g, '&quot;') + '">';
+          var itemTotal = it.price * it.quantity;
+          html += '<div class="bundle-drawer-item">' +
+            '<div class="item-img-box">' +
+              (it.img ? '<img src="' + it.img + '" alt="' + it.title.replace(/"/g, '&quot;') + '" class="drawer-thumb">' : '<div class="thumb-ph">🥼</div>') +
+            '</div>' +
+            '<div class="item-details">' +
+              '<div class="item-head">' +
+                '<strong class="item-name">' + it.title + '</strong>' +
+                '<button type="button" class="item-remove-btn" onclick="window.enamelsRemoveBundleItem(\'' + sectionId + '\', \'' + it.variantId + '\')" aria-label="Remove item">✕</button>' +
+              '</div>' +
+              (it.variantTitle && it.variantTitle !== 'Default Title' ? '<span class="item-variant-chip">' + it.variantTitle + '</span>' : '') +
+              '<div class="item-bottom-row">' +
+                '<div class="item-qty-stepper">' +
+                  '<button type="button" class="qty-btn" onclick="window.enamelsChangeBundleItemQty(\'' + sectionId + '\', \'' + it.variantId + '\', -1)">−</button>' +
+                  '<span class="qty-num">' + it.quantity + '</span>' +
+                  '<button type="button" class="qty-btn" onclick="window.enamelsChangeBundleItemQty(\'' + sectionId + '\', \'' + it.variantId + '\', 1)">+</button>' +
+                '</div>' +
+                '<div class="item-price-col">' +
+                  '<span class="item-unit-price">PKR ' + Math.round(it.price).toLocaleString() + ' each</span>' +
+                  '<strong class="item-line-total">PKR ' + Math.round(itemTotal).toLocaleString() + '</strong>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
         });
-        trayEl.innerHTML = html;
+        itemsEl.innerHTML = html;
       }
     }
 
-    // Dynamic Discount Tiers Calculation from Section Attributes
-    var discountPercent = 0;
-    if (totalCount >= t2Count) {
-      discountPercent = t2Disc;
-    } else if (totalCount >= t1Count) {
-      discountPercent = t1Disc;
-    }
-
-    var finalPrice = subtotal * (1 - (discountPercent / 100));
-
-    if (badgeEl) {
-      if (discountPercent === t2Disc && t2Disc > 0) {
-        badgeEl.textContent = '🎉 ' + t2Disc + '% Bundle Discount Applied!';
-        badgeEl.style.color = '#15803d';
-      } else if (discountPercent === t1Disc && t1Disc > 0) {
-        var diff = t2Count - totalCount;
-        badgeEl.textContent = '✨ ' + t1Disc + '% Bundle Discount Applied! Add ' + diff + ' more for ' + t2Disc + '% off';
-        badgeEl.style.color = '#008779';
-      } else if (totalCount > 0 && totalCount < t1Count) {
-        var needed = t1Count - totalCount;
-        badgeEl.textContent = 'Add ' + needed + ' more item to save ' + t1Disc + '%';
-        badgeEl.style.color = '#008779';
-      } else {
-        badgeEl.textContent = 'Add ' + t1Count + ' items for ' + t1Disc + '% off, ' + t2Count + '+ for ' + t2Disc + '% off';
-        badgeEl.style.color = '#64748b';
-      }
-    }
-
-    if (origPriceEl) {
-      if (discountPercent > 0) {
-        origPriceEl.style.display = 'block';
-        origPriceEl.textContent = 'PKR ' + Math.round(subtotal).toLocaleString();
-      } else {
-        origPriceEl.style.display = 'none';
-      }
-    }
-
-    if (finalPriceEl) {
-      finalPriceEl.textContent = 'PKR ' + Math.round(finalPrice).toLocaleString();
-    }
-
-    if (btn) {
-      btn.disabled = (totalCount === 0);
-    }
-
-    // Update active button states in all cards
+    // Update active button state on cards
     var allCards = document.querySelectorAll('#enamels-bundle-builder-' + sectionId + ' .enamels-bundle-card');
     allCards.forEach(function(card) {
       var vId = card.getAttribute('data-active-variant-id');
@@ -678,23 +1103,25 @@
       if (toggleBtn) {
         if (isSelected) {
           toggleBtn.classList.add('selected');
-          toggleBtn.textContent = btnAddedTxt;
+          toggleBtn.textContent = '✓ Added in Bundle';
         } else {
           toggleBtn.classList.remove('selected');
-          toggleBtn.textContent = btnAddTxt;
+          toggleBtn.textContent = '+ Add to Bundle';
         }
       }
     });
   }
 
   window.enamelsSubmitBundleToCart = function(sectionId) {
-    var sectionEl = document.getElementById('enamels-bundle-builder-' + sectionId);
     var list = bundleState[sectionId] || [];
-    if (list.length === 0) return;
+    var distinctProductIds = new Set(list.map(function(it) { return it.productId; }));
+    var totalQuantity = list.reduce(function(acc, it) { return acc + it.quantity; }, 0);
+    if (distinctProductIds.size < 2 && totalQuantity < 2) {
+      alert('Please select at least 2 products to create your bundle.');
+      return;
+    }
 
-    var redirectTarget = (sectionEl && sectionEl.getAttribute('data-redirect') === 'checkout') ? '/checkout' : '/cart';
-
-    var btn = document.getElementById('btn-add-bundle-' + sectionId);
+    var btn = document.getElementById('btn-bundle-drawer-cart-' + sectionId);
     var txt = btn ? btn.querySelector('.btn-text') : null;
     var load = btn ? btn.querySelector('.btn-loading') : null;
     if (btn) btn.disabled = true;
@@ -702,21 +1129,21 @@
     if (load) load.style.display = 'inline';
 
     var bundleId = 'bundle_' + Date.now();
-    var bundleTitleEl = sectionEl ? sectionEl.querySelector('.bundle-title') : null;
+    var bundleTitleEl = document.querySelector('#enamels-bundle-builder-' + sectionId + ' .bundle-title');
     var bundleTitle = bundleTitleEl ? bundleTitleEl.textContent.trim() : 'Enamels Clinical Scrub Bundle';
 
     var items = list.map(function(it, idx) {
       return {
         id: it.variantId,
-        quantity: 1,
+        quantity: it.quantity,
         properties: {
           '_bundle_id': bundleId,
           '_bundle_name': bundleTitle,
           '_bundle_discount': '5%',
           '_bundle_item': (idx + 1) + ' of ' + list.length,
           'Bundle': bundleTitle,
-          'Component': it.title + (it.option ? ' (' + it.option + ')' : ''),
-          'Discount': '5% Bundle Discount'
+          'Component': it.title + (it.variantTitle && it.variantTitle !== 'Default Title' ? ' (' + it.variantTitle + ')' : ''),
+          'Discount': '5% Bundle Discount Applied'
         }
       };
     });
@@ -731,21 +1158,26 @@
       return res.json();
     })
     .then(function() {
-      // Refresh cart drawer or redirect
-      var drawer = document.querySelector('theme-drawer');
+      // Clear drawer bundle state and close drawer
+      window.enamelsClearBundle(sectionId);
+      window.enamelsCloseBundleDrawer(sectionId);
+      if (btn) btn.disabled = false;
+      if (txt) txt.style.display = 'inline';
+      if (load) load.style.display = 'none';
+
+      // Open Shopify Cart Drawer
+      var drawer = document.querySelector('theme-drawer#cart-drawer') || document.querySelector('theme-drawer');
       if (drawer && typeof drawer.open === 'function') {
         drawer.open();
         document.dispatchEvent(new CustomEvent('cart:refresh', { bubbles: true }));
         document.dispatchEvent(new CustomEvent('cart:updated', { bubbles: true }));
-        if (btn) btn.disabled = false;
-        if (txt) txt.style.display = 'inline';
-        if (load) load.style.display = 'none';
       } else {
-        window.location.href = redirectTarget;
+        window.location.href = '/cart';
       }
     })
     .catch(function(err) {
-      window.location.href = redirectTarget;
+      console.warn('Bundle cart submission fallback:', err);
+      window.location.href = '/cart';
     });
   };
 

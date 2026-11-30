@@ -2434,7 +2434,63 @@
     }
     .design-category-filters::-webkit-scrollbar { display: none; }
   }
+  .m-input-required {
+    border-color: #cbd5e1;
+  }
+  .input-field-error {
+    border-color: #ef4444 !important;
+    background-color: #fef2f2 !important;
+    box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25) !important;
+  }
 </style>
+
+<script id="enamels-configured-size-fit-data" type="application/json">
+{
+  "sizesCsv": {{ section.settings.available_sizes_csv | default: "XS, S, M, L, XL, 2XL, 3XL, 4XL" | json }},
+  "showCustomPill": {{ section.settings.enable_custom_fit_pill | default: true | json }},
+  "sizeBlocks": [
+    {%- assign has_size_block = false -%}
+    {%- for block in section.blocks -%}
+      {%- if block.type == 'customizer_size' -%}
+        {%- if has_size_block -%},{%- endif -%}
+        {
+          "key": {{ block.settings.size_key | json }},
+          "label": {{ block.settings.size_label | json }},
+          "gender": {{ block.settings.gender | json }},
+          "measurements": {
+            "topLength": {{ block.settings.top_length | default: 29 }},
+            "chest": {{ block.settings.chest | default: 40 }},
+            "shoulder": {{ block.settings.shoulder | default: 18 }},
+            "sleeve": {{ block.settings.sleeve | default: 8 }},
+            "pantWaist": {{ block.settings.waist | default: 33 }},
+            "pantHip": {{ block.settings.hip | default: 42 }},
+            "pantInseam": {{ block.settings.inseam | default: 30 }},
+            "thigh": {{ block.settings.thigh | default: 24 }}
+          }
+        }
+        {%- assign has_size_block = true -%}
+      {%- endif -%}
+    {%- endfor -%}
+  ],
+  "measurementBlocks": [
+    {%- assign has_meas_block = false -%}
+    {%- for block in section.blocks -%}
+      {%- if block.type == 'measurement_field' -%}
+        {%- if has_meas_block -%},{%- endif -%}
+        {
+          "key": {{ block.settings.field_key | json }},
+          "label": {{ block.settings.field_label | json }},
+          "hint": {{ block.settings.field_hint | json }},
+          "required": {{ block.settings.is_required | json }},
+          "defaultValue": {{ block.settings.default_value | default: 24 }},
+          "unit": {{ block.settings.field_unit | default: 'in' | json }}
+        }
+        {%- assign has_meas_block = true -%}
+      {%- endif -%}
+    {%- endfor -%}
+  ]
+}
+</script>
 
 <script>
   (function initRebuiltCustomizer() {
@@ -2443,34 +2499,53 @@
       return;
     }
     window.__ENAMELS_CUSTOMIZER_INITIALIZED__ = true;
+
+    // Read Admin Theme Studio Configuration for Step 4
+    var ADMIN_SIZE_FIT_CONFIG = null;
+    try {
+      var cfgEl = document.getElementById('enamels-configured-size-fit-data');
+      if (cfgEl && cfgEl.textContent) {
+        ADMIN_SIZE_FIT_CONFIG = JSON.parse(cfgEl.textContent);
+      }
+    } catch(e) {}
+
     // =========================================================================
     // DYNAMIC SIZE & FIT CONFIGURATION ENGINE (ADMIN-CONFIGURABLE STANDARDS)
     // =========================================================================
+    var defaultSizes = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'];
+    if (ADMIN_SIZE_FIT_CONFIG && ADMIN_SIZE_FIT_CONFIG.sizesCsv) {
+      var parsedSizes = ADMIN_SIZE_FIT_CONFIG.sizesCsv.split(',').map(function(s) { return s.trim(); }).filter(Boolean);
+      if (parsedSizes.length > 0) defaultSizes = parsedSizes;
+    }
+
     var DEFAULT_ENAMELS_SIZE_FIT_CONFIG = {
       version: 2,
       lastUpdated: new Date().toISOString(),
       fields: [
-        { key: 'topLength', label: 'Top Length', hint: 'Shoulder down to lower hem', defaultUnit: 'in' },
-        { key: 'chest', label: 'Chest / Bust', hint: 'Circumference around widest chest', defaultUnit: 'in' },
-        { key: 'shoulder', label: 'Shoulder Width', hint: 'Seam to seam across back', defaultUnit: 'in' },
-        { key: 'sleeve', label: 'Sleeve Length', hint: 'Shoulder tip down to cuff', defaultUnit: 'in' },
-        { key: 'pantWaist', label: 'Pant Waist', hint: 'Natural waist circumference', defaultUnit: 'in' },
-        { key: 'pantHip', label: 'Pant Hips', hint: 'Widest circumference around hips', defaultUnit: 'in' },
-        { key: 'pantInseam', label: 'Pant Inseam', hint: 'Crotch straight to bottom cuff', defaultUnit: 'in' },
-        { key: 'thigh', label: 'Thigh Width', hint: 'Upper thigh circumference', defaultUnit: 'in' }
+        { key: 'topLength', label: 'Top Length', hint: 'Shoulder down to lower hem', defaultUnit: 'in', required: true },
+        { key: 'chest', label: 'Chest / Bust', hint: 'Circumference around widest chest', defaultUnit: 'in', required: true },
+        { key: 'shoulder', label: 'Shoulder Width', hint: 'Seam to seam across back', defaultUnit: 'in', required: true },
+        { key: 'sleeve', label: 'Sleeve Length', hint: 'Shoulder tip down to cuff', defaultUnit: 'in', required: false },
+        { key: 'pantWaist', label: 'Pant Waist', hint: 'Natural waist circumference', defaultUnit: 'in', required: true },
+        { key: 'pantHip', label: 'Pant Hips', hint: 'Widest circumference around hips', defaultUnit: 'in', required: true },
+        { key: 'pantInseam', label: 'Pant Inseam', hint: 'Crotch straight to bottom cuff', defaultUnit: 'in', required: false },
+        { key: 'thigh', label: 'Thigh Width', hint: 'Upper thigh circumference', defaultUnit: 'in', required: false }
       ],
       fits: {
         male: {
           key: 'male',
           title: 'Male Scrubs (Standard Fit)',
           gender: 'male',
-          sizes: ['S', 'M', 'L', 'XL', '2XL'],
+          sizes: defaultSizes.slice(),
           chart: {
+            'XS':  { topLength: 27, chest: 36, shoulder: 16.5, sleeve: 7.5, pantWaist: 28, pantHip: 37, pantInseam: 29.5, thigh: 21.5 },
             'S':   { topLength: 28, chest: 38, shoulder: 17.5, sleeve: 8.0, pantWaist: 30, pantHip: 39, pantInseam: 30, thigh: 23 },
             'M':   { topLength: 29, chest: 40, shoulder: 18.5, sleeve: 8.5, pantWaist: 33, pantHip: 42, pantInseam: 30.5, thigh: 24.5 },
             'L':   { topLength: 30, chest: 43, shoulder: 19.5, sleeve: 9.0, pantWaist: 36, pantHip: 45, pantInseam: 31, thigh: 26 },
             'XL':  { topLength: 31, chest: 46, shoulder: 20.5, sleeve: 9.5, pantWaist: 40, pantHip: 48, pantInseam: 31.5, thigh: 27.5 },
-            '2XL': { topLength: 32, chest: 49, shoulder: 21.5, sleeve: 10.0, pantWaist: 44, pantHip: 51, pantInseam: 32, thigh: 29 }
+            '2XL': { topLength: 32, chest: 49, shoulder: 21.5, sleeve: 10.0, pantWaist: 44, pantHip: 51, pantInseam: 32, thigh: 29 },
+            '3XL': { topLength: 33, chest: 52, shoulder: 22.5, sleeve: 10.5, pantWaist: 48, pantHip: 54, pantInseam: 32.5, thigh: 30.5 },
+            '4XL': { topLength: 34, chest: 55, shoulder: 23.5, sleeve: 11.0, pantWaist: 52, pantHip: 57, pantInseam: 33, thigh: 32 }
           }
         },
         female_slim: {
@@ -2478,13 +2553,16 @@
           title: 'Female: Slim Fit',
           gender: 'female',
           fitSlug: 'slim',
-          sizes: ['S', 'M', 'L', 'XL', '2XL'],
+          sizes: defaultSizes.slice(),
           chart: {
+            'XS':  { topLength: 25.0, chest: 33.0, shoulder: 14.5, sleeve: 6.8, pantWaist: 25.0, pantHip: 35.0, pantInseam: 28.5, thigh: 20.5 },
             'S':   { topLength: 26.0, chest: 35.0, shoulder: 15.0, sleeve: 7.0, pantWaist: 27.0, pantHip: 37.0, pantInseam: 29.0, thigh: 21.5 },
             'M':   { topLength: 27.0, chest: 37.0, shoulder: 15.5, sleeve: 7.5, pantWaist: 29.0, pantHip: 39.0, pantInseam: 29.5, thigh: 22.5 },
             'L':   { topLength: 28.0, chest: 40.0, shoulder: 16.5, sleeve: 8.0, pantWaist: 32.0, pantHip: 42.0, pantInseam: 30.0, thigh: 24.0 },
             'XL':  { topLength: 29.0, chest: 43.0, shoulder: 17.5, sleeve: 8.5, pantWaist: 35.0, pantHip: 45.0, pantInseam: 30.5, thigh: 25.5 },
-            '2XL': { topLength: 30.0, chest: 46.0, shoulder: 18.5, sleeve: 9.0, pantWaist: 39.0, pantHip: 48.0, pantInseam: 31.0, thigh: 27.0 }
+            '2XL': { topLength: 30.0, chest: 46.0, shoulder: 18.5, sleeve: 9.0, pantWaist: 39.0, pantHip: 48.0, pantInseam: 31.0, thigh: 27.0 },
+            '3XL': { topLength: 31.0, chest: 49.0, shoulder: 19.5, sleeve: 9.5, pantWaist: 43.0, pantHip: 51.0, pantInseam: 31.5, thigh: 28.5 },
+            '4XL': { topLength: 32.0, chest: 52.0, shoulder: 20.5, sleeve: 10.0, pantWaist: 47.0, pantHip: 54.0, pantInseam: 32.0, thigh: 30.0 }
           }
         },
         female_regular: {
@@ -2492,13 +2570,16 @@
           title: 'Female: Regular Fit',
           gender: 'female',
           fitSlug: 'regular',
-          sizes: ['S', 'M', 'L', 'XL', '2XL'],
+          sizes: defaultSizes.slice(),
           chart: {
+            'XS':  { topLength: 25.5, chest: 34.5, shoulder: 15.0, sleeve: 7.0, pantWaist: 26.0, pantHip: 36.0, pantInseam: 28.5, thigh: 21.0 },
             'S':   { topLength: 26.5, chest: 36.5, shoulder: 15.5, sleeve: 7.2, pantWaist: 28.0, pantHip: 38.0, pantInseam: 29.0, thigh: 22.0 },
             'M':   { topLength: 27.5, chest: 38.5, shoulder: 16.0, sleeve: 7.7, pantWaist: 30.5, pantHip: 40.5, pantInseam: 29.5, thigh: 23.5 },
             'L':   { topLength: 28.5, chest: 41.5, shoulder: 17.0, sleeve: 8.2, pantWaist: 33.5, pantHip: 43.5, pantInseam: 30.0, thigh: 25.0 },
             'XL':  { topLength: 29.5, chest: 44.5, shoulder: 18.0, sleeve: 8.7, pantWaist: 37.0, pantHip: 46.5, pantInseam: 30.5, thigh: 26.5 },
-            '2XL': { topLength: 30.5, chest: 47.5, shoulder: 19.0, sleeve: 9.2, pantWaist: 41.0, pantHip: 49.5, pantInseam: 31.0, thigh: 28.0 }
+            '2XL': { topLength: 30.5, chest: 47.5, shoulder: 19.0, sleeve: 9.2, pantWaist: 41.0, pantHip: 49.5, pantInseam: 31.0, thigh: 28.0 },
+            '3XL': { topLength: 31.5, chest: 50.5, shoulder: 20.0, sleeve: 9.7, pantWaist: 45.0, pantHip: 52.5, pantInseam: 31.5, thigh: 29.5 },
+            '4XL': { topLength: 32.5, chest: 53.5, shoulder: 21.0, sleeve: 10.2, pantWaist: 49.0, pantHip: 55.5, pantInseam: 32.0, thigh: 31.0 }
           }
         },
         female_loose: {
@@ -2506,17 +2587,66 @@
           title: 'Female: Loose Fit',
           gender: 'female',
           fitSlug: 'loose',
-          sizes: ['S', 'M', 'L', 'XL', '2XL'],
+          sizes: defaultSizes.slice(),
           chart: {
+            'XS':  { topLength: 26.5, chest: 36.5, shoulder: 15.5, sleeve: 7.2, pantWaist: 28.0, pantHip: 38.0, pantInseam: 29.0, thigh: 22.0 },
             'S':   { topLength: 27.5, chest: 38.5, shoulder: 16.0, sleeve: 7.5, pantWaist: 30.0, pantHip: 40.0, pantInseam: 29.5, thigh: 23.0 },
             'M':   { topLength: 28.5, chest: 40.5, shoulder: 16.8, sleeve: 8.0, pantWaist: 32.5, pantHip: 42.5, pantInseam: 30.0, thigh: 24.5 },
             'L':   { topLength: 29.5, chest: 43.5, shoulder: 17.8, sleeve: 8.5, pantWaist: 35.5, pantHip: 45.5, pantInseam: 30.5, thigh: 26.0 },
             'XL':  { topLength: 30.5, chest: 46.5, shoulder: 18.8, sleeve: 9.0, pantWaist: 39.0, pantHip: 48.5, pantInseam: 31.0, thigh: 27.5 },
-            '2XL': { topLength: 31.5, chest: 49.5, shoulder: 19.8, sleeve: 9.5, pantWaist: 43.0, pantHip: 51.5, pantInseam: 31.5, thigh: 29.0 }
+            '2XL': { topLength: 31.5, chest: 49.5, shoulder: 19.8, sleeve: 9.5, pantWaist: 43.0, pantHip: 51.5, pantInseam: 31.5, thigh: 29.0 },
+            '3XL': { topLength: 32.5, chest: 52.5, shoulder: 20.8, sleeve: 10.0, pantWaist: 47.0, pantHip: 54.5, pantInseam: 32.0, thigh: 30.5 },
+            '4XL': { topLength: 33.5, chest: 55.5, shoulder: 21.8, sleeve: 10.5, pantWaist: 51.0, pantHip: 57.5, pantInseam: 32.5, thigh: 32.0 }
           }
         }
       }
     };
+
+    // Merge Admin customizer_size blocks if present
+    if (ADMIN_SIZE_FIT_CONFIG && ADMIN_SIZE_FIT_CONFIG.sizeBlocks && ADMIN_SIZE_FIT_CONFIG.sizeBlocks.length > 0) {
+      ADMIN_SIZE_FIT_CONFIG.sizeBlocks.forEach(function(b) {
+        if (!b || !b.key) return;
+        var k = b.key.toUpperCase();
+        ['male', 'female_slim', 'female_regular', 'female_loose'].forEach(function(fitKey) {
+          if (b.gender === 'all' || b.gender === fitKey || (b.gender === 'female' && fitKey.indexOf('female') === 0)) {
+            if (!DEFAULT_ENAMELS_SIZE_FIT_CONFIG.fits[fitKey].chart[k]) {
+              DEFAULT_ENAMELS_SIZE_FIT_CONFIG.fits[fitKey].chart[k] = {};
+            }
+            Object.assign(DEFAULT_ENAMELS_SIZE_FIT_CONFIG.fits[fitKey].chart[k], b.measurements);
+            if (DEFAULT_ENAMELS_SIZE_FIT_CONFIG.fits[fitKey].sizes.indexOf(k) === -1) {
+              DEFAULT_ENAMELS_SIZE_FIT_CONFIG.fits[fitKey].sizes.push(k);
+            }
+          }
+        });
+      });
+    }
+
+    // Merge Admin measurement_field blocks if present
+    if (ADMIN_SIZE_FIT_CONFIG && ADMIN_SIZE_FIT_CONFIG.measurementBlocks && ADMIN_SIZE_FIT_CONFIG.measurementBlocks.length > 0) {
+      ADMIN_SIZE_FIT_CONFIG.measurementBlocks.forEach(function(mb) {
+        if (!mb || !mb.key) return;
+        var existingIdx = -1;
+        for (var i = 0; i < DEFAULT_ENAMELS_SIZE_FIT_CONFIG.fields.length; i++) {
+          if (DEFAULT_ENAMELS_SIZE_FIT_CONFIG.fields[i].key === mb.key) {
+            existingIdx = i;
+            break;
+          }
+        }
+        if (existingIdx !== -1) {
+          DEFAULT_ENAMELS_SIZE_FIT_CONFIG.fields[existingIdx].label = mb.label || DEFAULT_ENAMELS_SIZE_FIT_CONFIG.fields[existingIdx].label;
+          DEFAULT_ENAMELS_SIZE_FIT_CONFIG.fields[existingIdx].hint = mb.hint || DEFAULT_ENAMELS_SIZE_FIT_CONFIG.fields[existingIdx].hint;
+          DEFAULT_ENAMELS_SIZE_FIT_CONFIG.fields[existingIdx].required = !!mb.required;
+        } else {
+          DEFAULT_ENAMELS_SIZE_FIT_CONFIG.fields.push({
+            key: mb.key,
+            label: mb.label || mb.key,
+            hint: mb.hint || '',
+            defaultUnit: mb.unit || 'in',
+            required: !!mb.required
+          });
+        }
+      });
+    }
 
     function getActiveSizeFitConfig() {
       try {
@@ -3051,8 +3181,11 @@
         html += '<button type="button" class="size-chip-btn' + (isActive ? ' active' : '') + '" data-size="' + s + '" onclick="window.enamelsSelectStandardSize(\'' + s + '\')">' + s + '</button>';
       });
 
-      var isCustomActive = state.isCustomSize;
-      html += '<button type="button" class="size-chip-btn size-chip-custom' + (isCustomActive ? ' active' : '') + '" data-size="Custom" id="size-chip-custom-btn" onclick="window.enamelsSelectCustomDirectly()">Custom Fit</button>';
+      var showCustom = (ADMIN_SIZE_FIT_CONFIG && ADMIN_SIZE_FIT_CONFIG.showCustomPill !== undefined) ? ADMIN_SIZE_FIT_CONFIG.showCustomPill : true;
+      if (showCustom) {
+        var isCustomActive = state.isCustomSize;
+        html += '<button type="button" class="size-chip-btn size-chip-custom' + (isCustomActive ? ' active' : '') + '" data-size="Custom" id="size-chip-custom-btn" onclick="window.enamelsSelectCustomDirectly()">Custom Fit</button>';
+      }
 
       container.innerHTML = html;
     };
@@ -3113,10 +3246,14 @@
           displayVal = Math.round(val * 2.54 * 10) / 10;
         }
 
-        html += '<div class="measurement-field">' +
-          '<label class="m-label">' + f.label + ' <span class="m-unit-lbl">' + unitLbl + '</span></label>' +
-          '<input type="number" step="0.5" id="wiz_m_' + f.key + '" class="m-input" value="' + displayVal + '" oninput="window.enamelsHandleMeasurementInput(\'' + f.key + '\', this.value)">' +
-          '<span class="m-hint">' + (f.hint || '') + '</span>' +
+        var reqStar = f.required ? ' <span style="color:#ef4444; font-weight:700;">*</span>' : '';
+        var reqClass = f.required ? ' m-input-required' : '';
+        var reqNote = f.required ? ' <span style="color:#ef4444; font-size:10px;">(Required)</span>' : '';
+
+        html += '<div class="measurement-field" data-field-key="' + f.key + '">' +
+          '<label class="m-label">' + f.label + reqStar + ' <span class="m-unit-lbl">' + unitLbl + '</span></label>' +
+          '<input type="number" step="0.5" id="wiz_m_' + f.key + '" class="m-input' + reqClass + '" value="' + displayVal + '" oninput="window.enamelsHandleMeasurementInput(\'' + f.key + '\', this.value)">' +
+          '<span class="m-hint">' + (f.hint || '') + reqNote + '</span>' +
         '</div>';
       });
 
@@ -3283,6 +3420,9 @@
         if (heading) heading.textContent = 'Custom Bespoke Measurements (' + target.title + ')';
       }
 
+      var el = document.getElementById('wiz_m_' + key);
+      if (el) el.classList.remove('input-field-error');
+
       updateReviewAndPaymentUI();
     };
 
@@ -3299,6 +3439,41 @@
     };
 
     window.enamelsSaveSizeAndNext = function() {
+      var cfg = getActiveSizeFitConfig();
+      var fields = cfg.fields || DEFAULT_ENAMELS_SIZE_FIT_CONFIG.fields;
+      var hasError = false;
+      var firstErrorInput = null;
+
+      fields.forEach(function(f) {
+        var isReq = f.required === true;
+        var input = document.getElementById('wiz_m_' + f.key);
+        var val = state.measurements[f.key];
+        if (input) {
+          input.classList.remove('input-field-error');
+        }
+        if (isReq) {
+          if (val === undefined || val === '' || isNaN(parseFloat(val)) || parseFloat(val) <= 0) {
+            hasError = true;
+            if (input) {
+              input.classList.add('input-field-error');
+              if (!firstErrorInput) firstErrorInput = input;
+            }
+          }
+        }
+      });
+
+      if (hasError) {
+        if (firstErrorInput) {
+          firstErrorInput.focus();
+          var fieldWrap = firstErrorInput.closest('.measurement-field');
+          var labelText = fieldWrap ? (fieldWrap.querySelector('.m-label') ? fieldWrap.querySelector('.m-label').innerText : 'measurement') : 'measurement';
+          alert('Please provide a valid measurement for the required field:\n' + labelText);
+        } else {
+          alert('Please fill in all required measurements before proceeding.');
+        }
+        return;
+      }
+
       window.enamelsGoStep(5);
     };
 

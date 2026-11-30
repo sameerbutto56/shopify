@@ -378,6 +378,19 @@
       "default": "✨ Measurement changed! Selected size has automatically switched to Custom."
     },
     {
+      "type": "text",
+      "id": "available_sizes_csv",
+      "label": "Step 4: Standard Sizes (Comma-separated)",
+      "default": "XS, S, M, L, XL, 2XL, 3XL, 4XL",
+      "info": "List of sizes displayed on Step 4 size selection chips (e.g. XS, S, M, L, XL, 2XL, 3XL, 4XL)."
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_fit_pill",
+      "label": "Show 'Custom Fit' Chip",
+      "default": true
+    },
+    {
       "type": "header",
       "content": "Step 5: Personalization & Logo Settings"
     },
@@ -537,6 +550,125 @@
     }
   ],
   "blocks": [
+    {
+      "type": "customizer_size",
+      "name": "Customizer Size & Chart",
+      "settings": [
+        {
+          "type": "text",
+          "id": "size_key",
+          "label": "Size Code (e.g. XS, S, M, L, XL, 2XL, 3XL, 4XL)",
+          "default": "M"
+        },
+        {
+          "type": "text",
+          "id": "size_label",
+          "label": "Size Label (e.g. Medium (M))",
+          "default": "Medium (M)"
+        },
+        {
+          "type": "select",
+          "id": "gender",
+          "label": "Applies To",
+          "options": [
+            { "value": "all", "label": "All Genders" },
+            { "value": "male", "label": "Male Only" },
+            { "value": "female", "label": "Female Only" }
+          ],
+          "default": "all"
+        },
+        {
+          "type": "number",
+          "id": "top_length",
+          "label": "Top Length (inches)",
+          "default": 29
+        },
+        {
+          "type": "number",
+          "id": "chest",
+          "label": "Chest / Bust (inches)",
+          "default": 40
+        },
+        {
+          "type": "number",
+          "id": "shoulder",
+          "label": "Shoulder Width (inches)",
+          "default": 18
+        },
+        {
+          "type": "number",
+          "id": "sleeve",
+          "label": "Sleeve Length (inches)",
+          "default": 8
+        },
+        {
+          "type": "number",
+          "id": "waist",
+          "label": "Pant Waist (inches)",
+          "default": 33
+        },
+        {
+          "type": "number",
+          "id": "hip",
+          "label": "Pant Hip (inches)",
+          "default": 42
+        },
+        {
+          "type": "number",
+          "id": "inseam",
+          "label": "Pant Inseam (inches)",
+          "default": 30
+        },
+        {
+          "type": "number",
+          "id": "thigh",
+          "label": "Thigh Width (inches)",
+          "default": 24
+        }
+      ]
+    },
+    {
+      "type": "measurement_field",
+      "name": "Measurement Field",
+      "settings": [
+        {
+          "type": "text",
+          "id": "field_key",
+          "label": "Field Key (e.g. chest, shoulder, waist, thigh)",
+          "default": "thigh"
+        },
+        {
+          "type": "text",
+          "id": "field_label",
+          "label": "Field Display Label",
+          "default": "Thigh Circumference"
+        },
+        {
+          "type": "text",
+          "id": "field_hint",
+          "label": "Field Help / Hint Text",
+          "default": "Circumference around upper thigh"
+        },
+        {
+          "type": "checkbox",
+          "id": "is_required",
+          "label": "Is Field Required / Mandatory?",
+          "default": false
+        },
+        {
+          "type": "number",
+          "id": "default_value",
+          "label": "Default Value (inches)",
+          "default": 24
+        },
+        {
+          "type": "text",
+          "id": "field_unit",
+          "label": "Unit (in / cm)",
+          "default": "in"
+        }
+      ]
+    },
     {
       "type": "instruction_note",
       "name": "Instruction / Note",

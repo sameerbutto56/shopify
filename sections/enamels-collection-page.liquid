@@ -752,36 +752,36 @@
                 endif
 
                 # Strict Partitioning Decision:
-                # If current page is Men: ONLY render Men pills
-                # If current page is Women: ONLY render Women pills
-                # If current page is Lab Coats: ONLY render Lab Coats pills
-                # If current page is Caps: ONLY render Caps pills
-                # If current page is Accessories: ONLY render Accessories pills
-                # If current page is All: Render all pills (JS will filter dynamically)
+                # Dedicated templates render exactly their configured blocks.
+                # Generic templates isolate strictly by active page department without leaking.
                 assign should_render_pill = false
                 if cur_block.settings.show_pill != false
-                  if active_page_dept == 'men'
-                    if block_dept == 'men' or block_dept == 'all'
-                      assign should_render_pill = true
-                    endif
-                  elsif active_page_dept == 'women'
-                    if block_dept == 'women' or block_dept == 'all'
-                      assign should_render_pill = true
-                    endif
-                  elsif active_page_dept == 'labcoats'
-                    if block_dept == 'labcoats' or block_dept == 'all'
-                      assign should_render_pill = true
-                    endif
-                  elsif active_page_dept == 'caps'
-                    if block_dept == 'caps' or block_dept == 'all'
-                      assign should_render_pill = true
-                    endif
-                  elsif active_page_dept == 'accessories'
-                    if block_dept == 'accessories' or block_dept == 'all'
-                      assign should_render_pill = true
-                    endif
-                  else
+                  if template.suffix == 'men' or template.suffix == 'women' or template.suffix == 'caps' or template.suffix == 'accessories' or template.suffix == 'lab-coats'
                     assign should_render_pill = true
+                  else
+                    if active_page_dept == 'men'
+                      if block_dept == 'men'
+                        assign should_render_pill = true
+                      endif
+                    elsif active_page_dept == 'women'
+                      if block_dept == 'women'
+                        assign should_render_pill = true
+                      endif
+                    elsif active_page_dept == 'labcoats'
+                      if block_dept == 'labcoats'
+                        assign should_render_pill = true
+                      endif
+                    elsif active_page_dept == 'caps'
+                      if block_dept == 'caps'
+                        assign should_render_pill = true
+                      endif
+                    elsif active_page_dept == 'accessories'
+                      if block_dept == 'accessories'
+                        assign should_render_pill = true
+                      endif
+                    else
+                      assign should_render_pill = true
+                    endif
                   endif
                 endif
               -%}

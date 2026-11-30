@@ -382,6 +382,58 @@
                 if allow_custom_size == nil
                   assign allow_custom_size = true
                 endif
+
+                # Collection-based Custom Size rules
+                assign in_disabled_collection = false
+                assign in_enabled_collection = false
+
+                if section.settings.disabled_custom_size_collections != blank
+                  for dis_col in section.settings.disabled_custom_size_collections
+                    for prod_col in product.collections
+                      if prod_col.handle == dis_col.handle or prod_col.id == dis_col.id
+                        assign in_disabled_collection = true
+                        break
+                      endif
+                    endfor
+                    if in_disabled_collection
+                      break
+                    endif
+                  endfor
+                endif
+
+                if section.settings.custom_size_collections != blank
+                  for en_col in section.settings.custom_size_collections
+                    for prod_col in product.collections
+                      if prod_col.handle == en_col.handle or prod_col.id == en_col.id
+                        assign in_enabled_collection = true
+                        break
+                      endif
+                    endfor
+                    if in_enabled_collection
+                      break
+                    endif
+                  endfor
+                endif
+
+                # Automatic exclusion for non-tailorable categories (Caps, Clogs, Socks, Accessories)
+                for prod_col in product.collections
+                  assign col_h = prod_col.handle | downcase
+                  if col_h contains 'cap' or col_h contains 'clog' or col_h contains 'sock' or col_h contains 'accessor'
+                    assign in_disabled_collection = true
+                  endif
+                endfor
+                assign prod_type_down = product.type | downcase
+                if prod_type_down contains 'cap' or prod_type_down contains 'clog' or prod_type_down contains 'sock' or prod_type_down contains 'shoe' or prod_type_down contains 'accessory'
+                  assign in_disabled_collection = true
+                endif
+
+                if in_disabled_collection
+                  assign allow_custom_size = false
+                elsif section.settings.custom_size_collections != blank and in_enabled_collection == false
+                  assign allow_custom_size = false
+                endif
+
+                # Product-level overrides take ultimate precedence
                 if product.metafields.custom.enable_custom_size != blank
                   assign allow_custom_size = product.metafields.custom.enable_custom_size.value
                 endif
@@ -2115,6 +2167,18 @@
       "label": "Enable Custom Size Option",
       "default": true,
       "info": "Display the 'Custom' size pill and bespoke tailoring measurements. Can be customized per product template or block."
+    },
+    {
+      "type": "collection_list",
+      "id": "custom_size_collections",
+      "label": "Collections with Custom Size Enabled (Leave empty for all apparel)",
+      "info": "E.g. Scrubs, Lab Coats, Trenders. If empty, Custom Size is enabled by default on all tailorable apparel."
+    },
+    {
+      "type": "collection_list",
+      "id": "disabled_custom_size_collections",
+      "label": "Collections with Custom Size Disabled",
+      "info": "E.g. Caps, Clogs, Socks, Accessories. When selected, the Custom Size button, forms, and inputs are completely removed."
     },
     {
       "type": "range",

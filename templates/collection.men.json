@@ -65,58 +65,6 @@
             "display_order": 2
           }
         },
-        "men_caps": {
-          "type": "category_pill_men",
-          "settings": {
-            "show_pill": true,
-            "collection_scope": "all",
-            "collection": "surgical-caps",
-            "image": "shopify://shop_images/thumbnail-500x500-cap_jpg.jpg",
-            "title": "Surgical Caps",
-            "subtitle": "Theater Headwear",
-            "link": "/collections/surgical-caps",
-            "display_order": 3
-          }
-        },
-        "men_clogs": {
-          "type": "category_pill_men",
-          "settings": {
-            "show_pill": true,
-            "collection_scope": "all",
-            "collection": "accessories",
-            "image": "shopify://shop_images/IMG_2597.jpg",
-            "title": "Clinical Clogs",
-            "subtitle": "Medical Footwear",
-            "link": "/collections/accessories",
-            "display_order": 4
-          }
-        },
-        "men_accessories": {
-          "type": "category_pill_men",
-          "settings": {
-            "show_pill": true,
-            "collection_scope": "all",
-            "collection": "accessories",
-            "image": "shopify://shop_images/thumbnail-500x500-socks_jpg_05ca5a98-624d-4e80-b5cc-de0301a18750.jpg",
-            "title": "Accessories",
-            "subtitle": "Socks & Sleeves",
-            "link": "/collections/accessories",
-            "display_order": 5
-          }
-        },
-        "men_all": {
-          "type": "category_pill_men",
-          "settings": {
-            "show_pill": true,
-            "collection_scope": "men_only",
-            "collection": "all",
-            "image": "shopify://shop_images/thumbnail-500x500-flexfit.jpg",
-            "title": "All Apparel",
-            "subtitle": "Complete Store",
-            "link": "/collections/all",
-            "display_order": 6
-          }
-        },
         "men_sprinter": {
           "type": "category_pill_men",
           "settings": {
@@ -204,11 +152,7 @@
         "men_flexfit",
         "men_trender",
         "men_gradient",
-        "men_labcoats",
-        "men_caps",
-        "men_clogs",
-        "men_accessories",
-        "men_all"
+        "men_labcoats"
       ]
     }
   },

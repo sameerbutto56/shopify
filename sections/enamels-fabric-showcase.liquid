@@ -84,6 +84,9 @@
   endif
   assign img_ratio_global = section.settings.image_aspect_ratio | default: '16_9'
   assign img_max_h = section.settings.image_max_height | default: 0
+  assign img_h_desk = section.settings.image_height_desktop | default: 0
+  assign img_h_mob = section.settings.image_height_mobile | default: 0
+  assign img_w_desk = section.settings.image_width_desktop | default: 100
   assign img_fit_global = section.settings.image_fit | default: 'cover'
   assign img_pos_global = section.settings.image_position | default: 'center'
   assign img_radius = section.settings.image_radius | default: 0
@@ -206,6 +209,11 @@
 
           assign card_img_pos = block.settings.image_position | default: img_pos_global
 
+          assign card_img_h = img_h_desk
+          if block.settings.custom_image_height > 0
+            assign card_img_h = block.settings.custom_image_height
+          endif
+
           # Metric ratings
           assign b_soft = block.settings.rating_softness | default: 5
           assign b_breath = block.settings.rating_breathability | default: 4
@@ -292,7 +300,7 @@
           {%- if card_show_img and b_image != blank -%}
             <div
               class="fabric-card-media-wrap aspect-ratio-{{ card_ratio }}"
-              style="border-top-left-radius: {{ card_radius }}px; border-top-right-radius: {{ card_radius }}px; {% if img_radius > 0 %}border-radius: {{ img_radius }}px; overflow: hidden; margin: 12px 12px 0;{% endif %} {% if img_max_h > 0 %}max-height: {{ img_max_h }}px;{% endif %}"
+              style="border-top-left-radius: {{ card_radius }}px; border-top-right-radius: {{ card_radius }}px; {% if img_radius > 0 %}border-radius: {{ img_radius }}px; overflow: hidden; margin: 12px 12px 0;{% endif %} {% if img_max_h > 0 %}max-height: {{ img_max_h }}px;{% endif %} {% if card_img_h > 0 %}--card-custom-h: {{ card_img_h }}px;{% endif %} {% if img_w_desk < 100 %}width: {{ img_w_desk }}%; margin-left: auto; margin-right: auto;{% endif %}"
             >
               <img
                 src="{{ b_image | image_url: width: 700 }}"
@@ -638,8 +646,24 @@
   .aspect-ratio-4_3 { aspect-ratio: 4 / 3; }
   .aspect-ratio-1_1 { aspect-ratio: 1 / 1; }
   .aspect-ratio-3_2 { aspect-ratio: 3 / 2; }
+  .aspect-ratio-2_3 { aspect-ratio: 2 / 3; }
+  .aspect-ratio-3_4 { aspect-ratio: 3 / 4; }
   .aspect-ratio-2_1 { aspect-ratio: 2 / 1; }
-  .aspect-ratio-auto { height: auto; min-height: 220px; }
+  .aspect-ratio-auto, .aspect-ratio-natural { aspect-ratio: auto; min-height: 180px; }
+  .aspect-ratio-custom { aspect-ratio: auto; }
+
+  .fabric-card-media-wrap[style*="--card-custom-h"] {
+    height: var(--card-custom-h) !important;
+    aspect-ratio: unset !important;
+  }
+  @media (max-width: 640px) {
+    {% if img_h_mob > 0 %}
+      .fabric-card-media-wrap {
+        height: {{ img_h_mob }}px !important;
+        aspect-ratio: unset !important;
+      }
+    {% endif %}
+  }
 
   .fabric-card-img {
     width: 100%;
@@ -649,6 +673,7 @@
   }
   .img-fit-cover { object-fit: cover; }
   .img-fit-contain { object-fit: contain; }
+  .img-fit-scale-down { object-fit: scale-down; }
   .img-pos-center { object-position: center; }
   .img-pos-top { object-position: top; }
   .img-pos-bottom { object-position: bottom; }
@@ -1254,14 +1279,47 @@
       "id": "image_aspect_ratio",
       "label": "Image Aspect Ratio",
       "options": [
-        { "value": "16_9", "label": "16:9 Widescreen (Default)" },
-        { "value": "4_3", "label": "4:3 Standard" },
+        { "value": "16_9", "label": "16:9 Widescreen (Landscape)" },
+        { "value": "4_3", "label": "4:3 Standard (Landscape)" },
         { "value": "1_1", "label": "1:1 Square" },
         { "value": "3_2", "label": "3:2 Classic" },
+        { "value": "2_3", "label": "2:3 Portrait" },
+        { "value": "3_4", "label": "3:4 Portrait" },
         { "value": "2_1", "label": "2:1 Wide Cinema" },
-        { "value": "auto", "label": "Natural Height" }
+        { "value": "auto", "label": "Natural / Original (No Crop)" },
+        { "value": "custom", "label": "Custom Height (Controlled by Slider Below)" }
       ],
       "default": "16_9"
+    },
+    {
+      "type": "range",
+      "id": "image_height_desktop",
+      "min": 0,
+      "max": 600,
+      "step": 10,
+      "unit": "px",
+      "label": "Image Height Desktop (0 = aspect-ratio controlled)",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "image_height_mobile",
+      "min": 0,
+      "max": 500,
+      "step": 10,
+      "unit": "px",
+      "label": "Image Height Mobile (0 = auto)",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "image_width_desktop",
+      "min": 40,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "label": "Image Container Width",
+      "default": 100
     },
     {
       "type": "range",
@@ -1270,7 +1328,7 @@
       "max": 500,
       "step": 10,
       "unit": "px",
-      "label": "Image Maximum Height (0 = aspect-ratio controlled)",
+      "label": "Image Maximum Height Cap (0 = none)",
       "default": 0
     },
     {
@@ -1279,7 +1337,8 @@
       "label": "Image Fit Mode",
       "options": [
         { "value": "cover", "label": "Cover (Fill area, crop excess)" },
-        { "value": "contain", "label": "Contain (Fit full image inside)" }
+        { "value": "contain", "label": "Contain (Fit full image inside)" },
+        { "value": "scale-down", "label": "Scale-Down (Smaller of contain or none)" }
       ],
       "default": "cover"
     },
@@ -1504,14 +1563,27 @@
           "label": "Card Specific Aspect Ratio",
           "options": [
             { "value": "inherit", "label": "Use Section Default" },
-            { "value": "16_9", "label": "16:9 Widescreen" },
+            { "value": "16_9", "label": "16:9 Widescreen (Landscape)" },
             { "value": "4_3", "label": "4:3 Standard" },
             { "value": "1_1", "label": "1:1 Square" },
             { "value": "3_2", "label": "3:2 Classic" },
+            { "value": "2_3", "label": "2:3 Portrait" },
+            { "value": "3_4", "label": "3:4 Portrait" },
             { "value": "2_1", "label": "2:1 Wide Cinema" },
-            { "value": "auto", "label": "Natural Height" }
+            { "value": "auto", "label": "Natural / Original (No Crop)" },
+            { "value": "custom", "label": "Custom Height Override" }
           ],
           "default": "inherit"
+        },
+        {
+          "type": "range",
+          "id": "custom_image_height",
+          "min": 0,
+          "max": 600,
+          "step": 10,
+          "unit": "px",
+          "label": "Card Image Height Override (0 = inherit section)",
+          "default": 0
         },
         {
           "type": "select",
@@ -1520,7 +1592,8 @@
           "options": [
             { "value": "inherit", "label": "Use Section Default" },
             { "value": "cover", "label": "Cover" },
-            { "value": "contain", "label": "Contain" }
+            { "value": "contain", "label": "Contain" },
+            { "value": "scale-down", "label": "Scale-Down" }
           ],
           "default": "inherit"
         },
