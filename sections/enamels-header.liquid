@@ -338,7 +338,7 @@
             <a
               href="/pages/bulk-orders"
               class="enamels-nav-link"
-              onclick="if (typeof window.openBulkOrdersModal === 'function') { window.openBulkOrdersModal(); return false; }"
+              id="nav-link-bulk-orders"
             >
               {% if nav_bulk_orders_label != blank %}<span class="nav-link-text">{{ nav_bulk_orders_label | escape }}</span>{% endif %}
               {% if nav_bulk_orders_badge != blank %}<span class="nav-badge-pill" style="background: #0284c7; color: #ffffff;">{{ nav_bulk_orders_badge | escape }}</span>{% endif %}
@@ -541,7 +541,7 @@
           <!-- 4. Bulk Orders -->
           {% if show_bulk_orders %}
           <li class="mobile-nav-item">
-            <a href="/pages/bulk-orders" onclick="if(typeof window.openBulkOrdersModal==='function'){window.openBulkOrdersModal();}if(typeof window.toggleMobileNavDrawer==='function') window.toggleMobileNavDrawer(); return false;" class="mobile-nav-link">
+            <a href="/pages/bulk-orders" class="mobile-nav-link" id="mobile-nav-link-bulk-orders">
               <span>{{ nav_bulk_orders_label | default: 'Bulk Orders' | escape }}</span>
               <span class="nav-badge-pill" style="background: #0284c7; color: #ffffff;">{{ nav_bulk_orders_badge | default: 'INSTITUTIONAL' | escape }}</span>
             </a>

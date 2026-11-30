@@ -213,7 +213,7 @@
           <a
             href="/pages/bulk-orders"
             class="enamels-nav-link"
-            onclick="if (typeof window.openBulkOrdersModal === 'function') { window.openBulkOrdersModal(); return false; }"
+            id="nav-link-bulk-orders"
           >
             <span class="nav-link-text">Bulk Orders</span>
             <span class="nav-badge-pill" style="background: #0284c7; color: #ffffff;">INSTITUTIONAL</span>
@@ -355,8 +355,8 @@
 
         <!-- 4. Bulk Orders -->
         <li class="mobile-nav-item">
-          <a href="/pages/bulk-orders" onclick="if(typeof window.openBulkOrdersModal==='function'){window.openBulkOrdersModal();}if(typeof window.toggleMobileNavDrawer==='function') window.toggleMobileNavDrawer(); return false;" class="mobile-nav-link">
-            <span>Bulk Orders (10+ Scrubs)</span>
+          <a href="/pages/bulk-orders" class="mobile-nav-link" id="mobile-nav-link-bulk-orders">
+            <span>Bulk Orders</span>
             <span class="nav-badge-pill" style="background: #0284c7; color: #ffffff;">INSTITUTIONAL</span>
           </a>
         </li>

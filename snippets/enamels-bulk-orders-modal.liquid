@@ -181,20 +181,8 @@
 <script>
   (function initBulkModalEngine() {
     window.openBulkOrdersModal = function() {
-      var modal = document.getElementById('enamels-bulk-orders-modal-overlay');
-      if (modal) {
-        modal.style.display = 'flex';
-        // force reflow
-        void modal.offsetWidth;
-        modal.classList.add('is-open');
-        modal.setAttribute('aria-hidden', 'false');
-        document.body.style.overflow = 'hidden';
-
-        // Re-calculate totals if needed
-        if (typeof window.enamelsBulkRecalcTotal === 'function') {
-          window.enamelsBulkRecalcTotal();
-        }
-      }
+      // Direct customer to full Bulk Order shopping catalog
+      window.location.href = '/pages/bulk-orders';
     };
 
     window.closeBulkOrdersModal = function() {
@@ -216,13 +204,6 @@
         window.closeBulkOrdersModal();
       }
     });
-
-    // Check hash on load
-    if (window.location.hash === '#bulk-orders' || window.location.hash === '#bulk') {
-      setTimeout(function() {
-        window.openBulkOrdersModal();
-      }, 300);
-    }
   })();
 </script>
 

@@ -1,0 +1,20 @@
+{
+  "sections": {
+    "bulk_orders": {
+      "type": "enamels-bulk-orders",
+      "settings": {
+        "heading": "Institutional & Clinic Bulk Orders",
+        "subtext": "Equip your medical team, hospital department, or clinic with Enamels premium medical wear. Genuine Shopify shopping with unified cart and single checkout.",
+        "collection": "all",
+        "products_limit": 24,
+        "min_order_quantity": 10,
+        "show_tier_cards": true,
+        "show_category_filters": true,
+        "show_custom_quote_card": true
+      }
+    }
+  },
+  "order": [
+    "bulk_orders"
+  ]
+}

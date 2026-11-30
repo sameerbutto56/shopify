@@ -91,7 +91,7 @@
     {% if is_customizer_pill %}
       onclick="if(typeof window.openCustomizerModal==='function'){window.openCustomizerModal(); return false;}"
     {% elsif is_bulk_pill %}
-      onclick="if(typeof window.openBulkOrdersModal==='function'){window.openBulkOrdersModal(); return false;}"
+      href="{{ card_target_url }}"
     {% elsif is_intl_pill %}
       onclick="if(typeof window.openInternationalModal==='function'){window.openInternationalModal(); return false;}"
     {% endif %}
@@ -138,7 +138,7 @@
     {% if is_customizer_pill %}
       onclick="if(typeof window.openCustomizerModal==='function'){window.openCustomizerModal(); return false;}"
     {% elsif is_bulk_pill %}
-      onclick="if(typeof window.openBulkOrdersModal==='function'){window.openBulkOrdersModal(); return false;}"
+      href="{{ card_target_url }}"
     {% elsif is_intl_pill %}
       onclick="if(typeof window.openInternationalModal==='function'){window.openInternationalModal(); return false;}"
     {% endif %}
